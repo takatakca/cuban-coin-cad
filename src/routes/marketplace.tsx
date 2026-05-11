@@ -51,50 +51,12 @@ function Marketplace() {
       return;
     }
     setBuying(p.id);
-    // Get wallet
-    const { data: w } = await supabase.from("wallets").select("id").eq("user_id", user.id).single();
-    if (!w) {
-      toast.error("Wallet not found");
-      setBuying(null);
-      return;
-    }
-    const { data: bal } = await supabase
-      .from("wallet_balances")
-      .select("balance")
-      .eq("wallet_id", w.id)
-      .eq("token", "CCT")
-      .single();
-    if (!bal || Number(bal.balance) < Number(p.price_cct)) {
-      toast.error("Insufficient CCT balance. Please top up.");
-      setBuying(null);
-      return;
-    }
-    // Create order
-    const { data: order, error } = await supabase
-      .from("orders")
-      .insert({
-        customer_user_id: user.id,
-        merchant_id: p.merchants.id,
-        total_cct: p.price_cct,
-        status: "paid",
-      })
-      .select()
-      .single();
-    if (error || !order) {
-      toast.error(error?.message ?? "Order failed");
-      setBuying(null);
-      return;
-    }
-    await supabase.from("order_items").insert({
-      order_id: order.id,
-      product_id: p.id,
-      quantity: 1,
-      unit_price_cct: p.price_cct,
-    });
-    // Debit balance
-    const newBalance = Number(bal.balance) - Number(p.price_cct);
-    await supabase.from("wallet_balances").update({ balance: newBalance, updated_at: new Date().toISOString() }).eq("wallet_id", w.id).eq("token", "CCT");
+    const { error } = await supabase.rpc("purchase_product", { p_product_id: p.id, p_quantity: 1 });
     setBuying(null);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     toast.success("Order placed!");
   }
 
