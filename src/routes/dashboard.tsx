@@ -24,6 +24,10 @@ function Dashboard() {
   const [ccpt, setCcpt] = useState(0);
   const [recentTx, setRecentTx] = useState<any[]>([]);
   const [recentOrders, setRecentOrders] = useState<any[]>([]);
+  const [kyc, setKyc] = useState<any>(null);
+  const [limits, setLimits] = useState<any>(null);
+  const [pendingDeposits, setPendingDeposits] = useState<any[]>([]);
+  const [flags, setFlags] = useState<any[]>([]);
 
   useEffect(() => {
     if (!user) return;
@@ -35,22 +39,33 @@ function Dashboard() {
         if (b.token === "CCT") setCct(Number(b.balance));
         if (b.token === "CCPT") setCcpt(Number(b.balance));
       });
-      const { data: tx } = await supabase
-        .from("token_transactions")
-        .select("*")
-        .eq("wallet_id", w.id)
-        .order("created_at", { ascending: false })
-        .limit(5);
+      const [{ data: tx }, { data: orders }, { data: k }, { data: l }, { data: dep }, { data: fl }] = await Promise.all([
+        supabase.from("token_transactions").select("*").eq("wallet_id", w.id).order("created_at", { ascending: false }).limit(5),
+        supabase.from("orders").select("*").eq("customer_user_id", user.id).order("created_at", { ascending: false }).limit(5),
+        supabase.from("kyc_cases").select("*").eq("user_id", user.id).maybeSingle(),
+        supabase.from("user_limits").select("*").eq("user_id", user.id).maybeSingle(),
+        supabase.from("fiat_deposits").select("*").eq("user_id", user.id).neq("status", "confirmed").order("created_at", { ascending: false }).limit(5),
+        supabase.from("compliance_flags").select("*").eq("user_id", user.id).eq("status", "open"),
+      ]);
       setRecentTx(tx ?? []);
-      const { data: orders } = await supabase
-        .from("orders")
-        .select("*")
-        .eq("customer_user_id", user.id)
-        .order("created_at", { ascending: false })
-        .limit(5);
       setRecentOrders(orders ?? []);
+      setKyc(k);
+      setLimits(l);
+      setPendingDeposits(dep ?? []);
+      setFlags(fl ?? []);
     })();
   }, [user]);
+
+  const kycStatus = kyc?.status ?? "not_started";
+  const kycMap: Record<string, { v: any; label: string }> = {
+    not_started: { v: "secondary", label: "Not started" },
+    pending: { v: "outline", label: "Pending review" },
+    in_review: { v: "outline", label: "In review" },
+    approved: { v: "default", label: "Approved" },
+    rejected: { v: "destructive", label: "Rejected" },
+    expired: { v: "secondary", label: "Expired" },
+  };
+  const restricted = kyc?.risk_level === "blocked";
 
   return (
     <SiteLayout>
