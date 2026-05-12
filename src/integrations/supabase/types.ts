@@ -44,6 +44,62 @@ export type Database = {
         }
         Relationships: []
       }
+      compliance_flags: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          description: string | null
+          flag_type: string
+          id: string
+          merchant_id: string | null
+          related_transaction_id: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          severity: Database["public"]["Enums"]["flag_severity"]
+          status: Database["public"]["Enums"]["flag_status"]
+          title: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          flag_type: string
+          id?: string
+          merchant_id?: string | null
+          related_transaction_id?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          severity?: Database["public"]["Enums"]["flag_severity"]
+          status?: Database["public"]["Enums"]["flag_status"]
+          title: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          flag_type?: string
+          id?: string
+          merchant_id?: string | null
+          related_transaction_id?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          severity?: Database["public"]["Enums"]["flag_severity"]
+          status?: Database["public"]["Enums"]["flag_status"]
+          title?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "compliance_flags_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       exchange_rates: {
         Row: {
           active: boolean
@@ -73,45 +129,57 @@ export type Database = {
       }
       fiat_deposits: {
         Row: {
+          admin_notes: string | null
           confirmed_at: string | null
           confirmed_by: string | null
           created_at: string
+          exchange_rate: number | null
           fiat_amount: number
           fiat_currency: string
           id: string
           method: Database["public"]["Enums"]["deposit_method"]
           notes: string | null
           reference_code: string
+          sender_email: string | null
+          sender_name: string | null
           status: Database["public"]["Enums"]["deposit_status"]
           token: Database["public"]["Enums"]["token_symbol"]
           token_amount: number
           user_id: string
         }
         Insert: {
+          admin_notes?: string | null
           confirmed_at?: string | null
           confirmed_by?: string | null
           created_at?: string
+          exchange_rate?: number | null
           fiat_amount: number
           fiat_currency?: string
           id?: string
           method?: Database["public"]["Enums"]["deposit_method"]
           notes?: string | null
           reference_code: string
+          sender_email?: string | null
+          sender_name?: string | null
           status?: Database["public"]["Enums"]["deposit_status"]
           token?: Database["public"]["Enums"]["token_symbol"]
           token_amount: number
           user_id: string
         }
         Update: {
+          admin_notes?: string | null
           confirmed_at?: string | null
           confirmed_by?: string | null
           created_at?: string
+          exchange_rate?: number | null
           fiat_amount?: number
           fiat_currency?: string
           id?: string
           method?: Database["public"]["Enums"]["deposit_method"]
           notes?: string | null
           reference_code?: string
+          sender_email?: string | null
+          sender_name?: string | null
           status?: Database["public"]["Enums"]["deposit_status"]
           token?: Database["public"]["Enums"]["token_symbol"]
           token_amount?: number
@@ -119,47 +187,264 @@ export type Database = {
         }
         Relationships: []
       }
+      kyc_cases: {
+        Row: {
+          address_line1: string | null
+          address_line2: string | null
+          city: string | null
+          country: string | null
+          created_at: string
+          date_of_birth: string | null
+          email: string | null
+          expected_monthly_volume: number
+          id: string
+          legal_first_name: string | null
+          legal_last_name: string | null
+          level: Database["public"]["Enums"]["kyc_level"]
+          occupation: string | null
+          phone: string | null
+          postal_code: string | null
+          province_state: string | null
+          rejection_reason: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          risk_level: Database["public"]["Enums"]["risk_level"]
+          risk_score: number
+          source_of_funds: string | null
+          status: Database["public"]["Enums"]["kyc_status"]
+          submitted_at: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          address_line1?: string | null
+          address_line2?: string | null
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          date_of_birth?: string | null
+          email?: string | null
+          expected_monthly_volume?: number
+          id?: string
+          legal_first_name?: string | null
+          legal_last_name?: string | null
+          level?: Database["public"]["Enums"]["kyc_level"]
+          occupation?: string | null
+          phone?: string | null
+          postal_code?: string | null
+          province_state?: string | null
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          risk_level?: Database["public"]["Enums"]["risk_level"]
+          risk_score?: number
+          source_of_funds?: string | null
+          status?: Database["public"]["Enums"]["kyc_status"]
+          submitted_at?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          address_line1?: string | null
+          address_line2?: string | null
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          date_of_birth?: string | null
+          email?: string | null
+          expected_monthly_volume?: number
+          id?: string
+          legal_first_name?: string | null
+          legal_last_name?: string | null
+          level?: Database["public"]["Enums"]["kyc_level"]
+          occupation?: string | null
+          phone?: string | null
+          postal_code?: string | null
+          province_state?: string | null
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          risk_level?: Database["public"]["Enums"]["risk_level"]
+          risk_score?: number
+          source_of_funds?: string | null
+          status?: Database["public"]["Enums"]["kyc_status"]
+          submitted_at?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      kyc_documents: {
+        Row: {
+          document_type: string
+          file_name: string | null
+          file_url: string | null
+          id: string
+          kyc_case_id: string | null
+          rejection_reason: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: Database["public"]["Enums"]["doc_status"]
+          uploaded_at: string
+          user_id: string
+        }
+        Insert: {
+          document_type: string
+          file_name?: string | null
+          file_url?: string | null
+          id?: string
+          kyc_case_id?: string | null
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["doc_status"]
+          uploaded_at?: string
+          user_id: string
+        }
+        Update: {
+          document_type?: string
+          file_name?: string | null
+          file_url?: string | null
+          id?: string
+          kyc_case_id?: string | null
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["doc_status"]
+          uploaded_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "kyc_documents_kyc_case_id_fkey"
+            columns: ["kyc_case_id"]
+            isOneToOne: false
+            referencedRelation: "kyc_cases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      merchant_documents: {
+        Row: {
+          document_type: string
+          file_name: string | null
+          file_url: string | null
+          id: string
+          merchant_id: string
+          rejection_reason: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: Database["public"]["Enums"]["doc_status"]
+          uploaded_at: string
+        }
+        Insert: {
+          document_type: string
+          file_name?: string | null
+          file_url?: string | null
+          id?: string
+          merchant_id: string
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["doc_status"]
+          uploaded_at?: string
+        }
+        Update: {
+          document_type?: string
+          file_name?: string | null
+          file_url?: string | null
+          id?: string
+          merchant_id?: string
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["doc_status"]
+          uploaded_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "merchant_documents_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       merchants: {
         Row: {
           approved_at: string | null
           approved_by: string | null
+          business_address: string | null
           business_name: string
+          business_type: string | null
+          city: string | null
           contact_email: string | null
+          contact_name: string | null
           contact_phone: string | null
           country: Database["public"]["Enums"]["country_code"]
           created_at: string
+          cuba_redemption_allowed: boolean
           description: string | null
+          due_diligence_notes: string | null
           id: string
+          legal_business_name: string | null
           owner_user_id: string
+          rejected_reason: string | null
+          risk_level: Database["public"]["Enums"]["risk_level"]
+          settlement_allowed: boolean
           status: Database["public"]["Enums"]["merchant_status"]
+          trade_name: string | null
           updated_at: string
         }
         Insert: {
           approved_at?: string | null
           approved_by?: string | null
+          business_address?: string | null
           business_name: string
+          business_type?: string | null
+          city?: string | null
           contact_email?: string | null
+          contact_name?: string | null
           contact_phone?: string | null
           country: Database["public"]["Enums"]["country_code"]
           created_at?: string
+          cuba_redemption_allowed?: boolean
           description?: string | null
+          due_diligence_notes?: string | null
           id?: string
+          legal_business_name?: string | null
           owner_user_id: string
+          rejected_reason?: string | null
+          risk_level?: Database["public"]["Enums"]["risk_level"]
+          settlement_allowed?: boolean
           status?: Database["public"]["Enums"]["merchant_status"]
+          trade_name?: string | null
           updated_at?: string
         }
         Update: {
           approved_at?: string | null
           approved_by?: string | null
+          business_address?: string | null
           business_name?: string
+          business_type?: string | null
+          city?: string | null
           contact_email?: string | null
+          contact_name?: string | null
           contact_phone?: string | null
           country?: Database["public"]["Enums"]["country_code"]
           created_at?: string
+          cuba_redemption_allowed?: boolean
           description?: string | null
+          due_diligence_notes?: string | null
           id?: string
+          legal_business_name?: string | null
           owner_user_id?: string
+          rejected_reason?: string | null
+          risk_level?: Database["public"]["Enums"]["risk_level"]
+          settlement_allowed?: boolean
           status?: Database["public"]["Enums"]["merchant_status"]
+          trade_name?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -369,6 +654,48 @@ export type Database = {
           },
         ]
       }
+      user_limits: {
+        Row: {
+          created_at: string
+          current_daily_volume: number
+          current_monthly_volume: number
+          daily_purchase_limit: number
+          id: string
+          last_daily_reset: string
+          last_monthly_reset: string
+          monthly_purchase_limit: number
+          single_transaction_limit: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          current_daily_volume?: number
+          current_monthly_volume?: number
+          daily_purchase_limit?: number
+          id?: string
+          last_daily_reset?: string
+          last_monthly_reset?: string
+          monthly_purchase_limit?: number
+          single_transaction_limit?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          current_daily_volume?: number
+          current_monthly_volume?: number
+          daily_purchase_limit?: number
+          id?: string
+          last_daily_reset?: string
+          last_monthly_reset?: string
+          monthly_purchase_limit?: number
+          single_transaction_limit?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -445,8 +772,20 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      approve_kyc_case: { Args: { p_kyc_case_id: string }; Returns: undefined }
       approve_merchant: { Args: { p_merchant_id: string }; Returns: undefined }
       confirm_deposit: { Args: { p_deposit_id: string }; Returns: undefined }
+      create_compliance_flag: {
+        Args: {
+          p_description: string
+          p_flag_type: string
+          p_merchant_id: string
+          p_severity: Database["public"]["Enums"]["flag_severity"]
+          p_title: string
+          p_user_id: string
+        }
+        Returns: string
+      }
       grant_role: {
         Args: {
           p_role: Database["public"]["Enums"]["app_role"]
@@ -465,6 +804,42 @@ export type Database = {
         Args: { p_product_id: string; p_quantity?: number }
         Returns: string
       }
+      reject_kyc_case: {
+        Args: { p_kyc_case_id: string; p_reason: string }
+        Returns: undefined
+      }
+      set_merchant_compliance: {
+        Args: {
+          p_cuba: boolean
+          p_merchant_id: string
+          p_notes: string
+          p_risk: Database["public"]["Enums"]["risk_level"]
+          p_settlement: boolean
+        }
+        Returns: undefined
+      }
+      set_user_risk_level: {
+        Args: {
+          p_risk_level: Database["public"]["Enums"]["risk_level"]
+          p_risk_score: number
+          p_user_id: string
+        }
+        Returns: undefined
+      }
+      submit_kyc_case: { Args: { p_data: Json }; Returns: string }
+      suspend_merchant: {
+        Args: { p_merchant_id: string; p_reason: string }
+        Returns: undefined
+      }
+      upsert_user_limits: {
+        Args: {
+          p_daily: number
+          p_monthly: number
+          p_single: number
+          p_user_id: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "customer" | "merchant" | "admin"
@@ -476,8 +851,21 @@ export type Database = {
         | "confirmed"
         | "rejected"
         | "cancelled"
+        | "refunded"
+      doc_status: "pending" | "approved" | "rejected"
+      flag_severity: "low" | "medium" | "high" | "critical"
+      flag_status: "open" | "reviewing" | "resolved" | "dismissed"
+      kyc_level: "basic" | "enhanced"
+      kyc_status:
+        | "not_started"
+        | "pending"
+        | "in_review"
+        | "approved"
+        | "rejected"
+        | "expired"
       merchant_status: "pending" | "approved" | "suspended" | "rejected"
       order_status: "pending" | "paid" | "fulfilled" | "cancelled" | "refunded"
+      risk_level: "low" | "medium" | "high" | "blocked"
       token_symbol: "CCT" | "CCPT"
       tx_type:
         | "purchase_credit"
@@ -622,9 +1010,23 @@ export const Constants = {
         "confirmed",
         "rejected",
         "cancelled",
+        "refunded",
+      ],
+      doc_status: ["pending", "approved", "rejected"],
+      flag_severity: ["low", "medium", "high", "critical"],
+      flag_status: ["open", "reviewing", "resolved", "dismissed"],
+      kyc_level: ["basic", "enhanced"],
+      kyc_status: [
+        "not_started",
+        "pending",
+        "in_review",
+        "approved",
+        "rejected",
+        "expired",
       ],
       merchant_status: ["pending", "approved", "suspended", "rejected"],
       order_status: ["pending", "paid", "fulfilled", "cancelled", "refunded"],
+      risk_level: ["low", "medium", "high", "blocked"],
       token_symbol: ["CCT", "CCPT"],
       tx_type: [
         "purchase_credit",
