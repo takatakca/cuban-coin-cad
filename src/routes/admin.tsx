@@ -123,7 +123,7 @@ function KycTab({ cases, reload }: { cases: any[]; reload: () => void }) {
   async function setRisk() {
     if (!selected) return;
     const { error } = await supabase.rpc("set_user_risk_level", {
-      p_user_id: selected.user_id, p_risk_level: riskLevel, p_risk_score: Number(riskScore),
+      p_user_id: selected.user_id, p_risk_level: riskLevel as any, p_risk_score: Number(riskScore),
     });
     if (error) toast.error(error.message); else { toast.success("Risk updated"); reload(); }
   }
@@ -278,7 +278,7 @@ function MerchantsTab({ merchants, reload }: { merchants: any[]; reload: () => v
   async function saveCompliance() {
     if (!sel) return;
     const { error } = await supabase.rpc("set_merchant_compliance", {
-      p_merchant_id: sel.id, p_settlement: settle, p_cuba: cuba, p_risk: risk, p_notes: notes,
+      p_merchant_id: sel.id, p_settlement: settle, p_cuba: cuba, p_risk: risk as any, p_notes: notes,
     });
     if (error) toast.error(error.message); else { toast.success("Saved"); reload(); }
   }
@@ -380,13 +380,13 @@ function FlagsTab({ flags, reload }: { flags: any[]; reload: () => void }) {
   const [f, setF] = useState({ user_id: "", merchant_id: "", flag_type: "manual_review", severity: "medium", title: "", description: "" });
   async function create() {
     const { error } = await supabase.rpc("create_compliance_flag", {
-      p_user_id: f.user_id || null, p_merchant_id: f.merchant_id || null,
-      p_flag_type: f.flag_type, p_severity: f.severity, p_title: f.title, p_description: f.description,
+      p_user_id: (f.user_id || null) as any, p_merchant_id: (f.merchant_id || null) as any,
+      p_flag_type: f.flag_type, p_severity: f.severity as any, p_title: f.title, p_description: f.description,
     });
     if (error) toast.error(error.message); else { toast.success("Flag created"); setOpen(false); reload(); }
   }
   async function resolve(id: string, status: string) {
-    const { error } = await supabase.from("compliance_flags").update({ status, resolved_at: new Date().toISOString() }).eq("id", id);
+    const { error } = await supabase.from("compliance_flags").update({ status: status as any, resolved_at: new Date().toISOString() }).eq("id", id);
     if (error) toast.error(error.message); else reload();
   }
   return (
@@ -457,7 +457,7 @@ function SettingsTab({ rates, reload }: { rates: any[]; reload: () => void }) {
   const [r, setR] = useState({ fiat_currency: "CAD", token: "CCT", rate: "280" });
   async function add() {
     const { error } = await supabase.from("exchange_rates").insert({
-      fiat_currency: r.fiat_currency, token: r.token, rate: Number(r.rate), active: true,
+      fiat_currency: r.fiat_currency, token: r.token as any, rate: Number(r.rate), active: true,
     });
     if (error) toast.error(error.message); else { toast.success("Rate added"); reload(); }
   }
