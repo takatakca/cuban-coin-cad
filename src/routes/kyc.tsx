@@ -200,7 +200,7 @@ function Kyc() {
   );
 }
 
-function Field({ label, v, on, type = "text", req, disabled, className }: any) {
+function Field({ label, v, on, type = "text", req, disabled, className }: { label: string; v: string; on: (x: string) => void; type?: string; req?: boolean; disabled?: boolean; className?: string }) {
   return (
     <div className={className}>
       <Label>{label}{req && " *"}</Label>
