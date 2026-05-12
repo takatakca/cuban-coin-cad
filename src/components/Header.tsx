@@ -24,9 +24,10 @@ export function Header() {
             About
           </Link>
           {user && (
-            <Link to="/dashboard" className="text-sm font-medium text-foreground hover:text-primary">
-              Dashboard
-            </Link>
+            <>
+              <Link to="/dashboard" className="text-sm font-medium text-foreground hover:text-primary">Dashboard</Link>
+              <Link to="/kyc" className="text-sm font-medium text-foreground hover:text-primary">Verify</Link>
+            </>
           )}
           {hasRole("merchant") && (
             <Link to="/merchant" className="text-sm font-medium text-foreground hover:text-primary">

@@ -6,7 +6,8 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
-import { ArrowRight, Coins, ShoppingBag, Wallet } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { ArrowRight, Coins, ShieldCheck, ShoppingBag, Wallet } from "lucide-react";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({ meta: [{ title: "Dashboard — Canada Coin Token" }] }),
@@ -23,6 +24,10 @@ function Dashboard() {
   const [ccpt, setCcpt] = useState(0);
   const [recentTx, setRecentTx] = useState<any[]>([]);
   const [recentOrders, setRecentOrders] = useState<any[]>([]);
+  const [kyc, setKyc] = useState<any>(null);
+  const [limits, setLimits] = useState<any>(null);
+  const [pendingDeposits, setPendingDeposits] = useState<any[]>([]);
+  const [flags, setFlags] = useState<any[]>([]);
 
   useEffect(() => {
     if (!user) return;
@@ -34,22 +39,33 @@ function Dashboard() {
         if (b.token === "CCT") setCct(Number(b.balance));
         if (b.token === "CCPT") setCcpt(Number(b.balance));
       });
-      const { data: tx } = await supabase
-        .from("token_transactions")
-        .select("*")
-        .eq("wallet_id", w.id)
-        .order("created_at", { ascending: false })
-        .limit(5);
+      const [{ data: tx }, { data: orders }, { data: k }, { data: l }, { data: dep }, { data: fl }] = await Promise.all([
+        supabase.from("token_transactions").select("*").eq("wallet_id", w.id).order("created_at", { ascending: false }).limit(5),
+        supabase.from("orders").select("*").eq("customer_user_id", user.id).order("created_at", { ascending: false }).limit(5),
+        supabase.from("kyc_cases").select("*").eq("user_id", user.id).maybeSingle(),
+        supabase.from("user_limits").select("*").eq("user_id", user.id).maybeSingle(),
+        supabase.from("fiat_deposits").select("*").eq("user_id", user.id).neq("status", "confirmed").order("created_at", { ascending: false }).limit(5),
+        supabase.from("compliance_flags").select("*").eq("user_id", user.id).eq("status", "open"),
+      ]);
       setRecentTx(tx ?? []);
-      const { data: orders } = await supabase
-        .from("orders")
-        .select("*")
-        .eq("customer_user_id", user.id)
-        .order("created_at", { ascending: false })
-        .limit(5);
       setRecentOrders(orders ?? []);
+      setKyc(k);
+      setLimits(l);
+      setPendingDeposits(dep ?? []);
+      setFlags(fl ?? []);
     })();
   }, [user]);
+
+  const kycStatus = kyc?.status ?? "not_started";
+  const kycMap: Record<string, { v: any; label: string }> = {
+    not_started: { v: "secondary", label: "Not started" },
+    pending: { v: "outline", label: "Pending review" },
+    in_review: { v: "outline", label: "In review" },
+    approved: { v: "default", label: "Approved" },
+    rejected: { v: "destructive", label: "Rejected" },
+    expired: { v: "secondary", label: "Expired" },
+  };
+  const restricted = kyc?.risk_level === "blocked";
 
   return (
     <SiteLayout>
@@ -77,6 +93,60 @@ function Dashboard() {
             </div>
           </Card>
         </div>
+
+        {restricted && (
+          <Card className="mt-6 border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
+            Account restricted by compliance. Purchases and marketplace checkout are disabled.
+          </Card>
+        )}
+        {flags.length > 0 && !restricted && (
+          <Card className="mt-6 border-destructive/30 bg-destructive/5 p-4 text-sm">
+            <div className="font-semibold text-destructive">{flags.length} open compliance {flags.length === 1 ? "flag" : "flags"}</div>
+            <div className="text-muted-foreground">{flags[0].title}</div>
+          </Card>
+        )}
+
+        <div className="mt-6 grid gap-4 md:grid-cols-2">
+          <Card className="p-6">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+                <ShieldCheck className="h-4 w-4" /> Identity verification
+              </div>
+              <Badge variant={kycMap[kycStatus].v}>{kycMap[kycStatus].label}</Badge>
+            </div>
+            {kycStatus === "rejected" && kyc?.rejection_reason && (
+              <p className="mt-3 text-xs text-destructive">{kyc.rejection_reason}</p>
+            )}
+            {kycStatus !== "approved" && (
+              <Button asChild size="sm" className="mt-4 w-full"><Link to="/kyc">{kycStatus === "not_started" ? "Start verification" : "View verification"}</Link></Button>
+            )}
+          </Card>
+          <Card className="p-6">
+            <div className="text-sm font-medium text-muted-foreground">Current limits</div>
+            <div className="mt-3 space-y-1 text-sm">
+              <div className="flex justify-between"><span className="text-muted-foreground">Per transaction</span><span className="font-semibold">{Number(limits?.single_transaction_limit ?? 500).toFixed(0)} CAD</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Daily</span><span className="font-semibold">{Number(limits?.daily_purchase_limit ?? 500).toFixed(0)} CAD</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Monthly</span><span className="font-semibold">{Number(limits?.monthly_purchase_limit ?? 2000).toFixed(0)} CAD</span></div>
+            </div>
+          </Card>
+        </div>
+
+        {pendingDeposits.length > 0 && (
+          <Card className="mt-6 p-6">
+            <h2 className="text-lg font-semibold text-secondary">Pending deposits</h2>
+            <ul className="mt-3 divide-y divide-border text-sm">
+              {pendingDeposits.map((d) => (
+                <li key={d.id} className="flex items-center justify-between py-3">
+                  <div>
+                    <div className="font-mono text-xs">{d.reference_code}</div>
+                    <div className="text-xs capitalize text-muted-foreground">{d.status.replace(/_/g, " ")}</div>
+                  </div>
+                  <div className="font-semibold">{d.fiat_amount} {d.fiat_currency} → {Number(d.token_amount).toFixed(0)} CCT</div>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        )}
 
         <div className="mt-10 grid gap-6 md:grid-cols-2">
           <Card className="p-6">
