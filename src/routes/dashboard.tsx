@@ -6,7 +6,8 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
-import { ArrowRight, Coins, ShoppingBag, Wallet } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { ArrowRight, Coins, ShieldCheck, ShoppingBag, Wallet } from "lucide-react";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({ meta: [{ title: "Dashboard — Canada Coin Token" }] }),

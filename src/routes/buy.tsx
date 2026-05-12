@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { SiteLayout } from "@/components/SiteLayout";
 import { RequireAuth } from "@/components/RequireAuth";
@@ -6,11 +6,12 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Copy } from "lucide-react";
+import { Copy, ShieldAlert } from "lucide-react";
 
 export const Route = createFileRoute("/buy")({
   head: () => ({ meta: [{ title: "Buy CCT — Canada Coin Token" }] }),
@@ -22,25 +23,56 @@ export const Route = createFileRoute("/buy")({
 });
 
 const RATES: Record<string, number> = { CAD: 280, USD: 310, EUR: 320 };
+const STARTER_LIMIT = 100;
+
+function genRef() {
+  const d = new Date();
+  const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+  const rand = Math.random().toString(36).slice(2, 8).toUpperCase();
+  return `CCT-${ymd}-${rand}`;
+}
 
 function Buy() {
   const { user } = useAuth();
   const [currency, setCurrency] = useState("CAD");
   const [amount, setAmount] = useState("100");
+  const [senderName, setSenderName] = useState("");
+  const [senderEmail, setSenderEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [deposit, setDeposit] = useState<any>(null);
+  const [kyc, setKyc] = useState<any>(null);
+  const [limits, setLimits] = useState<any>(null);
 
   const cctAmount = (parseFloat(amount || "0") * RATES[currency]) || 0;
 
+  useEffect(() => {
+    if (!user) return;
+    (async () => {
+      const [{ data: k }, { data: l }] = await Promise.all([
+        supabase.from("kyc_cases").select("status,risk_level,rejection_reason").eq("user_id", user.id).maybeSingle(),
+        supabase.from("user_limits").select("*").eq("user_id", user.id).maybeSingle(),
+      ]);
+      setKyc(k);
+      setLimits(l);
+      if (user.email) setSenderEmail(user.email);
+    })();
+  }, [user]);
+
+  const blocked = kyc?.risk_level === "blocked";
+  const approved = kyc?.status === "approved";
+  const pending = kyc?.status === "pending" || kyc?.status === "in_review";
+  const effectiveSingleLimit = approved ? Number(limits?.single_transaction_limit ?? 2500) : STARTER_LIMIT;
+
   async function handleCreate() {
     if (!user) return;
+    if (blocked) return toast.error("Your account is restricted.");
     const fiat = parseFloat(amount);
-    if (!fiat || fiat <= 0) {
-      toast.error("Enter an amount greater than 0");
-      return;
+    if (!fiat || fiat <= 0) return toast.error("Enter an amount greater than 0");
+    if (fiat > effectiveSingleLimit) {
+      return toast.error(`Limit per transaction is ${effectiveSingleLimit} ${currency}. Complete verification to unlock more.`);
     }
     setSubmitting(true);
-    const reference = `CCT-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+    const reference = genRef();
     const { data, error } = await supabase
       .from("fiat_deposits")
       .insert({
@@ -52,16 +84,16 @@ function Buy() {
         method: "interac",
         status: "awaiting_payment",
         reference_code: reference,
+        exchange_rate: RATES[currency],
+        sender_name: senderName || null,
+        sender_email: senderEmail || null,
       })
       .select()
       .single();
     setSubmitting(false);
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
+    if (error) return toast.error(error.message);
     setDeposit(data);
-    toast.success("Deposit request created. Send your e-Transfer using the reference code.");
+    toast.success("Deposit created. Send your e-Transfer with the reference code.");
   }
 
   if (deposit) {
@@ -70,25 +102,25 @@ function Buy() {
         <div className="container mx-auto max-w-2xl px-4 py-16">
           <Card className="p-8">
             <h1 className="text-2xl font-bold text-secondary">Send your Interac e-Transfer</h1>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Once we receive and confirm your transfer, your CCT will appear in your wallet.
-            </p>
+            <p className="mt-2 text-sm text-muted-foreground">Once we confirm the transfer, your CCT will appear in your wallet.</p>
             <div className="mt-6 space-y-4 rounded-lg bg-muted p-6 text-sm">
-              <Row label="Send to" value="payments@canadatoken.ca" />
+              <Row label="Recipient name" value="Canada Coin Token Inc." />
+              <Row label="Recipient email" value="payments@canadatoken.ca" />
+              <Row label="Security question" value="What is the token?" />
+              <Row label="Security answer" value="canadacoin" />
               <Row label="Amount" value={`${deposit.fiat_amount} ${deposit.fiat_currency}`} />
               <Row label="Reference / message" value={deposit.reference_code} highlight />
               <Row label="You will receive" value={`${Number(deposit.token_amount).toFixed(2)} CCT`} />
             </div>
+            <Card className="mt-4 border-dashed p-3 text-xs text-muted-foreground">
+              Include the reference code in the e-Transfer message. Without it we cannot match your payment.
+            </Card>
             <div className="mt-6 flex gap-2">
-              <Button asChild className="flex-1">
-                <a href="/dashboard">Back to dashboard</a>
-              </Button>
-              <Button variant="outline" className="flex-1" onClick={() => setDeposit(null)}>
-                Create another
-              </Button>
+              <Button asChild className="flex-1"><Link to="/dashboard">Back to dashboard</Link></Button>
+              <Button variant="outline" className="flex-1" onClick={() => setDeposit(null)}>Create another</Button>
             </div>
             <p className="mt-6 text-xs text-muted-foreground">
-              Status: <span className="font-medium capitalize">{deposit.status.replace(/_/g, " ")}</span>. We'll credit your wallet within 1 business day after the transfer is received.
+              Status: <span className="font-medium capitalize">{deposit.status.replace(/_/g, " ")}</span>. Credited within 1 business day after receipt.
             </p>
           </Card>
         </div>
@@ -102,7 +134,29 @@ function Buy() {
         <h1 className="text-3xl font-bold text-secondary">Buy CCT</h1>
         <p className="mt-2 text-muted-foreground">Pay by Interac e-Transfer. Fixed rate, no hidden fees.</p>
 
-        <Card className="mt-8 p-8">
+        {blocked ? (
+          <Card className="mt-6 flex items-start gap-3 border-destructive/40 bg-destructive/10 p-4">
+            <ShieldAlert className="mt-0.5 h-5 w-5 text-destructive" />
+            <div className="text-sm">
+              <div className="font-semibold text-destructive">Account restricted</div>
+              <div className="text-muted-foreground">Contact compliance to resolve.</div>
+            </div>
+          </Card>
+        ) : pending ? (
+          <Card className="mt-6 border-border bg-muted p-4 text-sm">
+            Your verification is pending. Higher purchases are locked. Limit: {STARTER_LIMIT} {currency} per transaction.
+          </Card>
+        ) : !approved ? (
+          <Card className="mt-6 border-border bg-muted p-4 text-sm">
+            You're using starter limits ({STARTER_LIMIT} {currency} per transaction). <Link to="/kyc" className="font-medium text-primary">Verify your identity</Link> to unlock more.
+          </Card>
+        ) : (
+          <Card className="mt-6 border-border bg-accent p-4 text-sm">
+            Verified. Per-transaction limit: <span className="font-semibold">{effectiveSingleLimit} {currency}</span>.
+          </Card>
+        )}
+
+        <Card className="mt-6 p-8">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <Label>Currency</Label>
@@ -119,6 +173,14 @@ function Buy() {
               <Label>Amount ({currency})</Label>
               <Input type="number" min="1" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} />
             </div>
+            <div>
+              <Label>Sender name (on Interac)</Label>
+              <Input value={senderName} onChange={(e) => setSenderName(e.target.value)} placeholder="Your full legal name" />
+            </div>
+            <div>
+              <Label>Sender email (on Interac)</Label>
+              <Input type="email" value={senderEmail} onChange={(e) => setSenderEmail(e.target.value)} />
+            </div>
           </div>
 
           <div className="mt-6 rounded-lg bg-muted p-6">
@@ -127,11 +189,11 @@ function Buy() {
             <div className="mt-1 text-xs text-muted-foreground">Rate: 1 {currency} = {RATES[currency]} CCT</div>
           </div>
 
-          <Button className="mt-6 w-full" size="lg" onClick={handleCreate} disabled={submitting}>
+          <Button className="mt-6 w-full" size="lg" onClick={handleCreate} disabled={submitting || blocked}>
             {submitting ? "Creating..." : "Create deposit request"}
           </Button>
           <p className="mt-3 text-center text-xs text-muted-foreground">
-            By continuing you agree to our terms. KYC may be required for larger amounts.
+            By continuing you agree to our terms. KYC required for higher amounts.
           </p>
         </Card>
       </div>
@@ -146,14 +208,7 @@ function Row({ label, value, highlight }: { label: string; value: string; highli
       <div className={highlight ? "flex items-center gap-2 font-mono font-bold text-primary" : "font-medium text-secondary"}>
         {value}
         {highlight && (
-          <button
-            onClick={() => {
-              navigator.clipboard.writeText(value);
-              toast.success("Copied");
-            }}
-            className="text-muted-foreground hover:text-foreground"
-            aria-label="Copy"
-          >
+          <button onClick={() => { navigator.clipboard.writeText(value); toast.success("Copied"); }} className="text-muted-foreground hover:text-foreground" aria-label="Copy">
             <Copy className="h-4 w-4" />
           </button>
         )}
