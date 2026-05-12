@@ -94,6 +94,60 @@ function Dashboard() {
           </Card>
         </div>
 
+        {restricted && (
+          <Card className="mt-6 border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
+            Account restricted by compliance. Purchases and marketplace checkout are disabled.
+          </Card>
+        )}
+        {flags.length > 0 && !restricted && (
+          <Card className="mt-6 border-destructive/30 bg-destructive/5 p-4 text-sm">
+            <div className="font-semibold text-destructive">{flags.length} open compliance {flags.length === 1 ? "flag" : "flags"}</div>
+            <div className="text-muted-foreground">{flags[0].title}</div>
+          </Card>
+        )}
+
+        <div className="mt-6 grid gap-4 md:grid-cols-2">
+          <Card className="p-6">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+                <ShieldCheck className="h-4 w-4" /> Identity verification
+              </div>
+              <Badge variant={kycMap[kycStatus].v}>{kycMap[kycStatus].label}</Badge>
+            </div>
+            {kycStatus === "rejected" && kyc?.rejection_reason && (
+              <p className="mt-3 text-xs text-destructive">{kyc.rejection_reason}</p>
+            )}
+            {kycStatus !== "approved" && (
+              <Button asChild size="sm" className="mt-4 w-full"><Link to="/kyc">{kycStatus === "not_started" ? "Start verification" : "View verification"}</Link></Button>
+            )}
+          </Card>
+          <Card className="p-6">
+            <div className="text-sm font-medium text-muted-foreground">Current limits</div>
+            <div className="mt-3 space-y-1 text-sm">
+              <div className="flex justify-between"><span className="text-muted-foreground">Per transaction</span><span className="font-semibold">{Number(limits?.single_transaction_limit ?? 500).toFixed(0)} CAD</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Daily</span><span className="font-semibold">{Number(limits?.daily_purchase_limit ?? 500).toFixed(0)} CAD</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Monthly</span><span className="font-semibold">{Number(limits?.monthly_purchase_limit ?? 2000).toFixed(0)} CAD</span></div>
+            </div>
+          </Card>
+        </div>
+
+        {pendingDeposits.length > 0 && (
+          <Card className="mt-6 p-6">
+            <h2 className="text-lg font-semibold text-secondary">Pending deposits</h2>
+            <ul className="mt-3 divide-y divide-border text-sm">
+              {pendingDeposits.map((d) => (
+                <li key={d.id} className="flex items-center justify-between py-3">
+                  <div>
+                    <div className="font-mono text-xs">{d.reference_code}</div>
+                    <div className="text-xs capitalize text-muted-foreground">{d.status.replace(/_/g, " ")}</div>
+                  </div>
+                  <div className="font-semibold">{d.fiat_amount} {d.fiat_currency} → {Number(d.token_amount).toFixed(0)} CCT</div>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        )}
+
         <div className="mt-10 grid gap-6 md:grid-cols-2">
           <Card className="p-6">
             <h2 className="text-lg font-semibold text-secondary">Recent transactions</h2>
