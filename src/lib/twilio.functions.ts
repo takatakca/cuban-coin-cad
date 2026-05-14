@@ -28,9 +28,9 @@ async function recordFraud(
     p_user_id: userId,
     p_event_type: eventType,
     p_severity: severity,
-    p_ip: null,
-    p_ua: null,
-    p_metadata: metadata,
+    p_ip: null as unknown as string,
+    p_ua: null as unknown as string,
+    p_metadata: metadata as never,
   });
 }
 
