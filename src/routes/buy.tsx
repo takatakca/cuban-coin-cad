@@ -189,6 +189,23 @@ function Buy() {
           </Card>
         )}
 
+        {(!emailVerified || !phoneVerified) && !blocked && (
+          <Card className="mt-3 border-amber-300 bg-amber-50 p-4 text-sm">
+            <div className="font-semibold text-amber-900">Verification required for larger amounts</div>
+            <div className="mt-1 text-amber-800">
+              {!emailVerified && <span>Email not verified. </span>}
+              {!phoneVerified && (
+                <>Phone not verified. <Link to="/verify-phone" className="font-medium underline">Verify phone</Link>.</>
+              )}
+            </div>
+          </Card>
+        )}
+        {pendingCount >= 5 && (
+          <Card className="mt-3 border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
+            You have {pendingCount} pending deposits. New deposits are blocked until they're confirmed.
+          </Card>
+        )}
+
         <Card className="mt-6 p-8">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
