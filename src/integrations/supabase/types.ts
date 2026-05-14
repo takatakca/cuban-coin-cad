@@ -187,6 +187,51 @@ export type Database = {
         }
         Relationships: []
       }
+      fraud_events: {
+        Row: {
+          created_at: string
+          event_type: string
+          id: string
+          ip_address: string | null
+          metadata: Json | null
+          review_notes: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          severity: Database["public"]["Enums"]["fraud_severity"]
+          status: Database["public"]["Enums"]["fraud_status"]
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          event_type: string
+          id?: string
+          ip_address?: string | null
+          metadata?: Json | null
+          review_notes?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          severity?: Database["public"]["Enums"]["fraud_severity"]
+          status?: Database["public"]["Enums"]["fraud_status"]
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          event_type?: string
+          id?: string
+          ip_address?: string | null
+          metadata?: Json | null
+          review_notes?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          severity?: Database["public"]["Enums"]["fraud_severity"]
+          status?: Database["public"]["Enums"]["fraud_status"]
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       kyc_cases: {
         Row: {
           address_line1: string | null
@@ -449,6 +494,36 @@ export type Database = {
         }
         Relationships: []
       }
+      notifications: {
+        Row: {
+          created_at: string
+          id: string
+          message: string | null
+          read_at: string | null
+          title: string
+          type: Database["public"]["Enums"]["notification_type"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          message?: string | null
+          read_at?: string | null
+          title: string
+          type?: Database["public"]["Enums"]["notification_type"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message?: string | null
+          read_at?: string | null
+          title?: string
+          type?: Database["public"]["Enums"]["notification_type"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       order_items: {
         Row: {
           created_at: string
@@ -579,8 +654,12 @@ export type Database = {
           created_at: string
           display_name: string | null
           email: string | null
+          email_verified: boolean
           id: string
           phone: string | null
+          phone_verified: boolean
+          phone_verified_at: string | null
+          preferred_phone: string | null
           updated_at: string
         }
         Insert: {
@@ -588,8 +667,12 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           email?: string | null
+          email_verified?: boolean
           id: string
           phone?: string | null
+          phone_verified?: boolean
+          phone_verified_at?: string | null
+          preferred_phone?: string | null
           updated_at?: string
         }
         Update: {
@@ -597,8 +680,12 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           email?: string | null
+          email_verified?: boolean
           id?: string
           phone?: string | null
+          phone_verified?: boolean
+          phone_verified_at?: string | null
+          preferred_phone?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -786,6 +873,15 @@ export type Database = {
         }
         Returns: string
       }
+      create_notification: {
+        Args: {
+          p_message: string
+          p_title: string
+          p_type: Database["public"]["Enums"]["notification_type"]
+          p_user_id: string
+        }
+        Returns: string
+      }
       grant_role: {
         Args: {
           p_role: Database["public"]["Enums"]["app_role"]
@@ -800,12 +896,37 @@ export type Database = {
         }
         Returns: boolean
       }
+      mark_all_notifications_read: { Args: never; Returns: undefined }
+      mark_notification_read: { Args: { p_id: string }; Returns: undefined }
+      mark_phone_verified: {
+        Args: { p_phone: string; p_user_id: string }
+        Returns: undefined
+      }
       purchase_product: {
         Args: { p_product_id: string; p_quantity?: number }
         Returns: string
       }
+      record_fraud_event: {
+        Args: {
+          p_event_type: string
+          p_ip: string
+          p_metadata: Json
+          p_severity: Database["public"]["Enums"]["fraud_severity"]
+          p_ua: string
+          p_user_id: string
+        }
+        Returns: string
+      }
       reject_kyc_case: {
         Args: { p_kyc_case_id: string; p_reason: string }
+        Returns: undefined
+      }
+      review_fraud_event: {
+        Args: {
+          p_id: string
+          p_notes: string
+          p_status: Database["public"]["Enums"]["fraud_status"]
+        }
         Returns: undefined
       }
       set_merchant_compliance: {
@@ -816,6 +937,10 @@ export type Database = {
           p_risk: Database["public"]["Enums"]["risk_level"]
           p_settlement: boolean
         }
+        Returns: undefined
+      }
+      set_user_blocked: {
+        Args: { p_blocked: boolean; p_reason: string; p_user_id: string }
         Returns: undefined
       }
       set_user_risk_level: {
@@ -855,6 +980,8 @@ export type Database = {
       doc_status: "pending" | "approved" | "rejected"
       flag_severity: "low" | "medium" | "high" | "critical"
       flag_status: "open" | "reviewing" | "resolved" | "dismissed"
+      fraud_severity: "low" | "medium" | "high" | "critical"
+      fraud_status: "open" | "reviewed" | "dismissed"
       kyc_level: "basic" | "enhanced"
       kyc_status:
         | "not_started"
@@ -864,6 +991,7 @@ export type Database = {
         | "rejected"
         | "expired"
       merchant_status: "pending" | "approved" | "suspended" | "rejected"
+      notification_type: "info" | "success" | "warning" | "danger"
       order_status: "pending" | "paid" | "fulfilled" | "cancelled" | "refunded"
       risk_level: "low" | "medium" | "high" | "blocked"
       token_symbol: "CCT" | "CCPT"
@@ -1015,6 +1143,8 @@ export const Constants = {
       doc_status: ["pending", "approved", "rejected"],
       flag_severity: ["low", "medium", "high", "critical"],
       flag_status: ["open", "reviewing", "resolved", "dismissed"],
+      fraud_severity: ["low", "medium", "high", "critical"],
+      fraud_status: ["open", "reviewed", "dismissed"],
       kyc_level: ["basic", "enhanced"],
       kyc_status: [
         "not_started",
@@ -1025,6 +1155,7 @@ export const Constants = {
         "expired",
       ],
       merchant_status: ["pending", "approved", "suspended", "rejected"],
+      notification_type: ["info", "success", "warning", "danger"],
       order_status: ["pending", "paid", "fulfilled", "cancelled", "refunded"],
       risk_level: ["low", "medium", "high", "blocked"],
       token_symbol: ["CCT", "CCPT"],
