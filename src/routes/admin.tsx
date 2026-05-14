@@ -32,9 +32,10 @@ function Admin() {
   const [flags, setFlags] = useState<any[]>([]);
   const [rates, setRates] = useState<any[]>([]);
   const [orders, setOrders] = useState<any[]>([]);
+  const [fraud, setFraud] = useState<any[]>([]);
 
   async function load() {
-    const [d, m, a, k, f, r, o] = await Promise.all([
+    const [d, m, a, k, f, r, o, fr] = await Promise.all([
       supabase.from("fiat_deposits").select("*").order("created_at", { ascending: false }).limit(100),
       supabase.from("merchants").select("*").order("created_at", { ascending: false }).limit(100),
       supabase.from("admin_audit_logs").select("*").order("created_at", { ascending: false }).limit(100),
@@ -42,6 +43,7 @@ function Admin() {
       supabase.from("compliance_flags").select("*").order("created_at", { ascending: false }).limit(100),
       supabase.from("exchange_rates").select("*").order("created_at", { ascending: false }),
       supabase.from("orders").select("*").order("created_at", { ascending: false }).limit(50),
+      supabase.from("fraud_events").select("*").order("created_at", { ascending: false }).limit(100),
     ]);
     setDeposits(d.data ?? []);
     setMerchants(m.data ?? []);
@@ -50,6 +52,7 @@ function Admin() {
     setFlags(f.data ?? []);
     setRates(r.data ?? []);
     setOrders(o.data ?? []);
+    setFraud(fr.data ?? []);
   }
 
   useEffect(() => { load(); }, []);
