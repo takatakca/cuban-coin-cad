@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as VerifyPhoneRouteImport } from './routes/verify-phone'
 import { Route as SignupRouteImport } from './routes/signup'
+import { Route as SecurityRouteImport } from './routes/security'
 import { Route as MarketplaceRouteImport } from './routes/marketplace'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as KycRouteImport } from './routes/kyc'
@@ -30,6 +31,11 @@ const VerifyPhoneRoute = VerifyPhoneRouteImport.update({
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
   path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SecurityRoute = SecurityRouteImport.update({
+  id: '/security',
+  path: '/security',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MarketplaceRoute = MarketplaceRouteImport.update({
@@ -92,6 +98,7 @@ export interface FileRoutesByFullPath {
   '/kyc': typeof KycRoute
   '/login': typeof LoginRoute
   '/marketplace': typeof MarketplaceRoute
+  '/security': typeof SecurityRoute
   '/signup': typeof SignupRoute
   '/verify-phone': typeof VerifyPhoneRoute
   '/merchant/apply': typeof MerchantApplyRoute
@@ -106,6 +113,7 @@ export interface FileRoutesByTo {
   '/kyc': typeof KycRoute
   '/login': typeof LoginRoute
   '/marketplace': typeof MarketplaceRoute
+  '/security': typeof SecurityRoute
   '/signup': typeof SignupRoute
   '/verify-phone': typeof VerifyPhoneRoute
   '/merchant/apply': typeof MerchantApplyRoute
@@ -121,6 +129,7 @@ export interface FileRoutesById {
   '/kyc': typeof KycRoute
   '/login': typeof LoginRoute
   '/marketplace': typeof MarketplaceRoute
+  '/security': typeof SecurityRoute
   '/signup': typeof SignupRoute
   '/verify-phone': typeof VerifyPhoneRoute
   '/merchant/apply': typeof MerchantApplyRoute
@@ -137,6 +146,7 @@ export interface FileRouteTypes {
     | '/kyc'
     | '/login'
     | '/marketplace'
+    | '/security'
     | '/signup'
     | '/verify-phone'
     | '/merchant/apply'
@@ -151,6 +161,7 @@ export interface FileRouteTypes {
     | '/kyc'
     | '/login'
     | '/marketplace'
+    | '/security'
     | '/signup'
     | '/verify-phone'
     | '/merchant/apply'
@@ -165,6 +176,7 @@ export interface FileRouteTypes {
     | '/kyc'
     | '/login'
     | '/marketplace'
+    | '/security'
     | '/signup'
     | '/verify-phone'
     | '/merchant/apply'
@@ -180,6 +192,7 @@ export interface RootRouteChildren {
   KycRoute: typeof KycRoute
   LoginRoute: typeof LoginRoute
   MarketplaceRoute: typeof MarketplaceRoute
+  SecurityRoute: typeof SecurityRoute
   SignupRoute: typeof SignupRoute
   VerifyPhoneRoute: typeof VerifyPhoneRoute
   MerchantApplyRoute: typeof MerchantApplyRoute
@@ -200,6 +213,13 @@ declare module '@tanstack/react-router' {
       path: '/signup'
       fullPath: '/signup'
       preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/security': {
+      id: '/security'
+      path: '/security'
+      fullPath: '/security'
+      preLoaderRoute: typeof SecurityRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/marketplace': {
@@ -284,6 +304,7 @@ const rootRouteChildren: RootRouteChildren = {
   KycRoute: KycRoute,
   LoginRoute: LoginRoute,
   MarketplaceRoute: MarketplaceRoute,
+  SecurityRoute: SecurityRoute,
   SignupRoute: SignupRoute,
   VerifyPhoneRoute: VerifyPhoneRoute,
   MerchantApplyRoute: MerchantApplyRoute,
