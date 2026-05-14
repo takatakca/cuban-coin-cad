@@ -2,12 +2,13 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { SiteLayout } from "@/components/SiteLayout";
 import { RequireAuth } from "@/components/RequireAuth";
+import { NotificationsPanel } from "@/components/NotificationsPanel";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
-import { ArrowRight, Coins, ShieldCheck, ShoppingBag, Wallet } from "lucide-react";
+import { ArrowRight, Coins, Mail, Phone, ShieldCheck, ShoppingBag, Wallet } from "lucide-react";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({ meta: [{ title: "Dashboard — Canada Coin Token" }] }),
@@ -28,6 +29,7 @@ function Dashboard() {
   const [limits, setLimits] = useState<any>(null);
   const [pendingDeposits, setPendingDeposits] = useState<any[]>([]);
   const [flags, setFlags] = useState<any[]>([]);
+  const [profile, setProfile] = useState<any>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -39,13 +41,14 @@ function Dashboard() {
         if (b.token === "CCT") setCct(Number(b.balance));
         if (b.token === "CCPT") setCcpt(Number(b.balance));
       });
-      const [{ data: tx }, { data: orders }, { data: k }, { data: l }, { data: dep }, { data: fl }] = await Promise.all([
+      const [{ data: tx }, { data: orders }, { data: k }, { data: l }, { data: dep }, { data: fl }, { data: pr }] = await Promise.all([
         supabase.from("token_transactions").select("*").eq("wallet_id", w.id).order("created_at", { ascending: false }).limit(5),
         supabase.from("orders").select("*").eq("customer_user_id", user.id).order("created_at", { ascending: false }).limit(5),
         supabase.from("kyc_cases").select("*").eq("user_id", user.id).maybeSingle(),
         supabase.from("user_limits").select("*").eq("user_id", user.id).maybeSingle(),
         supabase.from("fiat_deposits").select("*").eq("user_id", user.id).neq("status", "confirmed").order("created_at", { ascending: false }).limit(5),
         supabase.from("compliance_flags").select("*").eq("user_id", user.id).eq("status", "open"),
+        supabase.from("profiles").select("phone_verified,preferred_phone,email_verified").eq("id", user.id).maybeSingle(),
       ]);
       setRecentTx(tx ?? []);
       setRecentOrders(orders ?? []);
@@ -53,6 +56,7 @@ function Dashboard() {
       setLimits(l);
       setPendingDeposits(dep ?? []);
       setFlags(fl ?? []);
+      setProfile(pr);
     })();
   }, [user]);
 
@@ -129,6 +133,40 @@ function Dashboard() {
               <div className="flex justify-between"><span className="text-muted-foreground">Monthly</span><span className="font-semibold">{Number(limits?.monthly_purchase_limit ?? 2000).toFixed(0)} CAD</span></div>
             </div>
           </Card>
+        </div>
+
+        <div className="mt-6 grid gap-4 md:grid-cols-2">
+          <Card className="p-6">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+                <Mail className="h-4 w-4" /> Email
+              </div>
+              <Badge variant={profile?.email_verified || user?.email_confirmed_at ? "default" : "destructive"}>
+                {profile?.email_verified || user?.email_confirmed_at ? "Verified" : "Unverified"}
+              </Badge>
+            </div>
+            <p className="mt-2 truncate text-sm">{user?.email}</p>
+          </Card>
+          <Card className="p-6">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+                <Phone className="h-4 w-4" /> Phone
+              </div>
+              <Badge variant={profile?.phone_verified ? "default" : "outline"}>
+                {profile?.phone_verified ? "Verified" : "Not verified"}
+              </Badge>
+            </div>
+            <div className="mt-2 flex items-center justify-between gap-2">
+              <p className="truncate text-sm font-mono">{profile?.preferred_phone || "—"}</p>
+              {!profile?.phone_verified && (
+                <Button asChild size="sm"><Link to="/verify-phone">Verify</Link></Button>
+              )}
+            </div>
+          </Card>
+        </div>
+
+        <div className="mt-6">
+          <NotificationsPanel />
         </div>
 
         {pendingDeposits.length > 0 && (

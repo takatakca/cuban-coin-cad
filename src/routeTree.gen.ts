@@ -9,7 +9,9 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as VerifyPhoneRouteImport } from './routes/verify-phone'
 import { Route as SignupRouteImport } from './routes/signup'
+import { Route as SecurityRouteImport } from './routes/security'
 import { Route as MarketplaceRouteImport } from './routes/marketplace'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as KycRouteImport } from './routes/kyc'
@@ -21,9 +23,19 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as MerchantIndexRouteImport } from './routes/merchant.index'
 import { Route as MerchantApplyRouteImport } from './routes/merchant.apply'
 
+const VerifyPhoneRoute = VerifyPhoneRouteImport.update({
+  id: '/verify-phone',
+  path: '/verify-phone',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
   path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SecurityRoute = SecurityRouteImport.update({
+  id: '/security',
+  path: '/security',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MarketplaceRoute = MarketplaceRouteImport.update({
@@ -86,7 +98,9 @@ export interface FileRoutesByFullPath {
   '/kyc': typeof KycRoute
   '/login': typeof LoginRoute
   '/marketplace': typeof MarketplaceRoute
+  '/security': typeof SecurityRoute
   '/signup': typeof SignupRoute
+  '/verify-phone': typeof VerifyPhoneRoute
   '/merchant/apply': typeof MerchantApplyRoute
   '/merchant/': typeof MerchantIndexRoute
 }
@@ -99,7 +113,9 @@ export interface FileRoutesByTo {
   '/kyc': typeof KycRoute
   '/login': typeof LoginRoute
   '/marketplace': typeof MarketplaceRoute
+  '/security': typeof SecurityRoute
   '/signup': typeof SignupRoute
+  '/verify-phone': typeof VerifyPhoneRoute
   '/merchant/apply': typeof MerchantApplyRoute
   '/merchant': typeof MerchantIndexRoute
 }
@@ -113,7 +129,9 @@ export interface FileRoutesById {
   '/kyc': typeof KycRoute
   '/login': typeof LoginRoute
   '/marketplace': typeof MarketplaceRoute
+  '/security': typeof SecurityRoute
   '/signup': typeof SignupRoute
+  '/verify-phone': typeof VerifyPhoneRoute
   '/merchant/apply': typeof MerchantApplyRoute
   '/merchant/': typeof MerchantIndexRoute
 }
@@ -128,7 +146,9 @@ export interface FileRouteTypes {
     | '/kyc'
     | '/login'
     | '/marketplace'
+    | '/security'
     | '/signup'
+    | '/verify-phone'
     | '/merchant/apply'
     | '/merchant/'
   fileRoutesByTo: FileRoutesByTo
@@ -141,7 +161,9 @@ export interface FileRouteTypes {
     | '/kyc'
     | '/login'
     | '/marketplace'
+    | '/security'
     | '/signup'
+    | '/verify-phone'
     | '/merchant/apply'
     | '/merchant'
   id:
@@ -154,7 +176,9 @@ export interface FileRouteTypes {
     | '/kyc'
     | '/login'
     | '/marketplace'
+    | '/security'
     | '/signup'
+    | '/verify-phone'
     | '/merchant/apply'
     | '/merchant/'
   fileRoutesById: FileRoutesById
@@ -168,18 +192,34 @@ export interface RootRouteChildren {
   KycRoute: typeof KycRoute
   LoginRoute: typeof LoginRoute
   MarketplaceRoute: typeof MarketplaceRoute
+  SecurityRoute: typeof SecurityRoute
   SignupRoute: typeof SignupRoute
+  VerifyPhoneRoute: typeof VerifyPhoneRoute
   MerchantApplyRoute: typeof MerchantApplyRoute
   MerchantIndexRoute: typeof MerchantIndexRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/verify-phone': {
+      id: '/verify-phone'
+      path: '/verify-phone'
+      fullPath: '/verify-phone'
+      preLoaderRoute: typeof VerifyPhoneRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/signup': {
       id: '/signup'
       path: '/signup'
       fullPath: '/signup'
       preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/security': {
+      id: '/security'
+      path: '/security'
+      fullPath: '/security'
+      preLoaderRoute: typeof SecurityRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/marketplace': {
@@ -264,20 +304,12 @@ const rootRouteChildren: RootRouteChildren = {
   KycRoute: KycRoute,
   LoginRoute: LoginRoute,
   MarketplaceRoute: MarketplaceRoute,
+  SecurityRoute: SecurityRoute,
   SignupRoute: SignupRoute,
+  VerifyPhoneRoute: VerifyPhoneRoute,
   MerchantApplyRoute: MerchantApplyRoute,
   MerchantIndexRoute: MerchantIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

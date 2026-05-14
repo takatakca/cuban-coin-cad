@@ -32,9 +32,10 @@ function Admin() {
   const [flags, setFlags] = useState<any[]>([]);
   const [rates, setRates] = useState<any[]>([]);
   const [orders, setOrders] = useState<any[]>([]);
+  const [fraud, setFraud] = useState<any[]>([]);
 
   async function load() {
-    const [d, m, a, k, f, r, o] = await Promise.all([
+    const [d, m, a, k, f, r, o, fr] = await Promise.all([
       supabase.from("fiat_deposits").select("*").order("created_at", { ascending: false }).limit(100),
       supabase.from("merchants").select("*").order("created_at", { ascending: false }).limit(100),
       supabase.from("admin_audit_logs").select("*").order("created_at", { ascending: false }).limit(100),
@@ -42,6 +43,7 @@ function Admin() {
       supabase.from("compliance_flags").select("*").order("created_at", { ascending: false }).limit(100),
       supabase.from("exchange_rates").select("*").order("created_at", { ascending: false }),
       supabase.from("orders").select("*").order("created_at", { ascending: false }).limit(50),
+      supabase.from("fraud_events").select("*").order("created_at", { ascending: false }).limit(100),
     ]);
     setDeposits(d.data ?? []);
     setMerchants(m.data ?? []);
@@ -50,6 +52,7 @@ function Admin() {
     setFlags(f.data ?? []);
     setRates(r.data ?? []);
     setOrders(o.data ?? []);
+    setFraud(fr.data ?? []);
   }
 
   useEffect(() => { load(); }, []);
@@ -79,6 +82,7 @@ function Admin() {
             <TabsTrigger value="merchants">Merchants</TabsTrigger>
             <TabsTrigger value="orders">Orders</TabsTrigger>
             <TabsTrigger value="flags">Flags</TabsTrigger>
+            <TabsTrigger value="fraud">Fraud</TabsTrigger>
             <TabsTrigger value="audit">Audit</TabsTrigger>
             <TabsTrigger value="settings">Settings</TabsTrigger>
           </TabsList>
@@ -88,6 +92,7 @@ function Admin() {
           <TabsContent value="merchants" className="mt-6"><MerchantsTab merchants={merchants} reload={load} /></TabsContent>
           <TabsContent value="orders" className="mt-6"><OrdersTab orders={orders} /></TabsContent>
           <TabsContent value="flags" className="mt-6"><FlagsTab flags={flags} reload={load} /></TabsContent>
+          <TabsContent value="fraud" className="mt-6"><FraudTab fraud={fraud} reload={load} /></TabsContent>
           <TabsContent value="audit" className="mt-6"><AuditTab audit={audit} /></TabsContent>
           <TabsContent value="settings" className="mt-6"><SettingsTab rates={rates} reload={load} /></TabsContent>
         </Tabs>
@@ -519,6 +524,64 @@ function UserLimitsForm() {
         <div><Label>Single tx</Label><Input type="number" value={f.single} onChange={(e) => setF({ ...f, single: e.target.value })} /></div>
         <div className="flex items-end"><Button onClick={save}>Save</Button></div>
       </div>
+    </div>
+  );
+}
+
+function FraudTab({ fraud, reload }: any) {
+  const sevColor: Record<string, string> = {
+    low: "bg-muted text-foreground",
+    medium: "bg-amber-100 text-amber-900",
+    high: "bg-orange-100 text-orange-900",
+    critical: "bg-destructive/15 text-destructive",
+  };
+  async function review(id: string, status: "reviewed" | "dismissed") {
+    const { error } = await supabase.rpc("review_fraud_event", { p_id: id, p_status: status, p_notes: null });
+    if (error) toast.error(error.message); else { toast.success("Updated"); reload(); }
+  }
+  async function block(userId: string) {
+    if (!userId) return;
+    const reason = prompt("Reason for blocking this user?") || "Fraud review";
+    const { error } = await supabase.rpc("set_user_blocked", { p_user_id: userId, p_blocked: true, p_reason: reason });
+    if (error) toast.error(error.message); else { toast.success("User blocked"); reload(); }
+  }
+  async function flag(ev: any) {
+    const { error } = await supabase.rpc("create_compliance_flag", {
+      p_user_id: ev.user_id, p_merchant_id: null, p_flag_type: ev.event_type,
+      p_severity: ev.severity === "critical" ? "critical" : ev.severity === "high" ? "high" : "medium",
+      p_title: `Flag from fraud event: ${ev.event_type}`, p_description: JSON.stringify(ev.metadata ?? {}),
+    });
+    if (error) toast.error(error.message); else toast.success("Flag created");
+  }
+  return (
+    <div>
+      <h3 className="font-semibold text-secondary">Fraud events</h3>
+      {fraud.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">No events.</p> : (
+        <div className="mt-3 space-y-2">
+          {fraud.map((ev: any) => (
+            <div key={ev.id} className="rounded-md border border-border bg-card p-3 text-sm">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className={`rounded px-2 py-0.5 text-xs font-medium ${sevColor[ev.severity]}`}>{ev.severity}</span>
+                  <span className="font-medium">{ev.event_type}</span>
+                  <span className="text-xs uppercase text-muted-foreground">{ev.status}</span>
+                </div>
+                <span className="text-xs text-muted-foreground">{new Date(ev.created_at).toLocaleString()}</span>
+              </div>
+              {ev.user_id && <div className="mt-1 font-mono text-xs text-muted-foreground">user: {ev.user_id}</div>}
+              {ev.metadata && <pre className="mt-1 overflow-x-auto rounded bg-muted p-2 text-xs">{JSON.stringify(ev.metadata, null, 2)}</pre>}
+              {ev.status === "open" && (
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <Button size="sm" variant="outline" onClick={() => review(ev.id, "reviewed")}>Mark reviewed</Button>
+                  <Button size="sm" variant="ghost" onClick={() => review(ev.id, "dismissed")}>Dismiss</Button>
+                  <Button size="sm" variant="outline" onClick={() => flag(ev)}>Create flag</Button>
+                  {ev.user_id && <Button size="sm" variant="destructive" onClick={() => block(ev.user_id)}>Block user</Button>}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
