@@ -29,6 +29,7 @@ function Dashboard() {
   const [limits, setLimits] = useState<any>(null);
   const [pendingDeposits, setPendingDeposits] = useState<any[]>([]);
   const [flags, setFlags] = useState<any[]>([]);
+  const [profile, setProfile] = useState<any>(null);
 
   useEffect(() => {
     if (!user) return;
