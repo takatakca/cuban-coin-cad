@@ -42,18 +42,24 @@ function Buy() {
   const [deposit, setDeposit] = useState<any>(null);
   const [kyc, setKyc] = useState<any>(null);
   const [limits, setLimits] = useState<any>(null);
+  const [profile, setProfile] = useState<any>(null);
+  const [pendingCount, setPendingCount] = useState(0);
 
   const cctAmount = (parseFloat(amount || "0") * RATES[currency]) || 0;
 
   useEffect(() => {
     if (!user) return;
     (async () => {
-      const [{ data: k }, { data: l }] = await Promise.all([
+      const [{ data: k }, { data: l }, { data: p }, { count }] = await Promise.all([
         supabase.from("kyc_cases").select("status,risk_level,rejection_reason").eq("user_id", user.id).maybeSingle(),
         supabase.from("user_limits").select("*").eq("user_id", user.id).maybeSingle(),
+        supabase.from("profiles").select("phone_verified,email_verified").eq("id", user.id).maybeSingle(),
+        supabase.from("fiat_deposits").select("id", { count: "exact", head: true }).eq("user_id", user.id).neq("status", "confirmed"),
       ]);
       setKyc(k);
       setLimits(l);
+      setProfile(p);
+      setPendingCount(count ?? 0);
       if (user.email) setSenderEmail(user.email);
     })();
   }, [user]);
@@ -61,14 +67,35 @@ function Buy() {
   const blocked = kyc?.risk_level === "blocked";
   const approved = kyc?.status === "approved";
   const pending = kyc?.status === "pending" || kyc?.status === "in_review";
+  const emailVerified = !!profile?.email_verified || !!user?.email_confirmed_at;
+  const phoneVerified = !!profile?.phone_verified;
   const effectiveSingleLimit = approved ? Number(limits?.single_transaction_limit ?? 2500) : STARTER_LIMIT;
+
+  async function logFraud(eventType: string, severity: "low" | "medium" | "high", metadata: any) {
+    if (!user) return;
+    await supabase.from("fraud_events").insert({
+      user_id: user.id, event_type: eventType, severity, metadata,
+    });
+  }
 
   async function handleCreate() {
     if (!user) return;
-    if (blocked) return toast.error("Your account is restricted.");
+    if (blocked) {
+      await logFraud("blocked_deposit_attempt", "high", { amount, currency });
+      return toast.error("Your account is restricted.");
+    }
+    if (pendingCount >= 5) {
+      await logFraud("too_many_pending_deposits", "medium", { pendingCount });
+      return toast.error("Too many pending deposits. Wait for confirmation before creating another.");
+    }
     const fiat = parseFloat(amount);
     if (!fiat || fiat <= 0) return toast.error("Enter an amount greater than 0");
+    if (fiat > STARTER_LIMIT && (!emailVerified || !phoneVerified)) {
+      await logFraud("unverified_large_deposit", "medium", { amount, emailVerified, phoneVerified });
+      return toast.error("Verify your email and phone to deposit more than the starter limit.");
+    }
     if (fiat > effectiveSingleLimit) {
+      await logFraud("over_limit_deposit", "medium", { amount, limit: effectiveSingleLimit });
       return toast.error(`Limit per transaction is ${effectiveSingleLimit} ${currency}. Complete verification to unlock more.`);
     }
     setSubmitting(true);
@@ -92,6 +119,12 @@ function Buy() {
       .single();
     setSubmitting(false);
     if (error) return toast.error(error.message);
+    await supabase.rpc("create_notification", {
+      p_user_id: user.id,
+      p_title: "Deposit created",
+      p_message: `Send ${fiat} ${currency} via Interac with reference ${reference}.`,
+      p_type: "info",
+    });
     setDeposit(data);
     toast.success("Deposit created. Send your e-Transfer with the reference code.");
   }
