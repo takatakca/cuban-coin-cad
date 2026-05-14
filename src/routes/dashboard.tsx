@@ -41,13 +41,14 @@ function Dashboard() {
         if (b.token === "CCT") setCct(Number(b.balance));
         if (b.token === "CCPT") setCcpt(Number(b.balance));
       });
-      const [{ data: tx }, { data: orders }, { data: k }, { data: l }, { data: dep }, { data: fl }] = await Promise.all([
+      const [{ data: tx }, { data: orders }, { data: k }, { data: l }, { data: dep }, { data: fl }, { data: pr }] = await Promise.all([
         supabase.from("token_transactions").select("*").eq("wallet_id", w.id).order("created_at", { ascending: false }).limit(5),
         supabase.from("orders").select("*").eq("customer_user_id", user.id).order("created_at", { ascending: false }).limit(5),
         supabase.from("kyc_cases").select("*").eq("user_id", user.id).maybeSingle(),
         supabase.from("user_limits").select("*").eq("user_id", user.id).maybeSingle(),
         supabase.from("fiat_deposits").select("*").eq("user_id", user.id).neq("status", "confirmed").order("created_at", { ascending: false }).limit(5),
         supabase.from("compliance_flags").select("*").eq("user_id", user.id).eq("status", "open"),
+        supabase.from("profiles").select("phone_verified,preferred_phone,email_verified").eq("id", user.id).maybeSingle(),
       ]);
       setRecentTx(tx ?? []);
       setRecentOrders(orders ?? []);
@@ -55,6 +56,7 @@ function Dashboard() {
       setLimits(l);
       setPendingDeposits(dep ?? []);
       setFlags(fl ?? []);
+      setProfile(pr);
     })();
   }, [user]);
 
