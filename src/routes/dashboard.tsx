@@ -135,6 +135,40 @@ function Dashboard() {
           </Card>
         </div>
 
+        <div className="mt-6 grid gap-4 md:grid-cols-2">
+          <Card className="p-6">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+                <Mail className="h-4 w-4" /> Email
+              </div>
+              <Badge variant={profile?.email_verified || user?.email_confirmed_at ? "default" : "destructive"}>
+                {profile?.email_verified || user?.email_confirmed_at ? "Verified" : "Unverified"}
+              </Badge>
+            </div>
+            <p className="mt-2 truncate text-sm">{user?.email}</p>
+          </Card>
+          <Card className="p-6">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+                <Phone className="h-4 w-4" /> Phone
+              </div>
+              <Badge variant={profile?.phone_verified ? "default" : "outline"}>
+                {profile?.phone_verified ? "Verified" : "Not verified"}
+              </Badge>
+            </div>
+            <div className="mt-2 flex items-center justify-between gap-2">
+              <p className="truncate text-sm font-mono">{profile?.preferred_phone || "—"}</p>
+              {!profile?.phone_verified && (
+                <Button asChild size="sm"><Link to="/verify-phone">Verify</Link></Button>
+              )}
+            </div>
+          </Card>
+        </div>
+
+        <div className="mt-6">
+          <NotificationsPanel />
+        </div>
+
         {pendingDeposits.length > 0 && (
           <Card className="mt-6 p-6">
             <h2 className="text-lg font-semibold text-secondary">Pending deposits</h2>
