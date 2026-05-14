@@ -82,6 +82,7 @@ function Admin() {
             <TabsTrigger value="merchants">Merchants</TabsTrigger>
             <TabsTrigger value="orders">Orders</TabsTrigger>
             <TabsTrigger value="flags">Flags</TabsTrigger>
+            <TabsTrigger value="fraud">Fraud</TabsTrigger>
             <TabsTrigger value="audit">Audit</TabsTrigger>
             <TabsTrigger value="settings">Settings</TabsTrigger>
           </TabsList>
@@ -91,6 +92,7 @@ function Admin() {
           <TabsContent value="merchants" className="mt-6"><MerchantsTab merchants={merchants} reload={load} /></TabsContent>
           <TabsContent value="orders" className="mt-6"><OrdersTab orders={orders} /></TabsContent>
           <TabsContent value="flags" className="mt-6"><FlagsTab flags={flags} reload={load} /></TabsContent>
+          <TabsContent value="fraud" className="mt-6"><FraudTab fraud={fraud} reload={load} /></TabsContent>
           <TabsContent value="audit" className="mt-6"><AuditTab audit={audit} /></TabsContent>
           <TabsContent value="settings" className="mt-6"><SettingsTab rates={rates} reload={load} /></TabsContent>
         </Tabs>
