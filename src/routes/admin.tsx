@@ -536,7 +536,7 @@ function FraudTab({ fraud, reload }: any) {
     critical: "bg-destructive/15 text-destructive",
   };
   async function review(id: string, status: "reviewed" | "dismissed") {
-    const { error } = await supabase.rpc("review_fraud_event", { p_id: id, p_status: status, p_notes: null });
+    const { error } = await supabase.rpc("review_fraud_event", { p_id: id, p_status: status, p_notes: "" });
     if (error) toast.error(error.message); else { toast.success("Updated"); reload(); }
   }
   async function block(userId: string) {
@@ -547,7 +547,7 @@ function FraudTab({ fraud, reload }: any) {
   }
   async function flag(ev: any) {
     const { error } = await supabase.rpc("create_compliance_flag", {
-      p_user_id: ev.user_id, p_merchant_id: null, p_flag_type: ev.event_type,
+      p_user_id: ev.user_id, p_merchant_id: undefined as unknown as string, p_flag_type: ev.event_type,
       p_severity: ev.severity === "critical" ? "critical" : ev.severity === "high" ? "high" : "medium",
       p_title: `Flag from fraud event: ${ev.event_type}`, p_description: JSON.stringify(ev.metadata ?? {}),
     });
