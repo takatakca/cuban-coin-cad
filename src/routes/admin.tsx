@@ -33,9 +33,13 @@ function Admin() {
   const [rates, setRates] = useState<any[]>([]);
   const [orders, setOrders] = useState<any[]>([]);
   const [fraud, setFraud] = useState<any[]>([]);
+  const [refunds, setRefunds] = useState<any[]>([]);
+  const [disputes, setDisputes] = useState<any[]>([]);
+  const [conversions, setConversions] = useState<any[]>([]);
+  const [settings, setSettings] = useState<any[]>([]);
 
   async function load() {
-    const [d, m, a, k, f, r, o, fr] = await Promise.all([
+    const [d, m, a, k, f, r, o, fr, rf, dp, cv, st] = await Promise.all([
       supabase.from("fiat_deposits").select("*").order("created_at", { ascending: false }).limit(100),
       supabase.from("merchants").select("*").order("created_at", { ascending: false }).limit(100),
       supabase.from("admin_audit_logs").select("*").order("created_at", { ascending: false }).limit(100),
@@ -44,6 +48,10 @@ function Admin() {
       supabase.from("exchange_rates").select("*").order("created_at", { ascending: false }),
       supabase.from("orders").select("*").order("created_at", { ascending: false }).limit(50),
       supabase.from("fraud_events").select("*").order("created_at", { ascending: false }).limit(100),
+      supabase.from("refunds").select("*").order("created_at", { ascending: false }).limit(100),
+      supabase.from("disputes").select("*").order("created_at", { ascending: false }).limit(100),
+      supabase.from("token_conversions").select("*").order("created_at", { ascending: false }).limit(100),
+      supabase.from("app_settings").select("*").order("key"),
     ]);
     setDeposits(d.data ?? []);
     setMerchants(m.data ?? []);
@@ -53,6 +61,10 @@ function Admin() {
     setRates(r.data ?? []);
     setOrders(o.data ?? []);
     setFraud(fr.data ?? []);
+    setRefunds(rf.data ?? []);
+    setDisputes(dp.data ?? []);
+    setConversions(cv.data ?? []);
+    setSettings(st.data ?? []);
   }
 
   useEffect(() => { load(); }, []);
@@ -81,6 +93,9 @@ function Admin() {
             <TabsTrigger value="deposits">Deposits</TabsTrigger>
             <TabsTrigger value="merchants">Merchants</TabsTrigger>
             <TabsTrigger value="orders">Orders</TabsTrigger>
+            <TabsTrigger value="refunds">Refunds</TabsTrigger>
+            <TabsTrigger value="disputes">Disputes</TabsTrigger>
+            <TabsTrigger value="conversions">Conversions</TabsTrigger>
             <TabsTrigger value="flags">Flags</TabsTrigger>
             <TabsTrigger value="fraud">Fraud</TabsTrigger>
             <TabsTrigger value="audit">Audit</TabsTrigger>
@@ -91,10 +106,13 @@ function Admin() {
           <TabsContent value="deposits" className="mt-6"><DepositsTab deposits={deposits} reload={load} /></TabsContent>
           <TabsContent value="merchants" className="mt-6"><MerchantsTab merchants={merchants} reload={load} /></TabsContent>
           <TabsContent value="orders" className="mt-6"><OrdersTab orders={orders} /></TabsContent>
+          <TabsContent value="refunds" className="mt-6"><RefundsTab refunds={refunds} reload={load} /></TabsContent>
+          <TabsContent value="disputes" className="mt-6"><DisputesTab disputes={disputes} reload={load} /></TabsContent>
+          <TabsContent value="conversions" className="mt-6"><ConversionsTab conversions={conversions} /></TabsContent>
           <TabsContent value="flags" className="mt-6"><FlagsTab flags={flags} reload={load} /></TabsContent>
           <TabsContent value="fraud" className="mt-6"><FraudTab fraud={fraud} reload={load} /></TabsContent>
           <TabsContent value="audit" className="mt-6"><AuditTab audit={audit} /></TabsContent>
-          <TabsContent value="settings" className="mt-6"><SettingsTab rates={rates} reload={load} /></TabsContent>
+          <TabsContent value="settings" className="mt-6"><SettingsTab rates={rates} settings={settings} reload={load} /></TabsContent>
         </Tabs>
       </div>
     </SiteLayout>
