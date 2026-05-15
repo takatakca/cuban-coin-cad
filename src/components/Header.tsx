@@ -26,6 +26,7 @@ export function Header() {
           {user && (
             <>
               <Link to="/dashboard" className="text-sm font-medium text-foreground hover:text-primary">Dashboard</Link>
+              <Link to="/orders" className="text-sm font-medium text-foreground hover:text-primary">Orders</Link>
               <Link to="/kyc" className="text-sm font-medium text-foreground hover:text-primary">Verify</Link>
               <Link to="/security" className="text-sm font-medium text-foreground hover:text-primary">Security</Link>
             </>
