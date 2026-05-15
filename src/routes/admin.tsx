@@ -536,7 +536,7 @@ function FraudTab({ fraud, reload }: any) {
     critical: "bg-destructive/15 text-destructive",
   };
   async function review(id: string, status: "reviewed" | "dismissed") {
-    const { error } = await supabase.rpc("review_fraud_event", { p_id: id, p_status: status, p_notes: null });
+    const { error } = await supabase.rpc("review_fraud_event", { p_id: id, p_status: status, p_notes: "" });
     if (error) toast.error(error.message); else { toast.success("Updated"); reload(); }
   }
   async function block(userId: string) {
