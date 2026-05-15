@@ -530,7 +530,148 @@ function SettingsTab({ rates, settings, reload }: { rates: any[]; settings: any[
           <div className="flex items-end"><Button onClick={add}>Add</Button></div>
         </div>
       </div>
+
+      <div className="rounded-lg border border-border p-4 space-y-3">
+        <h3 className="font-semibold text-secondary">CCT → CCPT conversion</h3>
+        <div className="grid grid-cols-2 gap-3 text-sm">
+          <div>
+            <Label>Conversion rate (1 CCT = X CCPT)</Label>
+            <div className="flex gap-2">
+              <Input type="number" step="0.01" value={cv.cct_to_ccpt_rate} onChange={(e) => setCv({ ...cv, cct_to_ccpt_rate: e.target.value })} />
+              <Button size="sm" onClick={() => saveSetting("cct_to_ccpt_rate", Number(cv.cct_to_ccpt_rate))}>Save</Button>
+            </div>
+          </div>
+          <div>
+            <Label>Max daily conversion</Label>
+            <div className="flex gap-2">
+              <Input type="number" value={cv.max_daily_conversion} onChange={(e) => setCv({ ...cv, max_daily_conversion: e.target.value })} />
+              <Button size="sm" onClick={() => saveSetting("max_daily_conversion", Number(cv.max_daily_conversion))}>Save</Button>
+            </div>
+          </div>
+          <div className="flex items-center justify-between">
+            <Label>Conversion enabled</Label>
+            <Switch checked={cv.ccpt_conversion_enabled} onCheckedChange={(v) => { setCv({ ...cv, ccpt_conversion_enabled: v }); saveSetting("ccpt_conversion_enabled", v); }} />
+          </div>
+          <div className="flex items-center justify-between">
+            <Label>Refund approval required</Label>
+            <Switch checked={cv.refund_approval_required} onCheckedChange={(v) => { setCv({ ...cv, refund_approval_required: v }); saveSetting("refund_approval_required", v); }} />
+          </div>
+        </div>
+      </div>
+
       <UserLimitsForm />
+    </Card>
+  );
+}
+
+function RefundsTab({ refunds, reload }: { refunds: any[]; reload: () => void }) {
+  async function approve(id: string) {
+    const notes = prompt("Admin notes (optional)?") ?? "";
+    const { error } = await supabase.rpc("approve_refund", { p_refund_id: id, p_admin_notes: notes });
+    if (error) toast.error(error.message); else { toast.success("Refund approved"); reload(); }
+  }
+  async function reject(id: string) {
+    const notes = prompt("Reason for rejection?");
+    if (!notes) return;
+    const { error } = await supabase.rpc("reject_refund", { p_refund_id: id, p_admin_notes: notes });
+    if (error) toast.error(error.message); else { toast.success("Refund rejected"); reload(); }
+  }
+  return (
+    <Card className="p-6">
+      {refunds.length === 0 ? <p className="text-muted-foreground">No refunds.</p> : (
+        <ul className="divide-y divide-border text-sm">
+          {refunds.map((r) => (
+            <li key={r.id} className="py-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="font-mono text-xs">order #{r.order_id.slice(0, 8)}</div>
+                  <div className="font-medium">{Number(r.amount).toFixed(2)} {r.token_symbol}</div>
+                  {r.reason && <div className="text-xs text-muted-foreground">Reason: {r.reason}</div>}
+                  {r.merchant_notes && <div className="text-xs">Merchant: {r.merchant_notes}</div>}
+                </div>
+                <div className="flex items-center gap-2">
+                  <Badge variant="outline" className="capitalize">{r.status}</Badge>
+                  {r.status === "requested" && (
+                    <>
+                      <Button size="sm" onClick={() => approve(r.id)}>Approve</Button>
+                      <Button size="sm" variant="outline" onClick={() => reject(r.id)}>Reject</Button>
+                    </>
+                  )}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  );
+}
+
+function DisputesTab({ disputes, reload }: { disputes: any[]; reload: () => void }) {
+  async function resolve(id: string, status: "resolved" | "rejected") {
+    const note = prompt(`Resolution note for ${status}?`) ?? "";
+    const { error } = await supabase.rpc("resolve_dispute", { p_dispute_id: id, p_status: status as any, p_resolution: note });
+    if (error) toast.error(error.message); else { toast.success(`Dispute ${status}`); reload(); }
+  }
+  async function escalate(id: string) {
+    const { error } = await supabase.rpc("resolve_dispute", { p_dispute_id: id, p_status: "admin_review" as any, p_resolution: "Escalated to admin review" });
+    if (error) toast.error(error.message); else { toast.success("Escalated"); reload(); }
+  }
+  return (
+    <Card className="p-6">
+      {disputes.length === 0 ? <p className="text-muted-foreground">No disputes.</p> : (
+        <ul className="divide-y divide-border text-sm">
+          {disputes.map((d) => (
+            <li key={d.id} className="py-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="font-mono text-xs">order #{d.order_id.slice(0, 8)}</div>
+                  <div className="font-medium">{d.reason}</div>
+                  {d.customer_message && <div className="text-xs"><b>Customer:</b> {d.customer_message}</div>}
+                  {d.merchant_response && <div className="text-xs"><b>Merchant:</b> {d.merchant_response}</div>}
+                  {d.admin_resolution && <div className="text-xs"><b>Admin:</b> {d.admin_resolution}</div>}
+                </div>
+                <div className="flex flex-col items-end gap-2">
+                  <Badge variant="outline" className="capitalize">{d.status.replace(/_/g, " ")}</Badge>
+                  {!["resolved", "rejected"].includes(d.status) && (
+                    <div className="flex gap-1">
+                      <Button size="sm" onClick={() => resolve(d.id, "resolved")}>Resolve</Button>
+                      <Button size="sm" variant="outline" onClick={() => resolve(d.id, "rejected")}>Reject</Button>
+                      {d.status !== "admin_review" && <Button size="sm" variant="ghost" onClick={() => escalate(d.id)}>Escalate</Button>}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  );
+}
+
+function ConversionsTab({ conversions }: { conversions: any[] }) {
+  return (
+    <Card className="p-6">
+      {conversions.length === 0 ? <p className="text-muted-foreground">No conversions.</p> : (
+        <table className="w-full text-sm">
+          <thead className="text-left text-xs uppercase text-muted-foreground">
+            <tr><th className="py-2">Date</th><th>User</th><th>From</th><th>To</th><th>Rate</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            {conversions.map((c) => (
+              <tr key={c.id} className="border-t border-border">
+                <td className="py-3 text-xs">{new Date(c.created_at).toLocaleString()}</td>
+                <td className="font-mono text-xs">{c.user_id.slice(0, 8)}</td>
+                <td>{Number(c.from_amount).toFixed(2)} {c.from_token}</td>
+                <td>{Number(c.to_amount).toFixed(2)} {c.to_token}</td>
+                <td>{Number(c.conversion_rate).toFixed(4)}</td>
+                <td><Badge variant="outline" className="capitalize">{c.status}</Badge></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
     </Card>
   );
 }
