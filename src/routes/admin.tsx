@@ -476,7 +476,18 @@ function AuditTab({ audit }: { audit: any[] }) {
   );
 }
 
-function SettingsTab({ rates, reload }: { rates: any[]; reload: () => void }) {
+function SettingsTab({ rates, settings, reload }: { rates: any[]; settings: any[]; reload: () => void }) {
+  const settingsMap = Object.fromEntries((settings ?? []).map((s) => [s.key, s.value]));
+  const [cv, setCv] = useState({
+    cct_to_ccpt_rate: String(settingsMap.cct_to_ccpt_rate ?? 1),
+    ccpt_conversion_enabled: settingsMap.ccpt_conversion_enabled !== false,
+    max_daily_conversion: String(settingsMap.max_daily_conversion ?? 100000),
+    refund_approval_required: settingsMap.refund_approval_required !== false,
+  });
+  async function saveSetting(key: string, value: any) {
+    const { error } = await supabase.rpc("set_app_setting", { p_key: key, p_value: value });
+    if (error) toast.error(error.message); else { toast.success(`${key} saved`); reload(); }
+  }
   const [r, setR] = useState({ fiat_currency: "CAD", token: "CCT", rate: "280" });
   async function add() {
     const { error } = await supabase.from("exchange_rates").insert({
