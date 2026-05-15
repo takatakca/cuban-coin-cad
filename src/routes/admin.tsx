@@ -547,7 +547,7 @@ function FraudTab({ fraud, reload }: any) {
   }
   async function flag(ev: any) {
     const { error } = await supabase.rpc("create_compliance_flag", {
-      p_user_id: ev.user_id, p_merchant_id: null, p_flag_type: ev.event_type,
+      p_user_id: ev.user_id, p_merchant_id: undefined as unknown as string, p_flag_type: ev.event_type,
       p_severity: ev.severity === "critical" ? "critical" : ev.severity === "high" ? "high" : "medium",
       p_title: `Flag from fraud event: ${ev.event_type}`, p_description: JSON.stringify(ev.metadata ?? {}),
     });
