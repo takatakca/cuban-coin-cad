@@ -44,6 +44,27 @@ export type Database = {
         }
         Relationships: []
       }
+      app_settings: {
+        Row: {
+          key: string
+          updated_at: string
+          updated_by: string | null
+          value: Json
+        }
+        Insert: {
+          key: string
+          updated_at?: string
+          updated_by?: string | null
+          value: Json
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          updated_by?: string | null
+          value?: Json
+        }
+        Relationships: []
+      }
       compliance_flags: {
         Row: {
           created_at: string
@@ -99,6 +120,51 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      disputes: {
+        Row: {
+          admin_resolution: string | null
+          created_at: string
+          customer_message: string | null
+          id: string
+          merchant_id: string
+          merchant_response: string | null
+          order_id: string
+          reason: string | null
+          resolved_at: string | null
+          status: Database["public"]["Enums"]["dispute_status"]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          admin_resolution?: string | null
+          created_at?: string
+          customer_message?: string | null
+          id?: string
+          merchant_id: string
+          merchant_response?: string | null
+          order_id: string
+          reason?: string | null
+          resolved_at?: string | null
+          status?: Database["public"]["Enums"]["dispute_status"]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          admin_resolution?: string | null
+          created_at?: string
+          customer_message?: string | null
+          id?: string
+          merchant_id?: string
+          merchant_response?: string | null
+          order_id?: string
+          reason?: string | null
+          resolved_at?: string | null
+          status?: Database["public"]["Enums"]["dispute_status"]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       exchange_rates: {
         Row: {
@@ -690,6 +756,108 @@ export type Database = {
         }
         Relationships: []
       }
+      refunds: {
+        Row: {
+          admin_notes: string | null
+          amount: number
+          completed_at: string | null
+          created_at: string
+          id: string
+          merchant_id: string
+          merchant_notes: string | null
+          order_id: string
+          reason: string | null
+          requested_by: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: Database["public"]["Enums"]["refund_status"]
+          token_symbol: Database["public"]["Enums"]["token_symbol"]
+          user_id: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          amount: number
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          merchant_id: string
+          merchant_notes?: string | null
+          order_id: string
+          reason?: string | null
+          requested_by: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["refund_status"]
+          token_symbol?: Database["public"]["Enums"]["token_symbol"]
+          user_id: string
+        }
+        Update: {
+          admin_notes?: string | null
+          amount?: number
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          merchant_id?: string
+          merchant_notes?: string | null
+          order_id?: string
+          reason?: string | null
+          requested_by?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["refund_status"]
+          token_symbol?: Database["public"]["Enums"]["token_symbol"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      token_conversions: {
+        Row: {
+          completed_at: string | null
+          conversion_rate: number
+          created_at: string
+          from_amount: number
+          from_token: Database["public"]["Enums"]["token_symbol"]
+          id: string
+          idempotency_key: string | null
+          reason: string | null
+          reversed_at: string | null
+          status: Database["public"]["Enums"]["conversion_status"]
+          to_amount: number
+          to_token: Database["public"]["Enums"]["token_symbol"]
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          conversion_rate: number
+          created_at?: string
+          from_amount: number
+          from_token: Database["public"]["Enums"]["token_symbol"]
+          id?: string
+          idempotency_key?: string | null
+          reason?: string | null
+          reversed_at?: string | null
+          status?: Database["public"]["Enums"]["conversion_status"]
+          to_amount: number
+          to_token: Database["public"]["Enums"]["token_symbol"]
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          conversion_rate?: number
+          created_at?: string
+          from_amount?: number
+          from_token?: Database["public"]["Enums"]["token_symbol"]
+          id?: string
+          idempotency_key?: string | null
+          reason?: string | null
+          reversed_at?: string | null
+          status?: Database["public"]["Enums"]["conversion_status"]
+          to_amount?: number
+          to_token?: Database["public"]["Enums"]["token_symbol"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       token_transactions: {
         Row: {
           amount: number
@@ -861,7 +1029,15 @@ export type Database = {
     Functions: {
       approve_kyc_case: { Args: { p_kyc_case_id: string }; Returns: undefined }
       approve_merchant: { Args: { p_merchant_id: string }; Returns: undefined }
+      approve_refund: {
+        Args: { p_admin_notes: string; p_refund_id: string }
+        Returns: undefined
+      }
       confirm_deposit: { Args: { p_deposit_id: string }; Returns: undefined }
+      convert_cct_to_ccpt: {
+        Args: { p_amount: number; p_idempotency_key: string }
+        Returns: string
+      }
       create_compliance_flag: {
         Args: {
           p_description: string
@@ -902,10 +1078,31 @@ export type Database = {
         Args: { p_phone: string; p_user_id: string }
         Returns: undefined
       }
-      purchase_product: {
-        Args: { p_product_id: string; p_quantity?: number }
+      merchant_note_refund: {
+        Args: { p_notes: string; p_refund_id: string }
+        Returns: undefined
+      }
+      merchant_respond_dispute: {
+        Args: { p_dispute_id: string; p_response: string }
+        Returns: undefined
+      }
+      open_dispute: {
+        Args: { p_message: string; p_order_id: string; p_reason: string }
         Returns: string
       }
+      purchase_product:
+        | {
+            Args: { p_product_id: string; p_quantity?: number }
+            Returns: string
+          }
+        | {
+            Args: {
+              p_product_id: string
+              p_quantity?: number
+              p_token?: Database["public"]["Enums"]["token_symbol"]
+            }
+            Returns: string
+          }
       record_fraud_event: {
         Args: {
           p_event_type: string
@@ -921,12 +1118,32 @@ export type Database = {
         Args: { p_kyc_case_id: string; p_reason: string }
         Returns: undefined
       }
+      reject_refund: {
+        Args: { p_admin_notes: string; p_refund_id: string }
+        Returns: undefined
+      }
+      request_refund: {
+        Args: { p_amount: number; p_order_id: string; p_reason: string }
+        Returns: string
+      }
+      resolve_dispute: {
+        Args: {
+          p_dispute_id: string
+          p_resolution: string
+          p_status: Database["public"]["Enums"]["dispute_status"]
+        }
+        Returns: undefined
+      }
       review_fraud_event: {
         Args: {
           p_id: string
           p_notes: string
           p_status: Database["public"]["Enums"]["fraud_status"]
         }
+        Returns: undefined
+      }
+      set_app_setting: {
+        Args: { p_key: string; p_value: Json }
         Returns: undefined
       }
       set_merchant_compliance: {
@@ -968,6 +1185,7 @@ export type Database = {
     }
     Enums: {
       app_role: "customer" | "merchant" | "admin"
+      conversion_status: "pending" | "completed" | "failed" | "reversed"
       country_code: "CA" | "CU" | "US" | "OTHER"
       deposit_method: "interac" | "card" | "paypal" | "manual"
       deposit_status:
@@ -977,6 +1195,12 @@ export type Database = {
         | "rejected"
         | "cancelled"
         | "refunded"
+      dispute_status:
+        | "open"
+        | "merchant_responded"
+        | "admin_review"
+        | "resolved"
+        | "rejected"
       doc_status: "pending" | "approved" | "rejected"
       flag_severity: "low" | "medium" | "high" | "critical"
       flag_status: "open" | "reviewing" | "resolved" | "dismissed"
@@ -993,6 +1217,7 @@ export type Database = {
       merchant_status: "pending" | "approved" | "suspended" | "rejected"
       notification_type: "info" | "success" | "warning" | "danger"
       order_status: "pending" | "paid" | "fulfilled" | "cancelled" | "refunded"
+      refund_status: "requested" | "approved" | "rejected" | "completed"
       risk_level: "low" | "medium" | "high" | "blocked"
       token_symbol: "CCT" | "CCPT"
       tx_type:
@@ -1002,6 +1227,10 @@ export type Database = {
         | "merchant_settlement"
         | "adjustment"
         | "conversion"
+        | "conversion_debit"
+        | "conversion_credit"
+        | "refund_credit"
+        | "refund_debit"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1130,6 +1359,7 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["customer", "merchant", "admin"],
+      conversion_status: ["pending", "completed", "failed", "reversed"],
       country_code: ["CA", "CU", "US", "OTHER"],
       deposit_method: ["interac", "card", "paypal", "manual"],
       deposit_status: [
@@ -1139,6 +1369,13 @@ export const Constants = {
         "rejected",
         "cancelled",
         "refunded",
+      ],
+      dispute_status: [
+        "open",
+        "merchant_responded",
+        "admin_review",
+        "resolved",
+        "rejected",
       ],
       doc_status: ["pending", "approved", "rejected"],
       flag_severity: ["low", "medium", "high", "critical"],
@@ -1157,6 +1394,7 @@ export const Constants = {
       merchant_status: ["pending", "approved", "suspended", "rejected"],
       notification_type: ["info", "success", "warning", "danger"],
       order_status: ["pending", "paid", "fulfilled", "cancelled", "refunded"],
+      refund_status: ["requested", "approved", "rejected", "completed"],
       risk_level: ["low", "medium", "high", "blocked"],
       token_symbol: ["CCT", "CCPT"],
       tx_type: [
@@ -1166,6 +1404,10 @@ export const Constants = {
         "merchant_settlement",
         "adjustment",
         "conversion",
+        "conversion_debit",
+        "conversion_credit",
+        "refund_credit",
+        "refund_debit",
       ],
     },
   },

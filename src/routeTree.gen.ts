@@ -12,15 +12,18 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as VerifyPhoneRouteImport } from './routes/verify-phone'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as SecurityRouteImport } from './routes/security'
+import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as MarketplaceRouteImport } from './routes/marketplace'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as KycRouteImport } from './routes/kyc'
+import { Route as DisputesRouteImport } from './routes/disputes'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as BuyRouteImport } from './routes/buy'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as MerchantIndexRouteImport } from './routes/merchant.index'
+import { Route as OrdersOrderIdRouteImport } from './routes/orders.$orderId'
 import { Route as MerchantApplyRouteImport } from './routes/merchant.apply'
 
 const VerifyPhoneRoute = VerifyPhoneRouteImport.update({
@@ -38,6 +41,11 @@ const SecurityRoute = SecurityRouteImport.update({
   path: '/security',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OrdersRoute = OrdersRouteImport.update({
+  id: '/orders',
+  path: '/orders',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MarketplaceRoute = MarketplaceRouteImport.update({
   id: '/marketplace',
   path: '/marketplace',
@@ -51,6 +59,11 @@ const LoginRoute = LoginRouteImport.update({
 const KycRoute = KycRouteImport.update({
   id: '/kyc',
   path: '/kyc',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DisputesRoute = DisputesRouteImport.update({
+  id: '/disputes',
+  path: '/disputes',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRoute = DashboardRouteImport.update({
@@ -83,6 +96,11 @@ const MerchantIndexRoute = MerchantIndexRouteImport.update({
   path: '/merchant/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OrdersOrderIdRoute = OrdersOrderIdRouteImport.update({
+  id: '/$orderId',
+  path: '/$orderId',
+  getParentRoute: () => OrdersRoute,
+} as any)
 const MerchantApplyRoute = MerchantApplyRouteImport.update({
   id: '/merchant/apply',
   path: '/merchant/apply',
@@ -95,13 +113,16 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/buy': typeof BuyRoute
   '/dashboard': typeof DashboardRoute
+  '/disputes': typeof DisputesRoute
   '/kyc': typeof KycRoute
   '/login': typeof LoginRoute
   '/marketplace': typeof MarketplaceRoute
+  '/orders': typeof OrdersRouteWithChildren
   '/security': typeof SecurityRoute
   '/signup': typeof SignupRoute
   '/verify-phone': typeof VerifyPhoneRoute
   '/merchant/apply': typeof MerchantApplyRoute
+  '/orders/$orderId': typeof OrdersOrderIdRoute
   '/merchant/': typeof MerchantIndexRoute
 }
 export interface FileRoutesByTo {
@@ -110,13 +131,16 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/buy': typeof BuyRoute
   '/dashboard': typeof DashboardRoute
+  '/disputes': typeof DisputesRoute
   '/kyc': typeof KycRoute
   '/login': typeof LoginRoute
   '/marketplace': typeof MarketplaceRoute
+  '/orders': typeof OrdersRouteWithChildren
   '/security': typeof SecurityRoute
   '/signup': typeof SignupRoute
   '/verify-phone': typeof VerifyPhoneRoute
   '/merchant/apply': typeof MerchantApplyRoute
+  '/orders/$orderId': typeof OrdersOrderIdRoute
   '/merchant': typeof MerchantIndexRoute
 }
 export interface FileRoutesById {
@@ -126,13 +150,16 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/buy': typeof BuyRoute
   '/dashboard': typeof DashboardRoute
+  '/disputes': typeof DisputesRoute
   '/kyc': typeof KycRoute
   '/login': typeof LoginRoute
   '/marketplace': typeof MarketplaceRoute
+  '/orders': typeof OrdersRouteWithChildren
   '/security': typeof SecurityRoute
   '/signup': typeof SignupRoute
   '/verify-phone': typeof VerifyPhoneRoute
   '/merchant/apply': typeof MerchantApplyRoute
+  '/orders/$orderId': typeof OrdersOrderIdRoute
   '/merchant/': typeof MerchantIndexRoute
 }
 export interface FileRouteTypes {
@@ -143,13 +170,16 @@ export interface FileRouteTypes {
     | '/admin'
     | '/buy'
     | '/dashboard'
+    | '/disputes'
     | '/kyc'
     | '/login'
     | '/marketplace'
+    | '/orders'
     | '/security'
     | '/signup'
     | '/verify-phone'
     | '/merchant/apply'
+    | '/orders/$orderId'
     | '/merchant/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -158,13 +188,16 @@ export interface FileRouteTypes {
     | '/admin'
     | '/buy'
     | '/dashboard'
+    | '/disputes'
     | '/kyc'
     | '/login'
     | '/marketplace'
+    | '/orders'
     | '/security'
     | '/signup'
     | '/verify-phone'
     | '/merchant/apply'
+    | '/orders/$orderId'
     | '/merchant'
   id:
     | '__root__'
@@ -173,13 +206,16 @@ export interface FileRouteTypes {
     | '/admin'
     | '/buy'
     | '/dashboard'
+    | '/disputes'
     | '/kyc'
     | '/login'
     | '/marketplace'
+    | '/orders'
     | '/security'
     | '/signup'
     | '/verify-phone'
     | '/merchant/apply'
+    | '/orders/$orderId'
     | '/merchant/'
   fileRoutesById: FileRoutesById
 }
@@ -189,9 +225,11 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   BuyRoute: typeof BuyRoute
   DashboardRoute: typeof DashboardRoute
+  DisputesRoute: typeof DisputesRoute
   KycRoute: typeof KycRoute
   LoginRoute: typeof LoginRoute
   MarketplaceRoute: typeof MarketplaceRoute
+  OrdersRoute: typeof OrdersRouteWithChildren
   SecurityRoute: typeof SecurityRoute
   SignupRoute: typeof SignupRoute
   VerifyPhoneRoute: typeof VerifyPhoneRoute
@@ -222,6 +260,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SecurityRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/orders': {
+      id: '/orders'
+      path: '/orders'
+      fullPath: '/orders'
+      preLoaderRoute: typeof OrdersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/marketplace': {
       id: '/marketplace'
       path: '/marketplace'
@@ -241,6 +286,13 @@ declare module '@tanstack/react-router' {
       path: '/kyc'
       fullPath: '/kyc'
       preLoaderRoute: typeof KycRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/disputes': {
+      id: '/disputes'
+      path: '/disputes'
+      fullPath: '/disputes'
+      preLoaderRoute: typeof DisputesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard': {
@@ -285,6 +337,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MerchantIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/orders/$orderId': {
+      id: '/orders/$orderId'
+      path: '/$orderId'
+      fullPath: '/orders/$orderId'
+      preLoaderRoute: typeof OrdersOrderIdRouteImport
+      parentRoute: typeof OrdersRoute
+    }
     '/merchant/apply': {
       id: '/merchant/apply'
       path: '/merchant/apply'
@@ -295,15 +354,28 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface OrdersRouteChildren {
+  OrdersOrderIdRoute: typeof OrdersOrderIdRoute
+}
+
+const OrdersRouteChildren: OrdersRouteChildren = {
+  OrdersOrderIdRoute: OrdersOrderIdRoute,
+}
+
+const OrdersRouteWithChildren =
+  OrdersRoute._addFileChildren(OrdersRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AdminRoute: AdminRoute,
   BuyRoute: BuyRoute,
   DashboardRoute: DashboardRoute,
+  DisputesRoute: DisputesRoute,
   KycRoute: KycRoute,
   LoginRoute: LoginRoute,
   MarketplaceRoute: MarketplaceRoute,
+  OrdersRoute: OrdersRouteWithChildren,
   SecurityRoute: SecurityRoute,
   SignupRoute: SignupRoute,
   VerifyPhoneRoute: VerifyPhoneRoute,
@@ -313,13 +385,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
