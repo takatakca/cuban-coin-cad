@@ -1,0 +1,107 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import nacl from "tweetnacl";
+import bs58 from "bs58";
+
+const NETWORK = () => process.env.SOLANA_NETWORK || "devnet";
+
+export const requestWalletNonce = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ address: z.string().min(32).max(64) }).parse)
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const { data: res, error } = await supabase.rpc("link_solana_wallet" as any, {
+      p_address: data.address,
+    });
+    if (error) throw new Error(error.message);
+    const payload = res as { nonce: string; message: string; id: string };
+    return { nonce: payload.nonce, message: payload.message, userId };
+  });
+
+export const verifyWalletSignature = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(
+    z.object({
+      address: z.string().min(32).max(64),
+      signature: z.string().min(1),
+      message: z.string().min(1),
+    }).parse,
+  )
+  .handler(async ({ data, context }) => {
+    const { userId } = context;
+    // Look up the stored nonce for this user+address
+    const { data: link, error: linkErr } = await supabaseAdmin
+      .from("solana_wallet_links" as any)
+      .select("nonce, nonce_issued_at")
+      .eq("user_id", userId)
+      .eq("wallet_address", data.address)
+      .maybeSingle();
+    if (linkErr || !link) throw new Error("Wallet link not found. Request a nonce first.");
+    const nonce = (link as any).nonce as string | null;
+    if (!nonce) throw new Error("No active nonce. Request verification again.");
+    const expected = `Canada Coin Token verification: ${nonce}`;
+    if (data.message !== expected) throw new Error("Message mismatch.");
+
+    let pub: Uint8Array;
+    let sig: Uint8Array;
+    try {
+      pub = bs58.decode(data.address);
+      sig = bs58.decode(data.signature);
+    } catch {
+      throw new Error("Invalid base58 encoding.");
+    }
+    const ok = nacl.sign.detached.verify(new TextEncoder().encode(data.message), sig, pub);
+    if (!ok) {
+      await supabaseAdmin.rpc("record_fraud_event" as any, {
+        p_user_id: userId, p_event_type: "wallet_signature_invalid", p_severity: "medium",
+        p_ip: null, p_ua: null, p_metadata: { address: data.address },
+      });
+      throw new Error("Signature verification failed.");
+    }
+    const { error: vErr } = await supabaseAdmin.rpc("mark_solana_wallet_verified" as any, {
+      p_user_id: userId, p_address: data.address,
+    });
+    if (vErr) throw new Error(vErr.message);
+    return { ok: true, network: NETWORK() };
+  });
+
+export const adminLogSolanaSync = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(
+    z.object({
+      targetUserId: z.string().uuid(),
+      token: z.enum(["CCT", "CCPT"]),
+      amount: z.number().positive(),
+      toAddress: z.string().min(32).max(64),
+      signature: z.string().optional(),
+    }).parse,
+  )
+  .handler(async ({ data, context }) => {
+    const { userId } = context;
+    // verify admin
+    const { data: isAdmin } = await supabaseAdmin
+      .from("user_roles").select("role").eq("user_id", userId).eq("role", "admin").maybeSingle();
+    if (!isAdmin) throw new Error("Forbidden");
+    const sig = data.signature || `devnet-sim-${Date.now()}`;
+    const explorer = `https://explorer.solana.com/tx/${sig}?cluster=${NETWORK()}`;
+    const { data: id, error } = await supabaseAdmin.rpc("record_solana_transaction" as any, {
+      p_user_id: data.targetUserId,
+      p_token: data.token,
+      p_signature: sig,
+      p_type: "sync",
+      p_amount: data.amount,
+      p_from: process.env.SOLANA_TREASURY_PUBLIC_KEY || null,
+      p_to: data.toAddress,
+      p_status: data.signature ? "confirmed" : "pending",
+      p_explorer: explorer,
+      p_metadata: { note: "admin devnet sync placeholder" },
+    });
+    if (error) throw new Error(error.message);
+    await supabaseAdmin.from("admin_audit_logs").insert({
+      admin_user_id: userId, action: "solana_sync", target_table: "solana_transactions",
+      target_id: id as any, details: { token: data.token, amount: data.amount, to: data.toAddress },
+    });
+    return { id, explorer };
+  });

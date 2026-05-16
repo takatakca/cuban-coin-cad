@@ -14,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { SolanaTab } from "@/components/admin/SolanaTab";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({ meta: [{ title: "Admin — Canada Coin Token" }] }),
@@ -100,6 +101,7 @@ function Admin() {
             <TabsTrigger value="fraud">Fraud</TabsTrigger>
             <TabsTrigger value="audit">Audit</TabsTrigger>
             <TabsTrigger value="settings">Settings</TabsTrigger>
+            <TabsTrigger value="solana">Solana</TabsTrigger>
           </TabsList>
 
           <TabsContent value="kyc" className="mt-6"><KycTab cases={kycCases} reload={load} /></TabsContent>
@@ -113,6 +115,7 @@ function Admin() {
           <TabsContent value="fraud" className="mt-6"><FraudTab fraud={fraud} reload={load} /></TabsContent>
           <TabsContent value="audit" className="mt-6"><AuditTab audit={audit} /></TabsContent>
           <TabsContent value="settings" className="mt-6"><SettingsTab rates={rates} settings={settings} reload={load} /></TabsContent>
+          <TabsContent value="solana" className="mt-6"><SolanaTab /></TabsContent>
         </Tabs>
       </div>
     </SiteLayout>
