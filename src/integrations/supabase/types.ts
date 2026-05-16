@@ -810,6 +810,129 @@ export type Database = {
         }
         Relationships: []
       }
+      solana_token_mints: {
+        Row: {
+          authority_public_key: string | null
+          created_at: string
+          decimals: number
+          id: string
+          metadata_uri: string | null
+          mint_address: string
+          network: string
+          status: Database["public"]["Enums"]["solana_mint_status"]
+          token_symbol: Database["public"]["Enums"]["token_symbol"]
+        }
+        Insert: {
+          authority_public_key?: string | null
+          created_at?: string
+          decimals?: number
+          id?: string
+          metadata_uri?: string | null
+          mint_address: string
+          network?: string
+          status?: Database["public"]["Enums"]["solana_mint_status"]
+          token_symbol: Database["public"]["Enums"]["token_symbol"]
+        }
+        Update: {
+          authority_public_key?: string | null
+          created_at?: string
+          decimals?: number
+          id?: string
+          metadata_uri?: string | null
+          mint_address?: string
+          network?: string
+          status?: Database["public"]["Enums"]["solana_mint_status"]
+          token_symbol?: Database["public"]["Enums"]["token_symbol"]
+        }
+        Relationships: []
+      }
+      solana_transactions: {
+        Row: {
+          amount: number | null
+          confirmed_at: string | null
+          created_at: string
+          explorer_url: string | null
+          from_address: string | null
+          id: string
+          metadata: Json
+          network: string
+          signature: string | null
+          status: Database["public"]["Enums"]["solana_tx_status"]
+          to_address: string | null
+          token_symbol: Database["public"]["Enums"]["token_symbol"] | null
+          transaction_type: Database["public"]["Enums"]["solana_tx_type"]
+          user_id: string | null
+        }
+        Insert: {
+          amount?: number | null
+          confirmed_at?: string | null
+          created_at?: string
+          explorer_url?: string | null
+          from_address?: string | null
+          id?: string
+          metadata?: Json
+          network?: string
+          signature?: string | null
+          status?: Database["public"]["Enums"]["solana_tx_status"]
+          to_address?: string | null
+          token_symbol?: Database["public"]["Enums"]["token_symbol"] | null
+          transaction_type: Database["public"]["Enums"]["solana_tx_type"]
+          user_id?: string | null
+        }
+        Update: {
+          amount?: number | null
+          confirmed_at?: string | null
+          created_at?: string
+          explorer_url?: string | null
+          from_address?: string | null
+          id?: string
+          metadata?: Json
+          network?: string
+          signature?: string | null
+          status?: Database["public"]["Enums"]["solana_tx_status"]
+          to_address?: string | null
+          token_symbol?: Database["public"]["Enums"]["token_symbol"] | null
+          transaction_type?: Database["public"]["Enums"]["solana_tx_type"]
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      solana_wallet_links: {
+        Row: {
+          created_at: string
+          id: string
+          nonce: string | null
+          nonce_issued_at: string | null
+          user_id: string
+          verified: boolean
+          verified_at: string | null
+          wallet_address: string
+          wallet_type: Database["public"]["Enums"]["solana_wallet_type"]
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          nonce?: string | null
+          nonce_issued_at?: string | null
+          user_id: string
+          verified?: boolean
+          verified_at?: string | null
+          wallet_address: string
+          wallet_type?: Database["public"]["Enums"]["solana_wallet_type"]
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          nonce?: string | null
+          nonce_issued_at?: string | null
+          user_id?: string
+          verified?: boolean
+          verified_at?: string | null
+          wallet_address?: string
+          wallet_type?: Database["public"]["Enums"]["solana_wallet_type"]
+        }
+        Relationships: []
+      }
       token_conversions: {
         Row: {
           completed_at: string | null
@@ -1072,10 +1195,15 @@ export type Database = {
         }
         Returns: boolean
       }
+      link_solana_wallet: { Args: { p_address: string }; Returns: Json }
       mark_all_notifications_read: { Args: never; Returns: undefined }
       mark_notification_read: { Args: { p_id: string }; Returns: undefined }
       mark_phone_verified: {
         Args: { p_phone: string; p_user_id: string }
+        Returns: undefined
+      }
+      mark_solana_wallet_verified: {
+        Args: { p_address: string; p_user_id: string }
         Returns: undefined
       }
       merchant_note_refund: {
@@ -1110,6 +1238,21 @@ export type Database = {
           p_metadata: Json
           p_severity: Database["public"]["Enums"]["fraud_severity"]
           p_ua: string
+          p_user_id: string
+        }
+        Returns: string
+      }
+      record_solana_transaction: {
+        Args: {
+          p_amount: number
+          p_explorer: string
+          p_from: string
+          p_metadata: Json
+          p_signature: string
+          p_status: Database["public"]["Enums"]["solana_tx_status"]
+          p_to: string
+          p_token: Database["public"]["Enums"]["token_symbol"]
+          p_type: Database["public"]["Enums"]["solana_tx_type"]
           p_user_id: string
         }
         Returns: string
@@ -1173,6 +1316,17 @@ export type Database = {
         Args: { p_merchant_id: string; p_reason: string }
         Returns: undefined
       }
+      upsert_solana_mint: {
+        Args: {
+          p_authority: string
+          p_decimals: number
+          p_metadata: string
+          p_mint: string
+          p_status: Database["public"]["Enums"]["solana_mint_status"]
+          p_token: Database["public"]["Enums"]["token_symbol"]
+        }
+        Returns: string
+      }
       upsert_user_limits: {
         Args: {
           p_daily: number
@@ -1219,6 +1373,10 @@ export type Database = {
       order_status: "pending" | "paid" | "fulfilled" | "cancelled" | "refunded"
       refund_status: "requested" | "approved" | "rejected" | "completed"
       risk_level: "low" | "medium" | "high" | "blocked"
+      solana_mint_status: "draft" | "active" | "paused"
+      solana_tx_status: "pending" | "confirmed" | "failed"
+      solana_tx_type: "mint" | "transfer" | "burn" | "sync" | "payment"
+      solana_wallet_type: "phantom"
       token_symbol: "CCT" | "CCPT"
       tx_type:
         | "purchase_credit"
@@ -1396,6 +1554,10 @@ export const Constants = {
       order_status: ["pending", "paid", "fulfilled", "cancelled", "refunded"],
       refund_status: ["requested", "approved", "rejected", "completed"],
       risk_level: ["low", "medium", "high", "blocked"],
+      solana_mint_status: ["draft", "active", "paused"],
+      solana_tx_status: ["pending", "confirmed", "failed"],
+      solana_tx_type: ["mint", "transfer", "burn", "sync", "payment"],
+      solana_wallet_type: ["phantom"],
       token_symbol: ["CCT", "CCPT"],
       tx_type: [
         "purchase_credit",
