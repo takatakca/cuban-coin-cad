@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as VerifyPhoneRouteImport } from './routes/verify-phone'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as SecurityRouteImport } from './routes/security'
@@ -26,6 +27,11 @@ import { Route as MerchantIndexRouteImport } from './routes/merchant.index'
 import { Route as OrdersOrderIdRouteImport } from './routes/orders.$orderId'
 import { Route as MerchantApplyRouteImport } from './routes/merchant.apply'
 
+const WalletRoute = WalletRouteImport.update({
+  id: '/wallet',
+  path: '/wallet',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VerifyPhoneRoute = VerifyPhoneRouteImport.update({
   id: '/verify-phone',
   path: '/verify-phone',
@@ -121,6 +127,7 @@ export interface FileRoutesByFullPath {
   '/security': typeof SecurityRoute
   '/signup': typeof SignupRoute
   '/verify-phone': typeof VerifyPhoneRoute
+  '/wallet': typeof WalletRoute
   '/merchant/apply': typeof MerchantApplyRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
   '/merchant/': typeof MerchantIndexRoute
@@ -139,6 +146,7 @@ export interface FileRoutesByTo {
   '/security': typeof SecurityRoute
   '/signup': typeof SignupRoute
   '/verify-phone': typeof VerifyPhoneRoute
+  '/wallet': typeof WalletRoute
   '/merchant/apply': typeof MerchantApplyRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
   '/merchant': typeof MerchantIndexRoute
@@ -158,6 +166,7 @@ export interface FileRoutesById {
   '/security': typeof SecurityRoute
   '/signup': typeof SignupRoute
   '/verify-phone': typeof VerifyPhoneRoute
+  '/wallet': typeof WalletRoute
   '/merchant/apply': typeof MerchantApplyRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
   '/merchant/': typeof MerchantIndexRoute
@@ -178,6 +187,7 @@ export interface FileRouteTypes {
     | '/security'
     | '/signup'
     | '/verify-phone'
+    | '/wallet'
     | '/merchant/apply'
     | '/orders/$orderId'
     | '/merchant/'
@@ -196,6 +206,7 @@ export interface FileRouteTypes {
     | '/security'
     | '/signup'
     | '/verify-phone'
+    | '/wallet'
     | '/merchant/apply'
     | '/orders/$orderId'
     | '/merchant'
@@ -214,6 +225,7 @@ export interface FileRouteTypes {
     | '/security'
     | '/signup'
     | '/verify-phone'
+    | '/wallet'
     | '/merchant/apply'
     | '/orders/$orderId'
     | '/merchant/'
@@ -233,12 +245,20 @@ export interface RootRouteChildren {
   SecurityRoute: typeof SecurityRoute
   SignupRoute: typeof SignupRoute
   VerifyPhoneRoute: typeof VerifyPhoneRoute
+  WalletRoute: typeof WalletRoute
   MerchantApplyRoute: typeof MerchantApplyRoute
   MerchantIndexRoute: typeof MerchantIndexRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/wallet': {
+      id: '/wallet'
+      path: '/wallet'
+      fullPath: '/wallet'
+      preLoaderRoute: typeof WalletRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/verify-phone': {
       id: '/verify-phone'
       path: '/verify-phone'
@@ -379,6 +399,7 @@ const rootRouteChildren: RootRouteChildren = {
   SecurityRoute: SecurityRoute,
   SignupRoute: SignupRoute,
   VerifyPhoneRoute: VerifyPhoneRoute,
+  WalletRoute: WalletRoute,
   MerchantApplyRoute: MerchantApplyRoute,
   MerchantIndexRoute: MerchantIndexRoute,
 }
