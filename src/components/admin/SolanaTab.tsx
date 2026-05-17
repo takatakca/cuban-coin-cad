@@ -26,16 +26,35 @@ export function SolanaTab() {
   const markPayFn = useServerFn(adminMarkSolanaPayment);
 
   async function load() {
-    const [l, m, t] = await Promise.all([
+    const [l, m, t, p] = await Promise.all([
       supabase.from("solana_wallet_links" as any).select("*").order("created_at", { ascending: false }).limit(100),
       supabase.from("solana_token_mints" as any).select("*").order("token_symbol"),
       supabase.from("solana_transactions" as any).select("*").order("created_at", { ascending: false }).limit(100),
+      supabase.from("solana_payment_requests" as any).select("*").order("created_at", { ascending: false }).limit(100),
     ]);
     setLinks((l.data as any) ?? []);
     setMints((m.data as any) ?? []);
     setTxs((t.data as any) ?? []);
+    setPayments((p.data as any) ?? []);
   }
   useEffect(() => { load(); }, []);
+
+  async function confirmPayment(id: string) {
+    const sig = (sigInputs[id] ?? "").trim();
+    if (!sig) return toast.error("Enter a transaction signature");
+    try {
+      await confirmPayFn({ data: { requestId: id, signature: sig, overrideExpiry: true } });
+      toast.success("Payment confirmed");
+      load();
+    } catch (e: any) { toast.error(e.message); }
+  }
+  async function markPayment(id: string, status: "failed" | "expired") {
+    try {
+      await markPayFn({ data: { requestId: id, status } });
+      toast.success(`Marked ${status}`);
+      load();
+    } catch (e: any) { toast.error(e.message); }
+  }
 
   async function saveMint() {
     if (!form.mint) return toast.error("Mint address required");
