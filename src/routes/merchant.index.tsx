@@ -30,6 +30,17 @@ function MerchantDashboard() {
   const [price, setPrice] = useState("");
   const [desc, setDesc] = useState("");
   const [imageUrl, setImageUrl] = useState("");
+  const [solWallet, setSolWallet] = useState("");
+
+  async function saveSolWallet() {
+    if (!merchant) return;
+    const { error } = await supabase.rpc("merchant_set_solana_wallet" as any, {
+      p_merchant_id: merchant.id, p_address: solWallet.trim(),
+    });
+    if (error) return toast.error(error.message);
+    toast.success("Solana devnet wallet saved");
+    load();
+  }
 
   async function load() {
     if (!user) return;
