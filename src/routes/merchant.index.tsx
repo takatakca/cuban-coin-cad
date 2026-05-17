@@ -47,6 +47,7 @@ function MerchantDashboard() {
     const { data: m } = await supabase.from("merchants").select("*").eq("owner_user_id", user.id).maybeSingle();
     setMerchant(m);
     if (m) {
+      setSolWallet(m.solana_wallet_address ?? "");
       const { data: p } = await supabase.from("products").select("*").eq("merchant_id", m.id).order("created_at", { ascending: false });
       setProducts(p ?? []);
       const { data: o } = await supabase.from("orders").select("*").eq("merchant_id", m.id).order("created_at", { ascending: false }).limit(20);
