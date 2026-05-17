@@ -91,50 +91,28 @@ export const createSolanaPayRequest = createServerFn({ method: "POST" })
       memo: order.id,
     });
 
-    const { data: rid, error } = await supabaseAdmin.rpc("create_solana_payment_request" as any, {
-      p_order_id: order.id,
-      p_reference: reference,
-      p_solana_pay_url: url.toString(),
-      p_recipient: recipientStr,
-      p_mint: mint,
-      p_token: token,
-      p_amount: order.total_cct,
-    });
-    // Service-role rpc won't pass auth.uid checks; instead insert directly
-    if (error) {
-      // Fallback: direct insert (service role bypasses RLS but the rpc validates ownership)
-      const { data: ins, error: insErr } = await supabaseAdmin
-        .from("solana_payment_requests" as any)
-        .insert({
-          order_id: order.id,
-          user_id: userId,
-          merchant_id: order.merchant_id,
-          token_symbol: token,
-          amount: order.total_cct,
-          recipient_address: recipientStr,
-          mint_address: mint,
-          reference_key: reference,
-          solana_pay_url: url.toString(),
-          network: NETWORK(),
-        })
-        .select("id")
-        .single();
-      if (insErr) throw new Error(insErr.message);
-      return {
-        id: (ins as any).id,
-        url: url.toString(),
-        reference: reference,
-        network: NETWORK(),
-        token,
+    // Direct insert via service role; ownership validated above.
+    const { data: ins, error: insErr } = await supabaseAdmin
+      .from("solana_payment_requests" as any)
+      .insert({
+        order_id: order.id,
+        user_id: userId,
+        merchant_id: order.merchant_id,
+        token_symbol: token,
         amount: order.total_cct,
-        recipient: recipientStr,
-        mint,
-      };
-    }
+        recipient_address: recipientStr,
+        mint_address: mint,
+        reference_key: reference,
+        solana_pay_url: url,
+        network: NETWORK(),
+      })
+      .select("id")
+      .single();
+    if (insErr) throw new Error(insErr.message);
     return {
-      id: rid as any,
-      url: url.toString(),
-      reference: reference,
+      id: (ins as any).id,
+      url,
+      reference,
       network: NETWORK(),
       token,
       amount: order.total_cct,
