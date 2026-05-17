@@ -16,9 +16,14 @@ export function SolanaTab() {
   const [links, setLinks] = useState<any[]>([]);
   const [mints, setMints] = useState<any[]>([]);
   const [txs, setTxs] = useState<any[]>([]);
+  const [payments, setPayments] = useState<any[]>([]);
+  const [paymentFilter, setPaymentFilter] = useState<string>("all");
+  const [sigInputs, setSigInputs] = useState<Record<string, string>>({});
   const [form, setForm] = useState({ token: "CCT", mint: "", decimals: 9, authority: "", metadata: "", status: "active" });
   const [sync, setSync] = useState({ user: "", token: "CCT", amount: 0, to: "" });
   const syncFn = useServerFn(adminLogSolanaSync);
+  const confirmPayFn = useServerFn(adminConfirmSolanaPayment);
+  const markPayFn = useServerFn(adminMarkSolanaPayment);
 
   async function load() {
     const [l, m, t] = await Promise.all([
