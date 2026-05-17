@@ -199,6 +199,8 @@ export function SolanaTab() {
         </div>
       </Card>
 
+      <Card className="p-6">
+        <h3 className="font-semibold mb-3">Linked Phantom wallets</h3>
         <div className="space-y-1 text-sm">
           {links.length === 0 && <div className="text-muted-foreground">No wallets linked yet.</div>}
           {links.map((l) => (
