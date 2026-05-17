@@ -187,6 +187,34 @@ function MerchantDashboard() {
             </table>
           )}
         </Card>
+
+        <Card className="mt-8 p-6">
+          <h2 className="text-lg font-semibold text-secondary">Solana Pay (devnet)</h2>
+          <p className="mt-1 text-xs text-amber-600">
+            Devnet only. Use a Phantom devnet wallet — do not paste a mainnet address.
+          </p>
+          <div className="mt-4 flex gap-2">
+            <Input
+              placeholder="Solana wallet address (devnet)"
+              value={solWallet}
+              onChange={(e) => setSolWallet(e.target.value)}
+            />
+            <Button onClick={saveSolWallet} disabled={!solWallet.trim()}>Save</Button>
+          </div>
+          {merchant.solana_wallet_address && (
+            <div className="mt-3 text-xs text-muted-foreground">
+              Current: <span className="font-mono">{merchant.solana_wallet_address}</span>{" "}
+              <Badge variant={merchant.solana_wallet_verified ? "default" : "outline"} className="ml-1">
+                {merchant.solana_wallet_verified ? "verified" : "unverified"}
+              </Badge>
+            </div>
+          )}
+          {!merchant.solana_wallet_address && (
+            <p className="mt-3 text-xs text-muted-foreground">
+              If empty, Solana Pay orders for your store will route to the platform treasury devnet wallet.
+            </p>
+          )}
+        </Card>
       </div>
     </SiteLayout>
   );
