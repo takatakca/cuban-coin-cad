@@ -151,11 +151,8 @@ export const adminMarkSolanaPayment = createServerFn({ method: "POST" })
     }).parse,
   )
   .handler(async ({ data, context }) => {
-    const { userId } = context;
-    const { data: isAdmin } = await supabaseAdmin
-      .from("user_roles").select("role").eq("user_id", userId).eq("role", "admin").maybeSingle();
-    if (!isAdmin) throw new Error("Forbidden");
-    const { error } = await supabaseAdmin.rpc("admin_mark_solana_payment" as any, {
+    const { supabase } = context;
+    const { error } = await supabase.rpc("admin_mark_solana_payment" as any, {
       p_request_id: data.requestId,
       p_status: data.status,
       p_notes: data.notes ?? null,
