@@ -146,7 +146,59 @@ export function SolanaTab() {
       </Card>
 
       <Card className="p-6">
-        <h3 className="font-semibold mb-3">Linked Phantom wallets</h3>
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="font-semibold">Solana Pay requests</h3>
+          <Select value={paymentFilter} onValueChange={setPaymentFilter}>
+            <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All</SelectItem>
+              <SelectItem value="pending">Pending</SelectItem>
+              <SelectItem value="confirmed">Confirmed</SelectItem>
+              <SelectItem value="failed">Failed</SelectItem>
+              <SelectItem value="expired">Expired</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-3 text-sm">
+          {payments.length === 0 && <div className="text-muted-foreground">No payment requests.</div>}
+          {payments.filter((p) => paymentFilter === "all" || p.status === paymentFilter).map((p) => (
+            <div key={p.id} className="border-b pb-3 space-y-1">
+              <div className="flex items-center justify-between">
+                <div>
+                  <Badge variant="outline">{p.token_symbol}</Badge>
+                  <span className="ml-2 font-semibold">{Number(p.amount).toFixed(2)}</span>
+                  <span className="ml-2 text-xs text-muted-foreground">order {p.order_id.slice(0,8)}</span>
+                </div>
+                <Badge variant={p.status === "confirmed" ? "default" : p.status === "failed" || p.status === "expired" ? "destructive" : "secondary"}>
+                  {p.status}
+                </Badge>
+              </div>
+              <div className="text-xs text-muted-foreground break-all">
+                ref: <code>{p.reference_key}</code>
+              </div>
+              <div className="text-xs text-muted-foreground break-all">
+                to: <code>{p.recipient_address}</code>
+              </div>
+              {p.signature && (
+                <div className="text-xs break-all">sig: <code>{p.signature}</code></div>
+              )}
+              {p.status !== "confirmed" && (
+                <div className="flex gap-2 pt-2">
+                  <Input
+                    placeholder="Transaction signature"
+                    value={sigInputs[p.id] ?? ""}
+                    onChange={(e) => setSigInputs({ ...sigInputs, [p.id]: e.target.value })}
+                  />
+                  <Button size="sm" onClick={() => confirmPayment(p.id)}>Confirm</Button>
+                  <Button size="sm" variant="outline" onClick={() => markPayment(p.id, "failed")}>Fail</Button>
+                  <Button size="sm" variant="outline" onClick={() => markPayment(p.id, "expired")}>Expire</Button>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </Card>
+
         <div className="space-y-1 text-sm">
           {links.length === 0 && <div className="text-muted-foreground">No wallets linked yet.</div>}
           {links.map((l) => (
