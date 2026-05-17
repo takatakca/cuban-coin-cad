@@ -3,8 +3,25 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { Keypair, PublicKey } from "@solana/web3.js";
-import BigNumber from "bignumber.js";
-import { encodeURL } from "@solana/pay";
+
+function buildSolanaPayUrl(opts: {
+  recipient: string;
+  amount: number | string;
+  splToken: string;
+  reference: string;
+  label: string;
+  message: string;
+  memo: string;
+}): string {
+  const p = new URLSearchParams();
+  p.set("amount", String(opts.amount));
+  p.set("spl-token", opts.splToken);
+  p.set("reference", opts.reference);
+  p.set("label", opts.label);
+  p.set("message", opts.message);
+  p.set("memo", opts.memo);
+  return `solana:${opts.recipient}?${p.toString()}`;
+}
 
 const NETWORK = () => process.env.SOLANA_NETWORK || "devnet";
 const TREASURY = () => process.env.SOLANA_TREASURY_PUBLIC_KEY || "";
