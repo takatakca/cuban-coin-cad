@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { supabase } from "@/integrations/supabase/client";
 import { useServerFn } from "@tanstack/react-start";
 import { adminLogSolanaSync } from "@/lib/solana.functions";
+import { adminConfirmSolanaPayment, adminMarkSolanaPayment } from "@/lib/solana-pay.functions";
 import { toast } from "sonner";
 import { AlertTriangle, ExternalLink } from "lucide-react";
 
@@ -15,21 +16,45 @@ export function SolanaTab() {
   const [links, setLinks] = useState<any[]>([]);
   const [mints, setMints] = useState<any[]>([]);
   const [txs, setTxs] = useState<any[]>([]);
+  const [payments, setPayments] = useState<any[]>([]);
+  const [paymentFilter, setPaymentFilter] = useState<string>("all");
+  const [sigInputs, setSigInputs] = useState<Record<string, string>>({});
   const [form, setForm] = useState({ token: "CCT", mint: "", decimals: 9, authority: "", metadata: "", status: "active" });
   const [sync, setSync] = useState({ user: "", token: "CCT", amount: 0, to: "" });
   const syncFn = useServerFn(adminLogSolanaSync);
+  const confirmPayFn = useServerFn(adminConfirmSolanaPayment);
+  const markPayFn = useServerFn(adminMarkSolanaPayment);
 
   async function load() {
-    const [l, m, t] = await Promise.all([
+    const [l, m, t, p] = await Promise.all([
       supabase.from("solana_wallet_links" as any).select("*").order("created_at", { ascending: false }).limit(100),
       supabase.from("solana_token_mints" as any).select("*").order("token_symbol"),
       supabase.from("solana_transactions" as any).select("*").order("created_at", { ascending: false }).limit(100),
+      supabase.from("solana_payment_requests" as any).select("*").order("created_at", { ascending: false }).limit(100),
     ]);
     setLinks((l.data as any) ?? []);
     setMints((m.data as any) ?? []);
     setTxs((t.data as any) ?? []);
+    setPayments((p.data as any) ?? []);
   }
   useEffect(() => { load(); }, []);
+
+  async function confirmPayment(id: string) {
+    const sig = (sigInputs[id] ?? "").trim();
+    if (!sig) return toast.error("Enter a transaction signature");
+    try {
+      await confirmPayFn({ data: { requestId: id, signature: sig, overrideExpiry: true } });
+      toast.success("Payment confirmed");
+      load();
+    } catch (e: any) { toast.error(e.message); }
+  }
+  async function markPayment(id: string, status: "failed" | "expired") {
+    try {
+      await markPayFn({ data: { requestId: id, status } });
+      toast.success(`Marked ${status}`);
+      load();
+    } catch (e: any) { toast.error(e.message); }
+  }
 
   async function saveMint() {
     if (!form.mint) return toast.error("Mint address required");
@@ -115,6 +140,60 @@ export function SolanaTab() {
               <Button size="sm" variant="outline" onClick={() => toggleMintStatus(m)}>
                 {m.status === "active" ? "Pause" : "Activate"}
               </Button>
+            </div>
+          ))}
+        </div>
+      </Card>
+
+      <Card className="p-6">
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="font-semibold">Solana Pay requests</h3>
+          <Select value={paymentFilter} onValueChange={setPaymentFilter}>
+            <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All</SelectItem>
+              <SelectItem value="pending">Pending</SelectItem>
+              <SelectItem value="confirmed">Confirmed</SelectItem>
+              <SelectItem value="failed">Failed</SelectItem>
+              <SelectItem value="expired">Expired</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-3 text-sm">
+          {payments.length === 0 && <div className="text-muted-foreground">No payment requests.</div>}
+          {payments.filter((p) => paymentFilter === "all" || p.status === paymentFilter).map((p) => (
+            <div key={p.id} className="border-b pb-3 space-y-1">
+              <div className="flex items-center justify-between">
+                <div>
+                  <Badge variant="outline">{p.token_symbol}</Badge>
+                  <span className="ml-2 font-semibold">{Number(p.amount).toFixed(2)}</span>
+                  <span className="ml-2 text-xs text-muted-foreground">order {p.order_id.slice(0,8)}</span>
+                </div>
+                <Badge variant={p.status === "confirmed" ? "default" : p.status === "failed" || p.status === "expired" ? "destructive" : "secondary"}>
+                  {p.status}
+                </Badge>
+              </div>
+              <div className="text-xs text-muted-foreground break-all">
+                ref: <code>{p.reference_key}</code>
+              </div>
+              <div className="text-xs text-muted-foreground break-all">
+                to: <code>{p.recipient_address}</code>
+              </div>
+              {p.signature && (
+                <div className="text-xs break-all">sig: <code>{p.signature}</code></div>
+              )}
+              {p.status !== "confirmed" && (
+                <div className="flex gap-2 pt-2">
+                  <Input
+                    placeholder="Transaction signature"
+                    value={sigInputs[p.id] ?? ""}
+                    onChange={(e) => setSigInputs({ ...sigInputs, [p.id]: e.target.value })}
+                  />
+                  <Button size="sm" onClick={() => confirmPayment(p.id)}>Confirm</Button>
+                  <Button size="sm" variant="outline" onClick={() => markPayment(p.id, "failed")}>Fail</Button>
+                  <Button size="sm" variant="outline" onClick={() => markPayment(p.id, "expired")}>Expire</Button>
+                </div>
+              )}
             </div>
           ))}
         </div>

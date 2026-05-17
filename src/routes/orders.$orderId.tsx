@@ -103,6 +103,20 @@ function OrderDetail() {
           </div>
         </Card>
 
+        {isOwner && order.status === "pending" && (
+          <Card className="mt-4 border-primary/30 p-4">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <div className="font-medium text-secondary">Pay with Solana (devnet)</div>
+                <div className="text-xs text-muted-foreground">Generate a Solana Pay QR for Phantom on devnet.</div>
+              </div>
+              <Button asChild>
+                <Link to="/pay/$orderId" params={{ orderId }}>Solana Pay</Link>
+              </Button>
+            </div>
+          </Card>
+        )}
+
         {isOwner && (
           <div className="mt-4 flex gap-2">
             <Button onClick={() => setRefundOpen(true)} disabled={hasOpenRefund || order.status === "refunded"} variant="outline" className="flex-1">

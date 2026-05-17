@@ -30,12 +30,24 @@ function MerchantDashboard() {
   const [price, setPrice] = useState("");
   const [desc, setDesc] = useState("");
   const [imageUrl, setImageUrl] = useState("");
+  const [solWallet, setSolWallet] = useState("");
+
+  async function saveSolWallet() {
+    if (!merchant) return;
+    const { error } = await supabase.rpc("merchant_set_solana_wallet" as any, {
+      p_merchant_id: merchant.id, p_address: solWallet.trim(),
+    });
+    if (error) return toast.error(error.message);
+    toast.success("Solana devnet wallet saved");
+    load();
+  }
 
   async function load() {
     if (!user) return;
     const { data: m } = await supabase.from("merchants").select("*").eq("owner_user_id", user.id).maybeSingle();
     setMerchant(m);
     if (m) {
+      setSolWallet(m.solana_wallet_address ?? "");
       const { data: p } = await supabase.from("products").select("*").eq("merchant_id", m.id).order("created_at", { ascending: false });
       setProducts(p ?? []);
       const { data: o } = await supabase.from("orders").select("*").eq("merchant_id", m.id).order("created_at", { ascending: false }).limit(20);
@@ -173,6 +185,34 @@ function MerchantDashboard() {
                 ))}
               </tbody>
             </table>
+          )}
+        </Card>
+
+        <Card className="mt-8 p-6">
+          <h2 className="text-lg font-semibold text-secondary">Solana Pay (devnet)</h2>
+          <p className="mt-1 text-xs text-amber-600">
+            Devnet only. Use a Phantom devnet wallet — do not paste a mainnet address.
+          </p>
+          <div className="mt-4 flex gap-2">
+            <Input
+              placeholder="Solana wallet address (devnet)"
+              value={solWallet}
+              onChange={(e) => setSolWallet(e.target.value)}
+            />
+            <Button onClick={saveSolWallet} disabled={!solWallet.trim()}>Save</Button>
+          </div>
+          {merchant.solana_wallet_address && (
+            <div className="mt-3 text-xs text-muted-foreground">
+              Current: <span className="font-mono">{merchant.solana_wallet_address}</span>{" "}
+              <Badge variant={merchant.solana_wallet_verified ? "default" : "outline"} className="ml-1">
+                {merchant.solana_wallet_verified ? "verified" : "unverified"}
+              </Badge>
+            </div>
+          )}
+          {!merchant.solana_wallet_address && (
+            <p className="mt-3 text-xs text-muted-foreground">
+              If empty, Solana Pay orders for your store will route to the platform treasury devnet wallet.
+            </p>
           )}
         </Card>
       </div>

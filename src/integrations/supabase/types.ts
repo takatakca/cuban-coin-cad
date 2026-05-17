@@ -504,6 +504,9 @@ export type Database = {
           rejected_reason: string | null
           risk_level: Database["public"]["Enums"]["risk_level"]
           settlement_allowed: boolean
+          solana_wallet_address: string | null
+          solana_wallet_verified: boolean
+          solana_wallet_verified_at: string | null
           status: Database["public"]["Enums"]["merchant_status"]
           trade_name: string | null
           updated_at: string
@@ -529,6 +532,9 @@ export type Database = {
           rejected_reason?: string | null
           risk_level?: Database["public"]["Enums"]["risk_level"]
           settlement_allowed?: boolean
+          solana_wallet_address?: string | null
+          solana_wallet_verified?: boolean
+          solana_wallet_verified_at?: string | null
           status?: Database["public"]["Enums"]["merchant_status"]
           trade_name?: string | null
           updated_at?: string
@@ -554,6 +560,9 @@ export type Database = {
           rejected_reason?: string | null
           risk_level?: Database["public"]["Enums"]["risk_level"]
           settlement_allowed?: boolean
+          solana_wallet_address?: string | null
+          solana_wallet_verified?: boolean
+          solana_wallet_verified_at?: string | null
           status?: Database["public"]["Enums"]["merchant_status"]
           trade_name?: string | null
           updated_at?: string
@@ -805,6 +814,66 @@ export type Database = {
           reviewed_at?: string | null
           reviewed_by?: string | null
           status?: Database["public"]["Enums"]["refund_status"]
+          token_symbol?: Database["public"]["Enums"]["token_symbol"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      solana_payment_requests: {
+        Row: {
+          amount: number
+          confirmed_at: string | null
+          created_at: string
+          detected_at: string | null
+          expires_at: string
+          id: string
+          merchant_id: string
+          mint_address: string | null
+          network: string
+          order_id: string
+          recipient_address: string
+          reference_key: string
+          signature: string | null
+          solana_pay_url: string
+          status: Database["public"]["Enums"]["solana_payment_status"]
+          token_symbol: Database["public"]["Enums"]["token_symbol"]
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          confirmed_at?: string | null
+          created_at?: string
+          detected_at?: string | null
+          expires_at?: string
+          id?: string
+          merchant_id: string
+          mint_address?: string | null
+          network?: string
+          order_id: string
+          recipient_address: string
+          reference_key: string
+          signature?: string | null
+          solana_pay_url: string
+          status?: Database["public"]["Enums"]["solana_payment_status"]
+          token_symbol: Database["public"]["Enums"]["token_symbol"]
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          confirmed_at?: string | null
+          created_at?: string
+          detected_at?: string | null
+          expires_at?: string
+          id?: string
+          merchant_id?: string
+          mint_address?: string | null
+          network?: string
+          order_id?: string
+          recipient_address?: string
+          reference_key?: string
+          signature?: string | null
+          solana_pay_url?: string
+          status?: Database["public"]["Enums"]["solana_payment_status"]
           token_symbol?: Database["public"]["Enums"]["token_symbol"]
           user_id?: string
         }
@@ -1150,6 +1219,22 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_confirm_solana_payment: {
+        Args: {
+          p_override_expiry?: boolean
+          p_request_id: string
+          p_signature: string
+        }
+        Returns: undefined
+      }
+      admin_mark_solana_payment: {
+        Args: {
+          p_notes?: string
+          p_request_id: string
+          p_status: Database["public"]["Enums"]["solana_payment_status"]
+        }
+        Returns: undefined
+      }
       approve_kyc_case: { Args: { p_kyc_case_id: string }; Returns: undefined }
       approve_merchant: { Args: { p_merchant_id: string }; Returns: undefined }
       approve_refund: {
@@ -1178,6 +1263,22 @@ export type Database = {
           p_title: string
           p_type: Database["public"]["Enums"]["notification_type"]
           p_user_id: string
+        }
+        Returns: string
+      }
+      create_pending_order_for_solana_pay: {
+        Args: { p_product_id: string; p_quantity: number }
+        Returns: string
+      }
+      create_solana_payment_request: {
+        Args: {
+          p_amount: number
+          p_mint: string
+          p_order_id: string
+          p_recipient: string
+          p_reference: string
+          p_solana_pay_url: string
+          p_token: Database["public"]["Enums"]["token_symbol"]
         }
         Returns: string
       }
@@ -1212,6 +1313,10 @@ export type Database = {
       }
       merchant_respond_dispute: {
         Args: { p_dispute_id: string; p_response: string }
+        Returns: undefined
+      }
+      merchant_set_solana_wallet: {
+        Args: { p_address: string; p_merchant_id: string }
         Returns: undefined
       }
       open_dispute: {
@@ -1374,6 +1479,12 @@ export type Database = {
       refund_status: "requested" | "approved" | "rejected" | "completed"
       risk_level: "low" | "medium" | "high" | "blocked"
       solana_mint_status: "draft" | "active" | "paused"
+      solana_payment_status:
+        | "pending"
+        | "detected"
+        | "confirmed"
+        | "expired"
+        | "failed"
       solana_tx_status: "pending" | "confirmed" | "failed"
       solana_tx_type: "mint" | "transfer" | "burn" | "sync" | "payment"
       solana_wallet_type: "phantom"
@@ -1555,6 +1666,13 @@ export const Constants = {
       refund_status: ["requested", "approved", "rejected", "completed"],
       risk_level: ["low", "medium", "high", "blocked"],
       solana_mint_status: ["draft", "active", "paused"],
+      solana_payment_status: [
+        "pending",
+        "detected",
+        "confirmed",
+        "expired",
+        "failed",
+      ],
       solana_tx_status: ["pending", "confirmed", "failed"],
       solana_tx_type: ["mint", "transfer", "burn", "sync", "payment"],
       solana_wallet_type: ["phantom"],
