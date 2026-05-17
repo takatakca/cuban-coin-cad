@@ -1266,6 +1266,10 @@ export type Database = {
         }
         Returns: string
       }
+      create_pending_order_for_solana_pay: {
+        Args: { p_product_id: string; p_quantity: number }
+        Returns: string
+      }
       create_solana_payment_request: {
         Args: {
           p_amount: number
