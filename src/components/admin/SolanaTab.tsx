@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { supabase } from "@/integrations/supabase/client";
 import { useServerFn } from "@tanstack/react-start";
 import { adminLogSolanaSync } from "@/lib/solana.functions";
+import { adminConfirmSolanaPayment, adminMarkSolanaPayment } from "@/lib/solana-pay.functions";
 import { toast } from "sonner";
 import { AlertTriangle, ExternalLink } from "lucide-react";
 
