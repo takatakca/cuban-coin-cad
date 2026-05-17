@@ -93,7 +93,7 @@ export const createSolanaPayRequest = createServerFn({ method: "POST" })
 
     const { data: rid, error } = await supabaseAdmin.rpc("create_solana_payment_request" as any, {
       p_order_id: order.id,
-      p_reference: reference.toBase58(),
+      p_reference: reference,
       p_solana_pay_url: url.toString(),
       p_recipient: recipientStr,
       p_mint: mint,
@@ -113,7 +113,7 @@ export const createSolanaPayRequest = createServerFn({ method: "POST" })
           amount: order.total_cct,
           recipient_address: recipientStr,
           mint_address: mint,
-          reference_key: reference.toBase58(),
+          reference_key: reference,
           solana_pay_url: url.toString(),
           network: NETWORK(),
         })
@@ -123,7 +123,7 @@ export const createSolanaPayRequest = createServerFn({ method: "POST" })
       return {
         id: (ins as any).id,
         url: url.toString(),
-        reference: reference.toBase58(),
+        reference: reference,
         network: NETWORK(),
         token,
         amount: order.total_cct,
@@ -134,7 +134,7 @@ export const createSolanaPayRequest = createServerFn({ method: "POST" })
     return {
       id: rid as any,
       url: url.toString(),
-      reference: reference.toBase58(),
+      reference: reference,
       network: NETWORK(),
       token,
       amount: order.total_cct,
