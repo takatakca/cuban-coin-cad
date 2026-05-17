@@ -73,20 +73,18 @@ export const createSolanaPayRequest = createServerFn({ method: "POST" })
       : TREASURY();
     if (!recipientStr) throw new Error("No recipient wallet available (treasury not configured)");
 
-    // Validate keys
-    let recipient: PublicKey, mintKey: PublicKey;
     try {
-      recipient = new PublicKey(recipientStr);
-      mintKey = new PublicKey(mint);
+      new PublicKey(recipientStr);
+      new PublicKey(mint);
     } catch {
       throw new Error("Invalid recipient/mint configuration");
     }
 
-    const reference = Keypair.generate().publicKey;
-    const url = encodeURL({
-      recipient,
-      amount: new BigNumber(order.total_cct),
-      splToken: mintKey,
+    const reference = Keypair.generate().publicKey.toBase58();
+    const url = buildSolanaPayUrl({
+      recipient: recipientStr,
+      amount: order.total_cct,
+      splToken: mint,
       reference,
       label: "Canada Coin Token CA",
       message: `Order ${order.id.slice(0, 8)} payment`,
