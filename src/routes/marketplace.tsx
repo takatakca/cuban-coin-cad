@@ -135,9 +135,21 @@ function Marketplace() {
                       <div className="text-lg font-bold text-primary">
                         {Number(p.price_cct).toFixed(2)} {requiresCcpt ? "CCPT" : "CCT"}
                       </div>
-                      <Button size="sm" disabled={buying === p.id} onClick={() => handleBuy(p)}>
-                        {buying === p.id ? "..." : "Buy"}
-                      </Button>
+                      <div className="flex gap-2">
+                        <Button size="sm" disabled={buying === p.id} onClick={() => handleBuy(p)}>
+                          {buying === p.id ? "..." : "Buy"}
+                        </Button>
+                        <Button size="sm" variant="outline" disabled={!user || buying === p.id} onClick={async () => {
+                          if (!user) return toast.error("Please log in first");
+                          setBuying(p.id);
+                          const { data, error } = await supabase.rpc("create_pending_order_for_solana_pay" as any, {
+                            p_product_id: p.id, p_quantity: 1,
+                          });
+                          setBuying(null);
+                          if (error) return toast.error(error.message);
+                          navigate({ to: "/pay/$orderId", params: { orderId: data as string } });
+                        }}>Solana Pay</Button>
+                      </div>
                     </div>
                     {insufficientCcpt && user && cct >= p.price_cct && (
                       <div className="mt-3 flex items-center justify-between rounded-md bg-muted p-2 text-xs">
