@@ -148,6 +148,7 @@ function Buy() {
             <Card className="mt-4 border-dashed p-3 text-xs text-muted-foreground">
               Include the reference code in the e-Transfer message. Without it we cannot match your payment.
             </Card>
+            <ProofUpload depositId={deposit.id} />
             <div className="mt-6 flex gap-2">
               <Button asChild className="flex-1"><Link to="/dashboard">Back to dashboard</Link></Button>
               <Button variant="outline" className="flex-1" onClick={() => setDeposit(null)}>Create another</Button>
