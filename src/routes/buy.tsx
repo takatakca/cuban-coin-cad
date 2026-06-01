@@ -267,3 +267,52 @@ function Row({ label, value, highlight }: { label: string; value: string; highli
     </div>
   );
 }
+
+function ProofUpload({ depositId }: { depositId: string }) {
+  const [url, setUrl] = useState("");
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [docs, setDocs] = useState<any[]>([]);
+
+  async function refresh() {
+    const { data } = await supabase.from("deposit_documents").select("*").eq("fiat_deposit_id", depositId).order("uploaded_at", { ascending: false });
+    setDocs(data ?? []);
+  }
+  useEffect(() => { refresh(); }, [depositId]);
+
+  async function submit() {
+    if (!url) return toast.error("Paste a link to your screenshot or PDF");
+    setBusy(true);
+    const { error } = await supabase.rpc("upload_deposit_document", {
+      p_deposit_id: depositId,
+      p_file_url: url,
+      p_file_name: name || "proof",
+      p_doc_type: "interac_screenshot",
+    });
+    setBusy(false);
+    if (error) return toast.error(error.message);
+    toast.success("Proof submitted for review");
+    setUrl(""); setName(""); refresh();
+  }
+  return (
+    <Card className="mt-4 p-4">
+      <div className="text-sm font-semibold text-secondary">Optional: upload payment proof</div>
+      <p className="mt-1 text-xs text-muted-foreground">Paste a public link to a screenshot or bank confirmation. Helps us match your deposit faster.</p>
+      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+        <Input placeholder="File URL (https://...)" value={url} onChange={(e) => setUrl(e.target.value)} />
+        <Input placeholder="File name (optional)" value={name} onChange={(e) => setName(e.target.value)} />
+      </div>
+      <Button className="mt-3" size="sm" onClick={submit} disabled={busy}>{busy ? "Uploading..." : "Submit proof"}</Button>
+      {docs.length > 0 && (
+        <ul className="mt-3 space-y-1 text-xs text-muted-foreground">
+          {docs.map((d) => (
+            <li key={d.id} className="flex items-center justify-between">
+              <a href={d.file_url} target="_blank" rel="noreferrer" className="underline">{d.file_name}</a>
+              <Badge variant="secondary" className="capitalize">{d.status}</Badge>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  );
+}
