@@ -256,14 +256,14 @@ function DepositsTab({ deposits, reload }: { deposits: any[]; reload: () => void
     const { error } = await supabase.rpc("confirm_deposit", { p_deposit_id: id });
     if (error) toast.error(error.message);
     else {
-      await supabase.rpc("admin_set_deposit_recon", { p_deposit_id: id, p_status: "confirmed", p_bank_confirmation: null, p_notes: null });
+      await supabase.rpc("admin_set_deposit_recon", { p_deposit_id: id, p_status: "confirmed", p_bank_confirmation: null as unknown as string, p_notes: null as unknown as string });
       toast.success("Deposit confirmed"); reload();
     }
   }
   async function rejectDep(id: string) {
     const notes = prompt("Reason for rejection?");
     if (!notes) return;
-    const { error } = await supabase.rpc("admin_set_deposit_recon", { p_deposit_id: id, p_status: "rejected", p_bank_confirmation: null, p_notes: notes });
+    const { error } = await supabase.rpc("admin_set_deposit_recon", { p_deposit_id: id, p_status: "rejected", p_bank_confirmation: null as unknown as string, p_notes: notes });
     if (error) toast.error(error.message);
     else {
       await supabase.from("fiat_deposits").update({ status: "rejected", admin_notes: notes }).eq("id", id);
@@ -271,13 +271,13 @@ function DepositsTab({ deposits, reload }: { deposits: any[]; reload: () => void
     }
   }
   async function needsReview(id: string) {
-    const { error } = await supabase.rpc("admin_set_deposit_recon", { p_deposit_id: id, p_status: "needs_review", p_bank_confirmation: null, p_notes: null });
+    const { error } = await supabase.rpc("admin_set_deposit_recon", { p_deposit_id: id, p_status: "needs_review", p_bank_confirmation: null as unknown as string, p_notes: null as unknown as string });
     if (error) toast.error(error.message); else { toast.success("Marked needs review"); reload(); }
   }
   async function addBankRef(id: string) {
     const ref = prompt("Bank confirmation number?");
     if (!ref) return;
-    const { error } = await supabase.rpc("admin_set_deposit_recon", { p_deposit_id: id, p_status: null as any, p_bank_confirmation: ref, p_notes: null });
+    const { error } = await supabase.rpc("admin_set_deposit_recon", { p_deposit_id: id, p_status: null as any, p_bank_confirmation: ref, p_notes: null as unknown as string });
     if (error) toast.error(error.message); else { toast.success("Saved"); reload(); }
   }
   async function matchEvent(eventId: string) {
