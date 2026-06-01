@@ -27,6 +27,7 @@ import { Route as MerchantIndexRouteImport } from './routes/merchant.index'
 import { Route as PayOrderIdRouteImport } from './routes/pay.$orderId'
 import { Route as OrdersOrderIdRouteImport } from './routes/orders.$orderId'
 import { Route as MerchantApplyRouteImport } from './routes/merchant.apply'
+import { Route as ApiWebhooksPaymentsProviderRouteImport } from './routes/api/webhooks/payments.$provider'
 
 const WalletRoute = WalletRouteImport.update({
   id: '/wallet',
@@ -118,6 +119,12 @@ const MerchantApplyRoute = MerchantApplyRouteImport.update({
   path: '/merchant/apply',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiWebhooksPaymentsProviderRoute =
+  ApiWebhooksPaymentsProviderRouteImport.update({
+    id: '/api/webhooks/payments/$provider',
+    path: '/api/webhooks/payments/$provider',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -138,6 +145,7 @@ export interface FileRoutesByFullPath {
   '/orders/$orderId': typeof OrdersOrderIdRoute
   '/pay/$orderId': typeof PayOrderIdRoute
   '/merchant/': typeof MerchantIndexRoute
+  '/api/webhooks/payments/$provider': typeof ApiWebhooksPaymentsProviderRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -158,6 +166,7 @@ export interface FileRoutesByTo {
   '/orders/$orderId': typeof OrdersOrderIdRoute
   '/pay/$orderId': typeof PayOrderIdRoute
   '/merchant': typeof MerchantIndexRoute
+  '/api/webhooks/payments/$provider': typeof ApiWebhooksPaymentsProviderRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -179,6 +188,7 @@ export interface FileRoutesById {
   '/orders/$orderId': typeof OrdersOrderIdRoute
   '/pay/$orderId': typeof PayOrderIdRoute
   '/merchant/': typeof MerchantIndexRoute
+  '/api/webhooks/payments/$provider': typeof ApiWebhooksPaymentsProviderRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -201,6 +211,7 @@ export interface FileRouteTypes {
     | '/orders/$orderId'
     | '/pay/$orderId'
     | '/merchant/'
+    | '/api/webhooks/payments/$provider'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -221,6 +232,7 @@ export interface FileRouteTypes {
     | '/orders/$orderId'
     | '/pay/$orderId'
     | '/merchant'
+    | '/api/webhooks/payments/$provider'
   id:
     | '__root__'
     | '/'
@@ -241,6 +253,7 @@ export interface FileRouteTypes {
     | '/orders/$orderId'
     | '/pay/$orderId'
     | '/merchant/'
+    | '/api/webhooks/payments/$provider'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -261,6 +274,7 @@ export interface RootRouteChildren {
   MerchantApplyRoute: typeof MerchantApplyRoute
   PayOrderIdRoute: typeof PayOrderIdRoute
   MerchantIndexRoute: typeof MerchantIndexRoute
+  ApiWebhooksPaymentsProviderRoute: typeof ApiWebhooksPaymentsProviderRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -391,6 +405,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MerchantApplyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/webhooks/payments/$provider': {
+      id: '/api/webhooks/payments/$provider'
+      path: '/api/webhooks/payments/$provider'
+      fullPath: '/api/webhooks/payments/$provider'
+      preLoaderRoute: typeof ApiWebhooksPaymentsProviderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -423,6 +444,7 @@ const rootRouteChildren: RootRouteChildren = {
   MerchantApplyRoute: MerchantApplyRoute,
   PayOrderIdRoute: PayOrderIdRoute,
   MerchantIndexRoute: MerchantIndexRoute,
+  ApiWebhooksPaymentsProviderRoute: ApiWebhooksPaymentsProviderRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

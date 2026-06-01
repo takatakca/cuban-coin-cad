@@ -121,6 +121,45 @@ export type Database = {
           },
         ]
       }
+      deposit_documents: {
+        Row: {
+          document_type: Database["public"]["Enums"]["deposit_doc_type"]
+          fiat_deposit_id: string
+          file_name: string | null
+          file_url: string | null
+          id: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: Database["public"]["Enums"]["deposit_doc_status"]
+          uploaded_at: string
+          user_id: string
+        }
+        Insert: {
+          document_type?: Database["public"]["Enums"]["deposit_doc_type"]
+          fiat_deposit_id: string
+          file_name?: string | null
+          file_url?: string | null
+          id?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["deposit_doc_status"]
+          uploaded_at?: string
+          user_id: string
+        }
+        Update: {
+          document_type?: Database["public"]["Enums"]["deposit_doc_type"]
+          fiat_deposit_id?: string
+          file_name?: string | null
+          file_url?: string | null
+          id?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["deposit_doc_status"]
+          uploaded_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       disputes: {
         Row: {
           admin_resolution: string | null
@@ -196,15 +235,22 @@ export type Database = {
       fiat_deposits: {
         Row: {
           admin_notes: string | null
+          bank_confirmation_number: string | null
           confirmed_at: string | null
           confirmed_by: string | null
           created_at: string
           exchange_rate: number | null
+          external_payment_id: string | null
           fiat_amount: number
           fiat_currency: string
           id: string
+          matched_at: string | null
+          matched_by: string | null
           method: Database["public"]["Enums"]["deposit_method"]
           notes: string | null
+          payer_reference: string | null
+          provider_name: string | null
+          reconciliation_status: Database["public"]["Enums"]["deposit_recon_status"]
           reference_code: string
           sender_email: string | null
           sender_name: string | null
@@ -215,15 +261,22 @@ export type Database = {
         }
         Insert: {
           admin_notes?: string | null
+          bank_confirmation_number?: string | null
           confirmed_at?: string | null
           confirmed_by?: string | null
           created_at?: string
           exchange_rate?: number | null
+          external_payment_id?: string | null
           fiat_amount: number
           fiat_currency?: string
           id?: string
+          matched_at?: string | null
+          matched_by?: string | null
           method?: Database["public"]["Enums"]["deposit_method"]
           notes?: string | null
+          payer_reference?: string | null
+          provider_name?: string | null
+          reconciliation_status?: Database["public"]["Enums"]["deposit_recon_status"]
           reference_code: string
           sender_email?: string | null
           sender_name?: string | null
@@ -234,15 +287,22 @@ export type Database = {
         }
         Update: {
           admin_notes?: string | null
+          bank_confirmation_number?: string | null
           confirmed_at?: string | null
           confirmed_by?: string | null
           created_at?: string
           exchange_rate?: number | null
+          external_payment_id?: string | null
           fiat_amount?: number
           fiat_currency?: string
           id?: string
+          matched_at?: string | null
+          matched_by?: string | null
           method?: Database["public"]["Enums"]["deposit_method"]
           notes?: string | null
+          payer_reference?: string | null
+          provider_name?: string | null
+          reconciliation_status?: Database["public"]["Enums"]["deposit_recon_status"]
           reference_code?: string
           sender_email?: string | null
           sender_name?: string | null
@@ -678,6 +738,75 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      payment_providers: {
+        Row: {
+          config: Json
+          created_at: string
+          id: string
+          provider_name: string
+          status: Database["public"]["Enums"]["payment_provider_status"]
+          updated_at: string
+        }
+        Insert: {
+          config?: Json
+          created_at?: string
+          id?: string
+          provider_name: string
+          status?: Database["public"]["Enums"]["payment_provider_status"]
+          updated_at?: string
+        }
+        Update: {
+          config?: Json
+          created_at?: string
+          id?: string
+          provider_name?: string
+          status?: Database["public"]["Enums"]["payment_provider_status"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      payment_webhook_events: {
+        Row: {
+          created_at: string
+          error_message: string | null
+          event_type: string | null
+          external_event_id: string | null
+          external_payment_id: string | null
+          fiat_deposit_id: string | null
+          id: string
+          payload: Json
+          processed_at: string | null
+          provider_name: string
+          status: Database["public"]["Enums"]["webhook_event_status"]
+        }
+        Insert: {
+          created_at?: string
+          error_message?: string | null
+          event_type?: string | null
+          external_event_id?: string | null
+          external_payment_id?: string | null
+          fiat_deposit_id?: string | null
+          id?: string
+          payload?: Json
+          processed_at?: string | null
+          provider_name: string
+          status?: Database["public"]["Enums"]["webhook_event_status"]
+        }
+        Update: {
+          created_at?: string
+          error_message?: string | null
+          event_type?: string | null
+          external_event_id?: string | null
+          external_payment_id?: string | null
+          fiat_deposit_id?: string | null
+          id?: string
+          payload?: Json
+          processed_at?: string | null
+          provider_name?: string
+          status?: Database["public"]["Enums"]["webhook_event_status"]
+        }
+        Relationships: []
       }
       products: {
         Row: {
@@ -1235,6 +1364,19 @@ export type Database = {
         }
         Returns: undefined
       }
+      admin_match_webhook_event: {
+        Args: { p_deposit_id: string; p_event_id: string }
+        Returns: undefined
+      }
+      admin_set_deposit_recon: {
+        Args: {
+          p_bank_confirmation: string
+          p_deposit_id: string
+          p_notes: string
+          p_status: Database["public"]["Enums"]["deposit_recon_status"]
+        }
+        Returns: undefined
+      }
       approve_kyc_case: { Args: { p_kyc_case_id: string }; Returns: undefined }
       approve_merchant: { Args: { p_merchant_id: string }; Returns: undefined }
       approve_refund: {
@@ -1295,6 +1437,19 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      ingest_payment_webhook: {
+        Args: {
+          p_amount: number
+          p_event_type: string
+          p_external_event_id: string
+          p_external_payment_id: string
+          p_payload: Json
+          p_provider: string
+          p_reference: string
+          p_sender_email: string
+        }
+        Returns: string
       }
       link_solana_wallet: { Args: { p_address: string }; Returns: Json }
       mark_all_notifications_read: { Args: never; Returns: undefined }
@@ -1421,6 +1576,15 @@ export type Database = {
         Args: { p_merchant_id: string; p_reason: string }
         Returns: undefined
       }
+      upload_deposit_document: {
+        Args: {
+          p_deposit_id: string
+          p_doc_type: Database["public"]["Enums"]["deposit_doc_type"]
+          p_file_name: string
+          p_file_url: string
+        }
+        Returns: string
+      }
       upsert_solana_mint: {
         Args: {
           p_authority: string
@@ -1446,7 +1610,15 @@ export type Database = {
       app_role: "customer" | "merchant" | "admin"
       conversion_status: "pending" | "completed" | "failed" | "reversed"
       country_code: "CA" | "CU" | "US" | "OTHER"
+      deposit_doc_status: "pending" | "approved" | "rejected"
+      deposit_doc_type: "interac_screenshot" | "bank_confirmation" | "other"
       deposit_method: "interac" | "card" | "paypal" | "manual"
+      deposit_recon_status:
+        | "unmatched"
+        | "matched"
+        | "confirmed"
+        | "rejected"
+        | "needs_review"
       deposit_status:
         | "pending"
         | "awaiting_payment"
@@ -1476,6 +1648,7 @@ export type Database = {
       merchant_status: "pending" | "approved" | "suspended" | "rejected"
       notification_type: "info" | "success" | "warning" | "danger"
       order_status: "pending" | "paid" | "fulfilled" | "cancelled" | "refunded"
+      payment_provider_status: "active" | "disabled" | "pending_approval"
       refund_status: "requested" | "approved" | "rejected" | "completed"
       risk_level: "low" | "medium" | "high" | "blocked"
       solana_mint_status: "draft" | "active" | "paused"
@@ -1500,6 +1673,12 @@ export type Database = {
         | "conversion_credit"
         | "refund_credit"
         | "refund_debit"
+      webhook_event_status:
+        | "received"
+        | "processed"
+        | "ignored"
+        | "failed"
+        | "needs_review"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1630,7 +1809,16 @@ export const Constants = {
       app_role: ["customer", "merchant", "admin"],
       conversion_status: ["pending", "completed", "failed", "reversed"],
       country_code: ["CA", "CU", "US", "OTHER"],
+      deposit_doc_status: ["pending", "approved", "rejected"],
+      deposit_doc_type: ["interac_screenshot", "bank_confirmation", "other"],
       deposit_method: ["interac", "card", "paypal", "manual"],
+      deposit_recon_status: [
+        "unmatched",
+        "matched",
+        "confirmed",
+        "rejected",
+        "needs_review",
+      ],
       deposit_status: [
         "pending",
         "awaiting_payment",
@@ -1663,6 +1851,7 @@ export const Constants = {
       merchant_status: ["pending", "approved", "suspended", "rejected"],
       notification_type: ["info", "success", "warning", "danger"],
       order_status: ["pending", "paid", "fulfilled", "cancelled", "refunded"],
+      payment_provider_status: ["active", "disabled", "pending_approval"],
       refund_status: ["requested", "approved", "rejected", "completed"],
       risk_level: ["low", "medium", "high", "blocked"],
       solana_mint_status: ["draft", "active", "paused"],
@@ -1688,6 +1877,13 @@ export const Constants = {
         "conversion_credit",
         "refund_credit",
         "refund_debit",
+      ],
+      webhook_event_status: [
+        "received",
+        "processed",
+        "ignored",
+        "failed",
+        "needs_review",
       ],
     },
   },

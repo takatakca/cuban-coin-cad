@@ -239,45 +239,151 @@ function Info({ l, v }: { l: string; v: any }) {
 }
 
 function DepositsTab({ deposits, reload }: { deposits: any[]; reload: () => void }) {
+  const [filter, setFilter] = useState<string>("all");
+  const [events, setEvents] = useState<any[]>([]);
+  const [docs, setDocs] = useState<any[]>([]);
+
+  async function loadExtras() {
+    const [{ data: ev }, { data: dd }] = await Promise.all([
+      supabase.from("payment_webhook_events").select("*").order("created_at", { ascending: false }).limit(50),
+      supabase.from("deposit_documents").select("*").order("uploaded_at", { ascending: false }).limit(50),
+    ]);
+    setEvents(ev ?? []); setDocs(dd ?? []);
+  }
+  useEffect(() => { loadExtras(); }, [deposits.length]);
+
   async function confirmDep(id: string) {
     const { error } = await supabase.rpc("confirm_deposit", { p_deposit_id: id });
-    if (error) toast.error(error.message); else { toast.success("Deposit confirmed"); reload(); }
+    if (error) toast.error(error.message);
+    else {
+      await supabase.rpc("admin_set_deposit_recon", { p_deposit_id: id, p_status: "confirmed", p_bank_confirmation: null as unknown as string, p_notes: null as unknown as string });
+      toast.success("Deposit confirmed"); reload();
+    }
   }
   async function rejectDep(id: string) {
     const notes = prompt("Reason for rejection?");
     if (!notes) return;
-    const { error } = await supabase.from("fiat_deposits").update({ status: "rejected", admin_notes: notes }).eq("id", id);
-    if (error) toast.error(error.message); else { toast.success("Deposit rejected"); reload(); }
+    const { error } = await supabase.rpc("admin_set_deposit_recon", { p_deposit_id: id, p_status: "rejected", p_bank_confirmation: null as unknown as string, p_notes: notes });
+    if (error) toast.error(error.message);
+    else {
+      await supabase.from("fiat_deposits").update({ status: "rejected", admin_notes: notes }).eq("id", id);
+      toast.success("Deposit rejected"); reload();
+    }
   }
+  async function needsReview(id: string) {
+    const { error } = await supabase.rpc("admin_set_deposit_recon", { p_deposit_id: id, p_status: "needs_review", p_bank_confirmation: null as unknown as string, p_notes: null as unknown as string });
+    if (error) toast.error(error.message); else { toast.success("Marked needs review"); reload(); }
+  }
+  async function addBankRef(id: string) {
+    const ref = prompt("Bank confirmation number?");
+    if (!ref) return;
+    const { error } = await supabase.rpc("admin_set_deposit_recon", { p_deposit_id: id, p_status: null as any, p_bank_confirmation: ref, p_notes: null as unknown as string });
+    if (error) toast.error(error.message); else { toast.success("Saved"); reload(); }
+  }
+  async function matchEvent(eventId: string) {
+    const depId = prompt("Deposit ID to match this event to?");
+    if (!depId) return;
+    const { error } = await supabase.rpc("admin_match_webhook_event", { p_event_id: eventId, p_deposit_id: depId });
+    if (error) toast.error(error.message); else { toast.success("Matched"); reload(); loadExtras(); }
+  }
+
+  const filtered = deposits.filter((d) => {
+    if (filter === "all") return true;
+    if (filter === "pending") return d.status !== "confirmed" && d.status !== "rejected" && (d.reconciliation_status ?? "unmatched") === "unmatched";
+    return (d.reconciliation_status ?? "unmatched") === filter;
+  });
+
   return (
-    <Card className="p-6">
-      {deposits.length === 0 ? <p className="text-muted-foreground">No deposits.</p> : (
-        <table className="w-full text-sm">
-          <thead className="text-left text-xs uppercase text-muted-foreground">
-            <tr><th className="py-2">Reference</th><th>Sender</th><th>Amount</th><th>CCT</th><th>Status</th><th></th></tr>
-          </thead>
-          <tbody>
-            {deposits.map((d) => (
-              <tr key={d.id} className="border-t border-border">
-                <td className="py-3 font-mono text-xs">{d.reference_code}</td>
-                <td className="text-xs">{d.sender_name ?? "—"}<br /><span className="text-muted-foreground">{d.sender_email ?? ""}</span></td>
-                <td>{d.fiat_amount} {d.fiat_currency}</td>
-                <td>{Number(d.token_amount).toFixed(2)}</td>
-                <td><Badge variant={d.status === "confirmed" ? "default" : d.status === "rejected" ? "destructive" : "secondary"} className="capitalize">{d.status.replace(/_/g, " ")}</Badge></td>
-                <td className="space-x-1 text-right">
-                  {d.status !== "confirmed" && d.status !== "rejected" && (
-                    <>
-                      <Button size="sm" onClick={() => confirmDep(d.id)}>Confirm</Button>
-                      <Button size="sm" variant="outline" onClick={() => rejectDep(d.id)}>Reject</Button>
-                    </>
-                  )}
-                </td>
-              </tr>
+    <div className="space-y-6">
+      <Card className="p-6">
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          {["all","pending","matched","needs_review","confirmed","rejected"].map((f) => (
+            <Button key={f} size="sm" variant={filter === f ? "default" : "outline"} onClick={() => setFilter(f)} className="capitalize">{f.replace(/_/g, " ")}</Button>
+          ))}
+        </div>
+        {filtered.length === 0 ? <p className="text-muted-foreground">No deposits.</p> : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="text-left text-xs uppercase text-muted-foreground">
+                <tr><th className="py-2">Reference</th><th>Sender</th><th>Amount</th><th>CCT</th><th>Status</th><th>Recon</th><th>Bank #</th><th></th></tr>
+              </thead>
+              <tbody>
+                {filtered.map((d) => (
+                  <tr key={d.id} className="border-t border-border align-top">
+                    <td className="py-3 font-mono text-xs">
+                      {d.reference_code}
+                      <div className="text-[10px] text-muted-foreground">{d.id.slice(0, 8)}</div>
+                    </td>
+                    <td className="text-xs">{d.sender_name ?? "—"}<br /><span className="text-muted-foreground">{d.sender_email ?? ""}</span></td>
+                    <td>{d.fiat_amount} {d.fiat_currency}</td>
+                    <td>{Number(d.token_amount).toFixed(2)}</td>
+                    <td><Badge variant={d.status === "confirmed" ? "default" : d.status === "rejected" ? "destructive" : "secondary"} className="capitalize">{d.status.replace(/_/g, " ")}</Badge></td>
+                    <td><Badge variant="outline" className="capitalize">{(d.reconciliation_status ?? "unmatched").replace(/_/g, " ")}</Badge></td>
+                    <td className="text-xs">{d.bank_confirmation_number ?? "—"}</td>
+                    <td className="space-x-1 text-right">
+                      {d.status !== "confirmed" && d.status !== "rejected" && (
+                        <>
+                          <Button size="sm" onClick={() => confirmDep(d.id)}>Confirm</Button>
+                          <Button size="sm" variant="outline" onClick={() => needsReview(d.id)}>Review</Button>
+                          <Button size="sm" variant="outline" onClick={() => addBankRef(d.id)}>Bank#</Button>
+                          <Button size="sm" variant="destructive" onClick={() => rejectDep(d.id)}>Reject</Button>
+                        </>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
+
+      <Card className="p-6">
+        <h3 className="text-lg font-semibold text-secondary">Webhook events</h3>
+        <p className="mt-1 text-xs text-muted-foreground">Inbound provider payloads. Match unmatched events to deposits manually.</p>
+        {events.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">No webhook events received.</p> : (
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="text-left text-xs uppercase text-muted-foreground">
+                <tr><th className="py-2">Provider</th><th>Type</th><th>External ID</th><th>Deposit</th><th>Status</th><th>Error</th><th></th></tr>
+              </thead>
+              <tbody>
+                {events.map((e) => (
+                  <tr key={e.id} className="border-t border-border">
+                    <td className="py-3 text-xs">{e.provider_name}</td>
+                    <td className="text-xs">{e.event_type ?? "—"}</td>
+                    <td className="font-mono text-[10px]">{e.external_payment_id ?? e.external_event_id ?? "—"}</td>
+                    <td className="font-mono text-[10px]">{e.fiat_deposit_id ? e.fiat_deposit_id.slice(0, 8) : "—"}</td>
+                    <td><Badge variant="outline" className="capitalize">{e.status}</Badge></td>
+                    <td className="text-xs text-muted-foreground">{e.error_message ?? ""}</td>
+                    <td className="text-right">
+                      {!e.fiat_deposit_id && <Button size="sm" variant="outline" onClick={() => matchEvent(e.id)}>Match</Button>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
+
+      <Card className="p-6">
+        <h3 className="text-lg font-semibold text-secondary">Deposit proofs</h3>
+        {docs.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">No uploaded proofs.</p> : (
+          <ul className="mt-4 space-y-2 text-sm">
+            {docs.map((d) => (
+              <li key={d.id} className="flex items-center justify-between border-t border-border pt-2">
+                <div>
+                  <a href={d.file_url} target="_blank" rel="noreferrer" className="font-medium underline">{d.file_name}</a>
+                  <div className="text-xs text-muted-foreground">{d.document_type} · deposit {d.fiat_deposit_id?.slice(0, 8)}</div>
+                </div>
+                <Badge variant="outline" className="capitalize">{d.status}</Badge>
+              </li>
             ))}
-          </tbody>
-        </table>
-      )}
-    </Card>
+          </ul>
+        )}
+      </Card>
+    </div>
   );
 }
 
