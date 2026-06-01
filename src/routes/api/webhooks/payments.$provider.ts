@@ -40,7 +40,7 @@ export const Route = createFileRoute("/api/webhooks/payments/$provider")({
           p_external_payment_id: payload?.payment_id ?? null,
           p_payload: payload,
           p_reference: payload?.reference ?? payload?.memo ?? null,
-          p_amount: payload?.amount != null ? Number(payload.amount) : null,
+          p_amount: payload?.amount != null ? Number(payload.amount) : (undefined as unknown as number),
           p_sender_email: payload?.sender_email ?? null,
         });
 
