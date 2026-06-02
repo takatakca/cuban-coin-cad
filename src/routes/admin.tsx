@@ -120,6 +120,8 @@ function Admin() {
           <TabsContent value="audit" className="mt-6"><AuditTab audit={audit} /></TabsContent>
           <TabsContent value="settings" className="mt-6"><SettingsTab rates={rates} settings={settings} reload={load} /></TabsContent>
           <TabsContent value="solana" className="mt-6"><SolanaTab /></TabsContent>
+          <TabsContent value="settlements" className="mt-6"><SettlementsTab /></TabsContent>
+          <TabsContent value="reports" className="mt-6"><ReportsTab /></TabsContent>
         </Tabs>
       </div>
     </SiteLayout>
