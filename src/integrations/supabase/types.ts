@@ -495,6 +495,39 @@ export type Database = {
           },
         ]
       }
+      merchant_balances: {
+        Row: {
+          available_balance: number
+          held_balance: number
+          id: string
+          lifetime_volume: number
+          merchant_id: string
+          pending_balance: number
+          token_symbol: Database["public"]["Enums"]["token_symbol"]
+          updated_at: string
+        }
+        Insert: {
+          available_balance?: number
+          held_balance?: number
+          id?: string
+          lifetime_volume?: number
+          merchant_id: string
+          pending_balance?: number
+          token_symbol: Database["public"]["Enums"]["token_symbol"]
+          updated_at?: string
+        }
+        Update: {
+          available_balance?: number
+          held_balance?: number
+          id?: string
+          lifetime_volume?: number
+          merchant_id?: string
+          pending_balance?: number
+          token_symbol?: Database["public"]["Enums"]["token_symbol"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
       merchant_documents: {
         Row: {
           document_type: string
@@ -948,6 +981,102 @@ export type Database = {
         }
         Relationships: []
       }
+      report_exports: {
+        Row: {
+          admin_user_id: string
+          created_at: string
+          date_from: string | null
+          date_to: string | null
+          file_name: string | null
+          filters: Json
+          id: string
+          report_type: string
+          row_count: number
+        }
+        Insert: {
+          admin_user_id: string
+          created_at?: string
+          date_from?: string | null
+          date_to?: string | null
+          file_name?: string | null
+          filters?: Json
+          id?: string
+          report_type: string
+          row_count?: number
+        }
+        Update: {
+          admin_user_id?: string
+          created_at?: string
+          date_from?: string | null
+          date_to?: string | null
+          file_name?: string | null
+          filters?: Json
+          id?: string
+          report_type?: string
+          row_count?: number
+        }
+        Relationships: []
+      }
+      settlement_requests: {
+        Row: {
+          approved_amount: number | null
+          compliance_notes: string | null
+          created_at: string
+          destination_details: Json
+          destination_type: Database["public"]["Enums"]["settlement_destination"]
+          id: string
+          merchant_id: string
+          paid_at: string | null
+          paid_by: string | null
+          payment_reference: string | null
+          rejection_reason: string | null
+          requested_amount: number
+          requested_by: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: Database["public"]["Enums"]["settlement_status"]
+          token_symbol: Database["public"]["Enums"]["token_symbol"]
+        }
+        Insert: {
+          approved_amount?: number | null
+          compliance_notes?: string | null
+          created_at?: string
+          destination_details?: Json
+          destination_type: Database["public"]["Enums"]["settlement_destination"]
+          id?: string
+          merchant_id: string
+          paid_at?: string | null
+          paid_by?: string | null
+          payment_reference?: string | null
+          rejection_reason?: string | null
+          requested_amount: number
+          requested_by: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["settlement_status"]
+          token_symbol: Database["public"]["Enums"]["token_symbol"]
+        }
+        Update: {
+          approved_amount?: number | null
+          compliance_notes?: string | null
+          created_at?: string
+          destination_details?: Json
+          destination_type?: Database["public"]["Enums"]["settlement_destination"]
+          id?: string
+          merchant_id?: string
+          paid_at?: string | null
+          paid_by?: string | null
+          payment_reference?: string | null
+          rejection_reason?: string | null
+          requested_amount?: number
+          requested_by?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["settlement_status"]
+          token_symbol?: Database["public"]["Enums"]["token_symbol"]
+        }
+        Relationships: []
+      }
       solana_payment_requests: {
         Row: {
           amount: number
@@ -1348,12 +1477,36 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      _ensure_merchant_balance: {
+        Args: {
+          p_merchant: string
+          p_token: Database["public"]["Enums"]["token_symbol"]
+        }
+        Returns: undefined
+      }
+      admin_approve_settlement: {
+        Args: { p_approved_amount: number; p_id: string; p_notes: string }
+        Returns: undefined
+      }
       admin_confirm_solana_payment: {
         Args: {
           p_override_expiry?: boolean
           p_request_id: string
           p_signature: string
         }
+        Returns: undefined
+      }
+      admin_hold_merchant_balance: {
+        Args: {
+          p_amount: number
+          p_merchant_id: string
+          p_reason: string
+          p_token: Database["public"]["Enums"]["token_symbol"]
+        }
+        Returns: undefined
+      }
+      admin_mark_settlement_paid: {
+        Args: { p_id: string; p_notes: string; p_reference: string }
         Returns: undefined
       }
       admin_mark_solana_payment: {
@@ -1366,6 +1519,23 @@ export type Database = {
       }
       admin_match_webhook_event: {
         Args: { p_deposit_id: string; p_event_id: string }
+        Returns: undefined
+      }
+      admin_reject_settlement: {
+        Args: { p_id: string; p_reason: string }
+        Returns: undefined
+      }
+      admin_release_merchant_balance: {
+        Args: {
+          p_amount: number
+          p_merchant_id: string
+          p_reason: string
+          p_token: Database["public"]["Enums"]["token_symbol"]
+        }
+        Returns: undefined
+      }
+      admin_review_settlement: {
+        Args: { p_id: string; p_notes: string }
         Returns: undefined
       }
       admin_set_deposit_recon: {
@@ -1452,6 +1622,17 @@ export type Database = {
         Returns: string
       }
       link_solana_wallet: { Args: { p_address: string }; Returns: Json }
+      log_report_export: {
+        Args: {
+          p_date_from: string
+          p_date_to: string
+          p_file_name: string
+          p_filters: Json
+          p_report_type: string
+          p_row_count: number
+        }
+        Returns: string
+      }
       mark_all_notifications_read: { Args: never; Returns: undefined }
       mark_notification_read: { Args: { p_id: string }; Returns: undefined }
       mark_phone_verified: {
@@ -1527,6 +1708,16 @@ export type Database = {
       }
       request_refund: {
         Args: { p_amount: number; p_order_id: string; p_reason: string }
+        Returns: string
+      }
+      request_settlement: {
+        Args: {
+          p_amount: number
+          p_destination: Database["public"]["Enums"]["settlement_destination"]
+          p_details: Json
+          p_merchant_id: string
+          p_token: Database["public"]["Enums"]["token_symbol"]
+        }
         Returns: string
       }
       resolve_dispute: {
@@ -1651,6 +1842,19 @@ export type Database = {
       payment_provider_status: "active" | "disabled" | "pending_approval"
       refund_status: "requested" | "approved" | "rejected" | "completed"
       risk_level: "low" | "medium" | "high" | "blocked"
+      settlement_destination:
+        | "internal_credit"
+        | "bank_transfer"
+        | "manual_cash"
+        | "cuba_authorized_provider"
+        | "other"
+      settlement_status:
+        | "requested"
+        | "in_review"
+        | "approved"
+        | "rejected"
+        | "paid"
+        | "cancelled"
       solana_mint_status: "draft" | "active" | "paused"
       solana_payment_status:
         | "pending"
@@ -1854,6 +2058,21 @@ export const Constants = {
       payment_provider_status: ["active", "disabled", "pending_approval"],
       refund_status: ["requested", "approved", "rejected", "completed"],
       risk_level: ["low", "medium", "high", "blocked"],
+      settlement_destination: [
+        "internal_credit",
+        "bank_transfer",
+        "manual_cash",
+        "cuba_authorized_provider",
+        "other",
+      ],
+      settlement_status: [
+        "requested",
+        "in_review",
+        "approved",
+        "rejected",
+        "paid",
+        "cancelled",
+      ],
       solana_mint_status: ["draft", "active", "paused"],
       solana_payment_status: [
         "pending",

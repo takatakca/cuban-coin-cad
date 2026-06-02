@@ -15,6 +15,8 @@ import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { SolanaTab } from "@/components/admin/SolanaTab";
+import { SettlementsTab } from "@/components/admin/SettlementsTab";
+import { ReportsTab } from "@/components/admin/ReportsTab";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({ meta: [{ title: "Admin — Canada Coin Token" }] }),
@@ -102,6 +104,8 @@ function Admin() {
             <TabsTrigger value="audit">Audit</TabsTrigger>
             <TabsTrigger value="settings">Settings</TabsTrigger>
             <TabsTrigger value="solana">Solana</TabsTrigger>
+            <TabsTrigger value="settlements">Settlements</TabsTrigger>
+            <TabsTrigger value="reports">Reports</TabsTrigger>
           </TabsList>
 
           <TabsContent value="kyc" className="mt-6"><KycTab cases={kycCases} reload={load} /></TabsContent>
@@ -116,6 +120,8 @@ function Admin() {
           <TabsContent value="audit" className="mt-6"><AuditTab audit={audit} /></TabsContent>
           <TabsContent value="settings" className="mt-6"><SettingsTab rates={rates} settings={settings} reload={load} /></TabsContent>
           <TabsContent value="solana" className="mt-6"><SolanaTab /></TabsContent>
+          <TabsContent value="settlements" className="mt-6"><SettlementsTab /></TabsContent>
+          <TabsContent value="reports" className="mt-6"><ReportsTab /></TabsContent>
         </Tabs>
       </div>
     </SiteLayout>
