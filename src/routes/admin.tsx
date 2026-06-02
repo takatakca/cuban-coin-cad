@@ -15,6 +15,8 @@ import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { SolanaTab } from "@/components/admin/SolanaTab";
+import { SettlementsTab } from "@/components/admin/SettlementsTab";
+import { ReportsTab } from "@/components/admin/ReportsTab";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({ meta: [{ title: "Admin — Canada Coin Token" }] }),
