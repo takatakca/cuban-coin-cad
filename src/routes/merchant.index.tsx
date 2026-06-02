@@ -216,6 +216,8 @@ function MerchantDashboard() {
             </p>
           )}
         </Card>
+
+        <MerchantSettlementSection merchant={merchant} />
       </div>
     </SiteLayout>
   );
