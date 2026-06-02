@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
+import { MerchantSettlementSection } from "@/components/MerchantSettlementSection";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/merchant/")({
