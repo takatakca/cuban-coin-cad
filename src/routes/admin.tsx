@@ -104,6 +104,8 @@ function Admin() {
             <TabsTrigger value="audit">Audit</TabsTrigger>
             <TabsTrigger value="settings">Settings</TabsTrigger>
             <TabsTrigger value="solana">Solana</TabsTrigger>
+            <TabsTrigger value="settlements">Settlements</TabsTrigger>
+            <TabsTrigger value="reports">Reports</TabsTrigger>
           </TabsList>
 
           <TabsContent value="kyc" className="mt-6"><KycTab cases={kycCases} reload={load} /></TabsContent>
