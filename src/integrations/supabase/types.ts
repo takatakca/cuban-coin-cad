@@ -358,6 +358,54 @@ export type Database = {
         }
         Relationships: []
       }
+      incident_reports: {
+        Row: {
+          affected_merchants: number
+          affected_users: number
+          created_at: string
+          created_by: string
+          description: string | null
+          id: string
+          resolution_notes: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          severity: Database["public"]["Enums"]["incident_severity"]
+          status: Database["public"]["Enums"]["incident_status"]
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          affected_merchants?: number
+          affected_users?: number
+          created_at?: string
+          created_by: string
+          description?: string | null
+          id?: string
+          resolution_notes?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          severity?: Database["public"]["Enums"]["incident_severity"]
+          status?: Database["public"]["Enums"]["incident_status"]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          affected_merchants?: number
+          affected_users?: number
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          id?: string
+          resolution_notes?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          severity?: Database["public"]["Enums"]["incident_severity"]
+          status?: Database["public"]["Enums"]["incident_status"]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       kyc_cases: {
         Row: {
           address_line1: string | null
@@ -494,6 +542,45 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      launch_checklist: {
+        Row: {
+          category: string
+          created_at: string
+          id: string
+          item_key: string
+          label: string
+          notes: string | null
+          sort_order: number
+          status: Database["public"]["Enums"]["checklist_status"]
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          id?: string
+          item_key: string
+          label: string
+          notes?: string | null
+          sort_order?: number
+          status?: Database["public"]["Enums"]["checklist_status"]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          id?: string
+          item_key?: string
+          label?: string
+          notes?: string | null
+          sort_order?: number
+          status?: Database["public"]["Enums"]["checklist_status"]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
       }
       merchant_balances: {
         Row: {
@@ -838,6 +925,33 @@ export type Database = {
           processed_at?: string | null
           provider_name?: string
           status?: Database["public"]["Enums"]["webhook_event_status"]
+        }
+        Relationships: []
+      }
+      platform_settings: {
+        Row: {
+          description: string | null
+          is_dangerous: boolean
+          key: string
+          updated_at: string
+          updated_by: string | null
+          value: Json
+        }
+        Insert: {
+          description?: string | null
+          is_dangerous?: boolean
+          key: string
+          updated_at?: string
+          updated_by?: string | null
+          value?: Json
+        }
+        Update: {
+          description?: string | null
+          is_dangerous?: boolean
+          key?: string
+          updated_at?: string
+          updated_by?: string | null
+          value?: Json
         }
         Relationships: []
       }
@@ -1799,6 +1913,7 @@ export type Database = {
     }
     Enums: {
       app_role: "customer" | "merchant" | "admin"
+      checklist_status: "pending" | "in_progress" | "completed" | "blocked"
       conversion_status: "pending" | "completed" | "failed" | "reversed"
       country_code: "CA" | "CU" | "US" | "OTHER"
       deposit_doc_status: "pending" | "approved" | "rejected"
@@ -1828,6 +1943,8 @@ export type Database = {
       flag_status: "open" | "reviewing" | "resolved" | "dismissed"
       fraud_severity: "low" | "medium" | "high" | "critical"
       fraud_status: "open" | "reviewed" | "dismissed"
+      incident_severity: "low" | "medium" | "high" | "critical"
+      incident_status: "open" | "investigating" | "resolved" | "closed"
       kyc_level: "basic" | "enhanced"
       kyc_status:
         | "not_started"
@@ -2011,6 +2128,7 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["customer", "merchant", "admin"],
+      checklist_status: ["pending", "in_progress", "completed", "blocked"],
       conversion_status: ["pending", "completed", "failed", "reversed"],
       country_code: ["CA", "CU", "US", "OTHER"],
       deposit_doc_status: ["pending", "approved", "rejected"],
@@ -2043,6 +2161,8 @@ export const Constants = {
       flag_status: ["open", "reviewing", "resolved", "dismissed"],
       fraud_severity: ["low", "medium", "high", "critical"],
       fraud_status: ["open", "reviewed", "dismissed"],
+      incident_severity: ["low", "medium", "high", "critical"],
+      incident_status: ["open", "investigating", "resolved", "closed"],
       kyc_level: ["basic", "enhanced"],
       kyc_status: [
         "not_started",

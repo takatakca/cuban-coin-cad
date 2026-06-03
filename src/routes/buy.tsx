@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { SiteLayout } from "@/components/SiteLayout";
+import { LegalDisclaimer } from "@/components/LegalDisclaimer";
 import { RequireAuth } from "@/components/RequireAuth";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -167,6 +168,8 @@ function Buy() {
       <div className="container mx-auto max-w-2xl px-4 py-16">
         <h1 className="text-3xl font-bold text-secondary">Buy CCT</h1>
         <p className="mt-2 text-muted-foreground">Pay by Interac e-Transfer. Fixed rate, no hidden fees.</p>
+        <div className="mt-4"><LegalDisclaimer variant="compact" /></div>
+
 
         {blocked ? (
           <Card className="mt-6 flex items-start gap-3 border-destructive/40 bg-destructive/10 p-4">

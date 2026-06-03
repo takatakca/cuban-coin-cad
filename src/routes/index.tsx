@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/SiteLayout";
+import { LegalDisclaimer } from "@/components/LegalDisclaimer";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ArrowRight, Coins, ShieldCheck, Store, Globe2 } from "lucide-react";
@@ -99,6 +100,9 @@ function Index() {
             <Link to="/about">Learn more</Link>
           </Button>
         </div>
+      </section>
+      <section className="container mx-auto px-4 py-8">
+        <LegalDisclaimer />
       </section>
     </SiteLayout>
   );
