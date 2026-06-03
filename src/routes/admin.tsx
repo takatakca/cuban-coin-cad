@@ -17,6 +17,8 @@ import { toast } from "sonner";
 import { SolanaTab } from "@/components/admin/SolanaTab";
 import { SettlementsTab } from "@/components/admin/SettlementsTab";
 import { ReportsTab } from "@/components/admin/ReportsTab";
+import { LaunchTab } from "@/components/admin/LaunchTab";
+import { IncidentsTab } from "@/components/admin/IncidentsTab";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({ meta: [{ title: "Admin — Canada Coin Token" }] }),
@@ -106,6 +108,8 @@ function Admin() {
             <TabsTrigger value="solana">Solana</TabsTrigger>
             <TabsTrigger value="settlements">Settlements</TabsTrigger>
             <TabsTrigger value="reports">Reports</TabsTrigger>
+            <TabsTrigger value="incidents">Incidents</TabsTrigger>
+            <TabsTrigger value="launch">Launch</TabsTrigger>
           </TabsList>
 
           <TabsContent value="kyc" className="mt-6"><KycTab cases={kycCases} reload={load} /></TabsContent>
@@ -122,6 +126,8 @@ function Admin() {
           <TabsContent value="solana" className="mt-6"><SolanaTab /></TabsContent>
           <TabsContent value="settlements" className="mt-6"><SettlementsTab /></TabsContent>
           <TabsContent value="reports" className="mt-6"><ReportsTab /></TabsContent>
+          <TabsContent value="incidents" className="mt-6"><IncidentsTab /></TabsContent>
+          <TabsContent value="launch" className="mt-6"><LaunchTab /></TabsContent>
         </Tabs>
       </div>
     </SiteLayout>
