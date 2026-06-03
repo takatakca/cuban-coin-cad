@@ -11,16 +11,23 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as VerifyPhoneRouteImport } from './routes/verify-phone'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as SecurityRouteImport } from './routes/security'
+import { Route as RiskDisclosureRouteImport } from './routes/risk-disclosure'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as OrdersRouteImport } from './routes/orders'
+import { Route as MerchantAgreementRouteImport } from './routes/merchant-agreement'
 import { Route as MarketplaceRouteImport } from './routes/marketplace'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as KycRouteImport } from './routes/kyc'
+import { Route as FeesRouteImport } from './routes/fees'
 import { Route as DisputesRouteImport } from './routes/disputes'
 import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as ComplianceRouteImport } from './routes/compliance'
 import { Route as BuyRouteImport } from './routes/buy'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AcceptableUseRouteImport } from './routes/acceptable-use'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as MerchantIndexRouteImport } from './routes/merchant.index'
@@ -39,6 +46,11 @@ const VerifyPhoneRoute = VerifyPhoneRouteImport.update({
   path: '/verify-phone',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
   path: '/signup',
@@ -49,9 +61,24 @@ const SecurityRoute = SecurityRouteImport.update({
   path: '/security',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RiskDisclosureRoute = RiskDisclosureRouteImport.update({
+  id: '/risk-disclosure',
+  path: '/risk-disclosure',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OrdersRoute = OrdersRouteImport.update({
   id: '/orders',
   path: '/orders',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MerchantAgreementRoute = MerchantAgreementRouteImport.update({
+  id: '/merchant-agreement',
+  path: '/merchant-agreement',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MarketplaceRoute = MarketplaceRouteImport.update({
@@ -69,6 +96,11 @@ const KycRoute = KycRouteImport.update({
   path: '/kyc',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FeesRoute = FeesRouteImport.update({
+  id: '/fees',
+  path: '/fees',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DisputesRoute = DisputesRouteImport.update({
   id: '/disputes',
   path: '/disputes',
@@ -79,6 +111,11 @@ const DashboardRoute = DashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ComplianceRoute = ComplianceRouteImport.update({
+  id: '/compliance',
+  path: '/compliance',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BuyRoute = BuyRouteImport.update({
   id: '/buy',
   path: '/buy',
@@ -87,6 +124,11 @@ const BuyRoute = BuyRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AcceptableUseRoute = AcceptableUseRouteImport.update({
+  id: '/acceptable-use',
+  path: '/acceptable-use',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -129,16 +171,23 @@ const ApiWebhooksPaymentsProviderRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/acceptable-use': typeof AcceptableUseRoute
   '/admin': typeof AdminRoute
   '/buy': typeof BuyRoute
+  '/compliance': typeof ComplianceRoute
   '/dashboard': typeof DashboardRoute
   '/disputes': typeof DisputesRoute
+  '/fees': typeof FeesRoute
   '/kyc': typeof KycRoute
   '/login': typeof LoginRoute
   '/marketplace': typeof MarketplaceRoute
+  '/merchant-agreement': typeof MerchantAgreementRoute
   '/orders': typeof OrdersRouteWithChildren
+  '/privacy': typeof PrivacyRoute
+  '/risk-disclosure': typeof RiskDisclosureRoute
   '/security': typeof SecurityRoute
   '/signup': typeof SignupRoute
+  '/terms': typeof TermsRoute
   '/verify-phone': typeof VerifyPhoneRoute
   '/wallet': typeof WalletRoute
   '/merchant/apply': typeof MerchantApplyRoute
@@ -150,16 +199,23 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/acceptable-use': typeof AcceptableUseRoute
   '/admin': typeof AdminRoute
   '/buy': typeof BuyRoute
+  '/compliance': typeof ComplianceRoute
   '/dashboard': typeof DashboardRoute
   '/disputes': typeof DisputesRoute
+  '/fees': typeof FeesRoute
   '/kyc': typeof KycRoute
   '/login': typeof LoginRoute
   '/marketplace': typeof MarketplaceRoute
+  '/merchant-agreement': typeof MerchantAgreementRoute
   '/orders': typeof OrdersRouteWithChildren
+  '/privacy': typeof PrivacyRoute
+  '/risk-disclosure': typeof RiskDisclosureRoute
   '/security': typeof SecurityRoute
   '/signup': typeof SignupRoute
+  '/terms': typeof TermsRoute
   '/verify-phone': typeof VerifyPhoneRoute
   '/wallet': typeof WalletRoute
   '/merchant/apply': typeof MerchantApplyRoute
@@ -172,16 +228,23 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/acceptable-use': typeof AcceptableUseRoute
   '/admin': typeof AdminRoute
   '/buy': typeof BuyRoute
+  '/compliance': typeof ComplianceRoute
   '/dashboard': typeof DashboardRoute
   '/disputes': typeof DisputesRoute
+  '/fees': typeof FeesRoute
   '/kyc': typeof KycRoute
   '/login': typeof LoginRoute
   '/marketplace': typeof MarketplaceRoute
+  '/merchant-agreement': typeof MerchantAgreementRoute
   '/orders': typeof OrdersRouteWithChildren
+  '/privacy': typeof PrivacyRoute
+  '/risk-disclosure': typeof RiskDisclosureRoute
   '/security': typeof SecurityRoute
   '/signup': typeof SignupRoute
+  '/terms': typeof TermsRoute
   '/verify-phone': typeof VerifyPhoneRoute
   '/wallet': typeof WalletRoute
   '/merchant/apply': typeof MerchantApplyRoute
@@ -195,16 +258,23 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/acceptable-use'
     | '/admin'
     | '/buy'
+    | '/compliance'
     | '/dashboard'
     | '/disputes'
+    | '/fees'
     | '/kyc'
     | '/login'
     | '/marketplace'
+    | '/merchant-agreement'
     | '/orders'
+    | '/privacy'
+    | '/risk-disclosure'
     | '/security'
     | '/signup'
+    | '/terms'
     | '/verify-phone'
     | '/wallet'
     | '/merchant/apply'
@@ -216,16 +286,23 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/acceptable-use'
     | '/admin'
     | '/buy'
+    | '/compliance'
     | '/dashboard'
     | '/disputes'
+    | '/fees'
     | '/kyc'
     | '/login'
     | '/marketplace'
+    | '/merchant-agreement'
     | '/orders'
+    | '/privacy'
+    | '/risk-disclosure'
     | '/security'
     | '/signup'
+    | '/terms'
     | '/verify-phone'
     | '/wallet'
     | '/merchant/apply'
@@ -237,16 +314,23 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/about'
+    | '/acceptable-use'
     | '/admin'
     | '/buy'
+    | '/compliance'
     | '/dashboard'
     | '/disputes'
+    | '/fees'
     | '/kyc'
     | '/login'
     | '/marketplace'
+    | '/merchant-agreement'
     | '/orders'
+    | '/privacy'
+    | '/risk-disclosure'
     | '/security'
     | '/signup'
+    | '/terms'
     | '/verify-phone'
     | '/wallet'
     | '/merchant/apply'
@@ -259,16 +343,23 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  AcceptableUseRoute: typeof AcceptableUseRoute
   AdminRoute: typeof AdminRoute
   BuyRoute: typeof BuyRoute
+  ComplianceRoute: typeof ComplianceRoute
   DashboardRoute: typeof DashboardRoute
   DisputesRoute: typeof DisputesRoute
+  FeesRoute: typeof FeesRoute
   KycRoute: typeof KycRoute
   LoginRoute: typeof LoginRoute
   MarketplaceRoute: typeof MarketplaceRoute
+  MerchantAgreementRoute: typeof MerchantAgreementRoute
   OrdersRoute: typeof OrdersRouteWithChildren
+  PrivacyRoute: typeof PrivacyRoute
+  RiskDisclosureRoute: typeof RiskDisclosureRoute
   SecurityRoute: typeof SecurityRoute
   SignupRoute: typeof SignupRoute
+  TermsRoute: typeof TermsRoute
   VerifyPhoneRoute: typeof VerifyPhoneRoute
   WalletRoute: typeof WalletRoute
   MerchantApplyRoute: typeof MerchantApplyRoute
@@ -293,6 +384,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VerifyPhoneRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/signup': {
       id: '/signup'
       path: '/signup'
@@ -307,11 +405,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SecurityRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/risk-disclosure': {
+      id: '/risk-disclosure'
+      path: '/risk-disclosure'
+      fullPath: '/risk-disclosure'
+      preLoaderRoute: typeof RiskDisclosureRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/orders': {
       id: '/orders'
       path: '/orders'
       fullPath: '/orders'
       preLoaderRoute: typeof OrdersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/merchant-agreement': {
+      id: '/merchant-agreement'
+      path: '/merchant-agreement'
+      fullPath: '/merchant-agreement'
+      preLoaderRoute: typeof MerchantAgreementRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/marketplace': {
@@ -335,6 +454,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof KycRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/fees': {
+      id: '/fees'
+      path: '/fees'
+      fullPath: '/fees'
+      preLoaderRoute: typeof FeesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/disputes': {
       id: '/disputes'
       path: '/disputes'
@@ -349,6 +475,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/compliance': {
+      id: '/compliance'
+      path: '/compliance'
+      fullPath: '/compliance'
+      preLoaderRoute: typeof ComplianceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/buy': {
       id: '/buy'
       path: '/buy'
@@ -361,6 +494,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/acceptable-use': {
+      id: '/acceptable-use'
+      path: '/acceptable-use'
+      fullPath: '/acceptable-use'
+      preLoaderRoute: typeof AcceptableUseRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -429,16 +569,23 @@ const OrdersRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  AcceptableUseRoute: AcceptableUseRoute,
   AdminRoute: AdminRoute,
   BuyRoute: BuyRoute,
+  ComplianceRoute: ComplianceRoute,
   DashboardRoute: DashboardRoute,
   DisputesRoute: DisputesRoute,
+  FeesRoute: FeesRoute,
   KycRoute: KycRoute,
   LoginRoute: LoginRoute,
   MarketplaceRoute: MarketplaceRoute,
+  MerchantAgreementRoute: MerchantAgreementRoute,
   OrdersRoute: OrdersRouteWithChildren,
+  PrivacyRoute: PrivacyRoute,
+  RiskDisclosureRoute: RiskDisclosureRoute,
   SecurityRoute: SecurityRoute,
   SignupRoute: SignupRoute,
+  TermsRoute: TermsRoute,
   VerifyPhoneRoute: VerifyPhoneRoute,
   WalletRoute: WalletRoute,
   MerchantApplyRoute: MerchantApplyRoute,
