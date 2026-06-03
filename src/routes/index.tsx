@@ -101,6 +101,9 @@ function Index() {
           </Button>
         </div>
       </section>
+      <section className="container mx-auto px-4 py-8">
+        <LegalDisclaimer />
+      </section>
     </SiteLayout>
   );
 }
