@@ -114,6 +114,7 @@ function Admin() {
             <TabsTrigger value="launch">Launch</TabsTrigger>
           </TabsList>
 
+          <TabsContent value="overview" className="mt-6"><OverviewTab /></TabsContent>
           <TabsContent value="kyc" className="mt-6"><KycTab cases={kycCases} reload={load} /></TabsContent>
           <TabsContent value="deposits" className="mt-6"><DepositsTab deposits={deposits} reload={load} /></TabsContent>
           <TabsContent value="merchants" className="mt-6"><MerchantsTab merchants={merchants} reload={load} /></TabsContent>
