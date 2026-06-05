@@ -93,8 +93,9 @@ function Admin() {
           <Stat label="Open flags" value={openFlags} />
         </div>
 
-        <Tabs defaultValue="kyc" className="mt-8">
+        <Tabs defaultValue="overview" className="mt-8">
           <TabsList className="flex-wrap">
+            <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="kyc">KYC</TabsTrigger>
             <TabsTrigger value="deposits">Deposits</TabsTrigger>
             <TabsTrigger value="merchants">Merchants</TabsTrigger>
