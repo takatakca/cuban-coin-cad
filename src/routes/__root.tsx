@@ -76,10 +76,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Canada Coin Token — Canada–Cuba merchant payments" },
       { name: "description", content: "Buy CCT in Canada and spend with approved merchants in Cuba. A closed-loop utility token bridge for cross-border payments." },
-      { property: "og:title", content: "Canada Coin Token" },
-      { property: "og:description", content: "Canada–Cuba merchant payment bridge built on closed-loop utility tokens." },
+      { property: "og:title", content: "Canada Coin Token — Canada–Cuba merchant payments" },
+      { property: "og:description", content: "Buy CCT in Canada and spend with approved merchants in Cuba. A closed-loop utility token bridge for cross-border payments." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      { name: "twitter:title", content: "Canada Coin Token — Canada–Cuba merchant payments" },
+      { name: "twitter:description", content: "Buy CCT in Canada and spend with approved merchants in Cuba. A closed-loop utility token bridge for cross-border payments." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/b7965b6b-0a9f-4735-8e1a-35c16a42187b/id-preview-c7182deb--aebfefee-9b70-4605-b3c4-563ffbcf6d36.lovable.app-1780291994947.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/b7965b6b-0a9f-4735-8e1a-35c16a42187b/id-preview-c7182deb--aebfefee-9b70-4605-b3c4-563ffbcf6d36.lovable.app-1780291994947.png" },
     ],
     links: [
       {
