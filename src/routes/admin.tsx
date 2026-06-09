@@ -20,6 +20,7 @@ import { ReportsTab } from "@/components/admin/ReportsTab";
 import { LaunchTab } from "@/components/admin/LaunchTab";
 import { IncidentsTab } from "@/components/admin/IncidentsTab";
 import { OverviewTab } from "@/components/admin/OverviewTab";
+import { MetricsTab } from "@/components/admin/MetricsTab";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({ meta: [{ title: "Admin — Canada Coin Token" }] }),
@@ -96,6 +97,7 @@ function Admin() {
         <Tabs defaultValue="overview" className="mt-8">
           <TabsList className="flex-wrap">
             <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="metrics">Metrics</TabsTrigger>
             <TabsTrigger value="kyc">KYC</TabsTrigger>
             <TabsTrigger value="deposits">Deposits</TabsTrigger>
             <TabsTrigger value="merchants">Merchants</TabsTrigger>
@@ -115,6 +117,7 @@ function Admin() {
           </TabsList>
 
           <TabsContent value="overview" className="mt-6"><OverviewTab /></TabsContent>
+          <TabsContent value="metrics" className="mt-6"><MetricsTab /></TabsContent>
           <TabsContent value="kyc" className="mt-6"><KycTab cases={kycCases} reload={load} /></TabsContent>
           <TabsContent value="deposits" className="mt-6"><DepositsTab deposits={deposits} reload={load} /></TabsContent>
           <TabsContent value="merchants" className="mt-6"><MerchantsTab merchants={merchants} reload={load} /></TabsContent>
