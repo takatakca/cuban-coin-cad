@@ -63,6 +63,10 @@ function PayPage() {
   }, [request]);
 
   async function generate() {
+    const ps = await loadPilotSettings(true);
+    if (ps.pilot_mode_enabled && !ps.pilot_solana_pay_enabled) {
+      return toast.error("Solana Pay is paused during the pilot.");
+    }
     setLoading(true);
     try {
       const res = await createReq({ data: { orderId } });
