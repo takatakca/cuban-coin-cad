@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { supabase } from "@/integrations/supabase/client";
 import { createSolanaPayRequest } from "@/lib/solana-pay.functions";
+import { loadPilotSettings } from "@/lib/pilot";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/pay/$orderId")({
