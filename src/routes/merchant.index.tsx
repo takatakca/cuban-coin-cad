@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { MerchantSettlementSection } from "@/components/MerchantSettlementSection";
+import { PilotTasksWidget } from "@/components/PilotTasksWidget";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/merchant/")({
@@ -120,7 +121,10 @@ function MerchantDashboard() {
           </Card>
         )}
 
+        <div className="mt-6"><PilotTasksWidget type="merchant" /></div>
+
         <div className="mt-10 grid gap-8 lg:grid-cols-2">
+
           <Card className="p-6">
             <h2 className="text-lg font-semibold text-secondary">Add a product</h2>
             <form onSubmit={addProduct} className="mt-4 space-y-3">

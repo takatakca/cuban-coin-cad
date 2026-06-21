@@ -753,6 +753,7 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          link: string | null
           message: string | null
           read_at: string | null
           title: string
@@ -762,6 +763,7 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
+          link?: string | null
           message?: string | null
           read_at?: string | null
           title: string
@@ -771,6 +773,7 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
+          link?: string | null
           message?: string | null
           read_at?: string | null
           title?: string
@@ -927,6 +930,192 @@ export type Database = {
           status?: Database["public"]["Enums"]["webhook_event_status"]
         }
         Relationships: []
+      }
+      pilot_feedback: {
+        Row: {
+          category: string
+          created_at: string
+          id: string
+          merchant_id: string | null
+          message: string
+          rating: number | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          title: string | null
+          user_id: string | null
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          id?: string
+          merchant_id?: string | null
+          message: string
+          rating?: number | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          title?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          id?: string
+          merchant_id?: string | null
+          message?: string
+          rating?: number | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          title?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pilot_feedback_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pilot_invites: {
+        Row: {
+          accepted_at: string | null
+          accepted_by: string | null
+          created_at: string
+          email: string | null
+          expires_at: string
+          id: string
+          invite_code: string
+          invite_type: string
+          invited_by: string | null
+          notes: string | null
+          phone: string | null
+          status: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          created_at?: string
+          email?: string | null
+          expires_at?: string
+          id?: string
+          invite_code?: string
+          invite_type: string
+          invited_by?: string | null
+          notes?: string | null
+          phone?: string | null
+          status?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          created_at?: string
+          email?: string | null
+          expires_at?: string
+          id?: string
+          invite_code?: string
+          invite_type?: string
+          invited_by?: string | null
+          notes?: string | null
+          phone?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
+      pilot_participants: {
+        Row: {
+          created_at: string
+          id: string
+          merchant_id: string | null
+          notes: string | null
+          onboarding_status: string
+          participant_type: string
+          status: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          merchant_id?: string | null
+          notes?: string | null
+          onboarding_status?: string
+          participant_type: string
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          merchant_id?: string | null
+          notes?: string | null
+          onboarding_status?: string
+          participant_type?: string
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pilot_participants_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pilot_tasks: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          id: string
+          notes: string | null
+          participant_id: string
+          sort_order: number
+          status: string
+          task_key: string
+          task_title: string
+          updated_at: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          participant_id: string
+          sort_order?: number
+          status?: string
+          task_key: string
+          task_title: string
+          updated_at?: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          participant_id?: string
+          sort_order?: number
+          status?: string
+          task_key?: string
+          task_title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pilot_tasks_participant_id_fkey"
+            columns: ["participant_id"]
+            isOneToOne: false
+            referencedRelation: "pilot_participants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       platform_settings: {
         Row: {
@@ -1598,6 +1787,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      accept_invite: { Args: { p_code: string }; Returns: string }
       admin_approve_settlement: {
         Args: { p_approved_amount: number; p_id: string; p_notes: string }
         Returns: undefined
@@ -1909,6 +2099,15 @@ export type Database = {
           p_user_id: string
         }
         Returns: undefined
+      }
+      validate_invite_code: {
+        Args: { p_code: string }
+        Returns: {
+          email: string
+          invite_type: string
+          reason: string
+          valid: boolean
+        }[]
       }
     }
     Enums: {

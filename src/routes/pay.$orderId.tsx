@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { supabase } from "@/integrations/supabase/client";
 import { createSolanaPayRequest } from "@/lib/solana-pay.functions";
+import { loadPilotSettings } from "@/lib/pilot";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/pay/$orderId")({
@@ -62,6 +63,10 @@ function PayPage() {
   }, [request]);
 
   async function generate() {
+    const ps = await loadPilotSettings(true);
+    if (ps.pilot_mode_enabled && !ps.pilot_solana_pay_enabled) {
+      return toast.error("Solana Pay is paused during the pilot.");
+    }
     setLoading(true);
     try {
       const res = await createReq({ data: { orderId } });

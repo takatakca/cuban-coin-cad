@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { SiteLayout } from "@/components/SiteLayout";
 import { RequireAuth } from "@/components/RequireAuth";
 import { NotificationsPanel } from "@/components/NotificationsPanel";
+import { PilotTasksWidget } from "@/components/PilotTasksWidget";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
@@ -165,9 +166,11 @@ function Dashboard() {
           </Card>
         </div>
 
-        <div className="mt-6">
+        <div className="mt-6 grid gap-4 md:grid-cols-2">
           <NotificationsPanel />
+          <PilotTasksWidget type="customer" />
         </div>
+
 
         {pendingDeposits.length > 0 && (
           <Card className="mt-6 p-6">

@@ -22,6 +22,7 @@ import { Route as MarketplaceRouteImport } from './routes/marketplace'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as KycRouteImport } from './routes/kyc'
 import { Route as FeesRouteImport } from './routes/fees'
+import { Route as FeedbackRouteImport } from './routes/feedback'
 import { Route as DisputesRouteImport } from './routes/disputes'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ComplianceRouteImport } from './routes/compliance'
@@ -101,6 +102,11 @@ const FeesRoute = FeesRouteImport.update({
   path: '/fees',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FeedbackRoute = FeedbackRouteImport.update({
+  id: '/feedback',
+  path: '/feedback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DisputesRoute = DisputesRouteImport.update({
   id: '/disputes',
   path: '/disputes',
@@ -177,6 +183,7 @@ export interface FileRoutesByFullPath {
   '/compliance': typeof ComplianceRoute
   '/dashboard': typeof DashboardRoute
   '/disputes': typeof DisputesRoute
+  '/feedback': typeof FeedbackRoute
   '/fees': typeof FeesRoute
   '/kyc': typeof KycRoute
   '/login': typeof LoginRoute
@@ -205,6 +212,7 @@ export interface FileRoutesByTo {
   '/compliance': typeof ComplianceRoute
   '/dashboard': typeof DashboardRoute
   '/disputes': typeof DisputesRoute
+  '/feedback': typeof FeedbackRoute
   '/fees': typeof FeesRoute
   '/kyc': typeof KycRoute
   '/login': typeof LoginRoute
@@ -234,6 +242,7 @@ export interface FileRoutesById {
   '/compliance': typeof ComplianceRoute
   '/dashboard': typeof DashboardRoute
   '/disputes': typeof DisputesRoute
+  '/feedback': typeof FeedbackRoute
   '/fees': typeof FeesRoute
   '/kyc': typeof KycRoute
   '/login': typeof LoginRoute
@@ -264,6 +273,7 @@ export interface FileRouteTypes {
     | '/compliance'
     | '/dashboard'
     | '/disputes'
+    | '/feedback'
     | '/fees'
     | '/kyc'
     | '/login'
@@ -292,6 +302,7 @@ export interface FileRouteTypes {
     | '/compliance'
     | '/dashboard'
     | '/disputes'
+    | '/feedback'
     | '/fees'
     | '/kyc'
     | '/login'
@@ -320,6 +331,7 @@ export interface FileRouteTypes {
     | '/compliance'
     | '/dashboard'
     | '/disputes'
+    | '/feedback'
     | '/fees'
     | '/kyc'
     | '/login'
@@ -349,6 +361,7 @@ export interface RootRouteChildren {
   ComplianceRoute: typeof ComplianceRoute
   DashboardRoute: typeof DashboardRoute
   DisputesRoute: typeof DisputesRoute
+  FeedbackRoute: typeof FeedbackRoute
   FeesRoute: typeof FeesRoute
   KycRoute: typeof KycRoute
   LoginRoute: typeof LoginRoute
@@ -459,6 +472,13 @@ declare module '@tanstack/react-router' {
       path: '/fees'
       fullPath: '/fees'
       preLoaderRoute: typeof FeesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/feedback': {
+      id: '/feedback'
+      path: '/feedback'
+      fullPath: '/feedback'
+      preLoaderRoute: typeof FeedbackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/disputes': {
@@ -575,6 +595,7 @@ const rootRouteChildren: RootRouteChildren = {
   ComplianceRoute: ComplianceRoute,
   DashboardRoute: DashboardRoute,
   DisputesRoute: DisputesRoute,
+  FeedbackRoute: FeedbackRoute,
   FeesRoute: FeesRoute,
   KycRoute: KycRoute,
   LoginRoute: LoginRoute,

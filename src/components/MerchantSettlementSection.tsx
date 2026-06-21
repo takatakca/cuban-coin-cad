@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
+import { loadPilotSettings } from "@/lib/pilot";
 
 const sb = supabase as any;
 
@@ -39,6 +40,10 @@ export function MerchantSettlementSection({ merchant }: { merchant: any }) {
   async function submit() {
     const amt = Number(amount);
     if (!amt || amt <= 0) return toast.error("Enter an amount");
+    const ps = await loadPilotSettings(true);
+    if (ps.pilot_mode_enabled && !ps.pilot_settlements_enabled) {
+      return toast.error("Settlements are paused during the pilot.");
+    }
     setBusy(true);
     let parsedDetails: any = {};
     if (details.trim()) {
