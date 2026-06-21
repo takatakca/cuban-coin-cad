@@ -37,6 +37,7 @@ export function Footer() {
               <li>KYC required</li>
               <li>FINTRAC-aligned records</li>
               <li>Sanctions screening</li>
+              <li><Link to="/feedback" className="hover:underline">Pilot feedback</Link></li>
             </ul>
           </div>
         </div>
