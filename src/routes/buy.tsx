@@ -81,6 +81,10 @@ function Buy() {
 
   async function handleCreate() {
     if (!user) return;
+    const ps = await loadPilotSettings(true);
+    if (ps.pilot_mode_enabled && !ps.pilot_deposits_enabled) {
+      return toast.error("Deposits are paused during the pilot.");
+    }
     if (blocked) {
       await logFraud("blocked_deposit_attempt", "high", { amount, currency });
       return toast.error("Your account is restricted.");
