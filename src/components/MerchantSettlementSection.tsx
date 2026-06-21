@@ -39,6 +39,10 @@ export function MerchantSettlementSection({ merchant }: { merchant: any }) {
   async function submit() {
     const amt = Number(amount);
     if (!amt || amt <= 0) return toast.error("Enter an amount");
+    const ps = await loadPilotSettings(true);
+    if (ps.pilot_mode_enabled && !ps.pilot_settlements_enabled) {
+      return toast.error("Settlements are paused during the pilot.");
+    }
     setBusy(true);
     let parsedDetails: any = {};
     if (details.trim()) {
