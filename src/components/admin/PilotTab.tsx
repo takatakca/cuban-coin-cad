@@ -263,8 +263,8 @@ export function PilotTab() {
                 );
               })}
               <div className="mt-3 grid gap-3 md:grid-cols-2">
-                <NumberSetting s={pilotSettings.max_pilot_users} onSave={(v)=>toggleSetting} keyName="max_pilot_users" reload={load} />
-                <NumberSetting s={pilotSettings.max_pilot_merchants} onSave={(v)=>toggleSetting} keyName="max_pilot_merchants" reload={load} />
+                <NumberSetting s={pilotSettings.max_pilot_users} keyName="max_pilot_users" reload={load} />
+                <NumberSetting s={pilotSettings.max_pilot_merchants} keyName="max_pilot_merchants" reload={load} />
               </div>
             </div>
           </Card>
