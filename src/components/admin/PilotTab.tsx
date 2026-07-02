@@ -32,6 +32,9 @@ export function PilotTab() {
   const [feedback, setFeedback] = useState<any[]>([]);
   const [tasks, setTasks] = useState<any[]>([]);
   const [settings, setSettings] = useState<any[]>([]);
+  const [issues, setIssues] = useState<any[]>([]);
+  const [issuePrefill, setIssuePrefill] = useState<any>(undefined);
+  const [fbFilter, setFbFilter] = useState<string>("all");
 
   // invite form
   const [iEmail, setIEmail] = useState("");
