@@ -43,15 +43,17 @@ export function PilotTab() {
   const [iNotes, setINotes] = useState("");
 
   async function load() {
-    const [a, b, c, d, s] = await Promise.all([
+    const [a, b, c, d, s, i] = await Promise.all([
       sb.from("pilot_invites").select("*").order("created_at",{ascending:false}).limit(500),
       sb.from("pilot_participants").select("*").order("created_at",{ascending:false}).limit(500),
       sb.from("pilot_feedback").select("*").order("created_at",{ascending:false}).limit(500),
       sb.from("pilot_tasks").select("*").limit(2000),
       sb.from("platform_settings").select("*").order("key"),
+      sb.from("pilot_issues").select("*").order("created_at",{ascending:false}).limit(500),
     ]);
     setInvites(a.data ?? []); setParticipants(b.data ?? []);
     setFeedback(c.data ?? []); setTasks(d.data ?? []); setSettings(s.data ?? []);
+    setIssues(i.data ?? []);
   }
   useEffect(() => { load(); }, []);
 
