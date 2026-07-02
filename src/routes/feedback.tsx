@@ -25,12 +25,16 @@ export const Route = createFileRoute("/feedback")({
 
 function FeedbackPage() {
   const { user } = useAuth();
+  const [needsHelp, setNeedsHelp] = useState(false);
   const [category, setCategory] = useState("general");
   const [rating, setRating] = useState(5);
   const [title, setTitle] = useState("");
   const [message, setMessage] = useState("");
   const [mine, setMine] = useState<any[]>([]);
   const [busy, setBusy] = useState(false);
+
+  const effectiveCategory = needsHelp ? "support_request" : category;
+  const isUrgent = needsHelp && URGENT_HELP_CATS.has(category);
 
   async function load() {
     if (!user) return;
