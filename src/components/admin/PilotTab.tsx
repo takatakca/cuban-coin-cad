@@ -10,7 +10,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
-import { AlertTriangle, Copy } from "lucide-react";
+import { AlertTriangle, Copy, LifeBuoy } from "lucide-react";
+import { PilotIssuesSection } from "./PilotIssuesSection";
+import { PilotTemplatesSection } from "./PilotTemplatesSection";
+import { PilotReadinessSection } from "./PilotReadinessSection";
 
 const sb = supabase as any;
 
