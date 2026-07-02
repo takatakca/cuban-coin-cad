@@ -48,12 +48,13 @@ function FeedbackPage() {
     if (message.length > 2000) return toast.error("Message too long");
     setBusy(true);
     const { error } = await sb.from("pilot_feedback").insert({
-      user_id: user!.id, category, rating, title: title.trim() || null, message: message.trim(),
+      user_id: user!.id, category: effectiveCategory, rating: needsHelp ? null : rating,
+      title: title.trim() || null, message: message.trim(),
     });
     setBusy(false);
     if (error) return toast.error(error.message);
-    toast.success("Feedback submitted — thank you");
-    setTitle(""); setMessage(""); setRating(5); setCategory("general");
+    toast.success(needsHelp ? "Support request submitted — we'll follow up soon" : "Feedback submitted — thank you");
+    setTitle(""); setMessage(""); setRating(5); setCategory("general"); setNeedsHelp(false);
     load();
   }
 
