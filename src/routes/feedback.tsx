@@ -15,7 +15,8 @@ import { toast } from "sonner";
 import { Star } from "lucide-react";
 
 const sb = supabase as any;
-const CATS = ["signup","kyc","deposit","marketplace","order","merchant_dashboard","settlement","solana_pay","general"];
+const CATS = ["signup","kyc","deposit","marketplace","order","merchant_dashboard","settlement","solana_pay","general","support_request"];
+const URGENT_HELP_CATS = new Set(["deposit","order","kyc","settlement","support_request"]);
 
 export const Route = createFileRoute("/feedback")({
   head: () => ({ meta: [{ title: "Pilot feedback — Canada Coin Token" }] }),
