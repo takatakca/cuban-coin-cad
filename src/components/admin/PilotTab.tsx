@@ -244,15 +244,106 @@ export function PilotTab() {
                     </div>
                     {f.title && <div className="mt-1 font-medium">{f.title}</div>}
                     <p className="mt-1 text-sm whitespace-pre-wrap">{f.message}</p>
-                    <div className="mt-2 flex gap-2">
+                    <div className="mt-2 flex flex-wrap gap-2">
                       {["reviewing","resolved","dismissed"].map((s) => (
                         <Button key={s} size="sm" variant="outline" onClick={()=>setFeedbackStatus(f, s)}>{s}</Button>
                       ))}
+                      <Button size="sm" variant="secondary" onClick={() => { setIssuePrefill({ title: f.title || f.message.slice(0,80), description: f.message, feedbackId: f.id, userId: f.user_id }); toast.success("Prefilled — open Issues tab"); }}>Convert to issue</Button>
                     </div>
                   </div>
                 ))}
               </div>
             )}
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="support" className="mt-4">
+          <Card className="p-6">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-semibold text-secondary flex items-center gap-2"><LifeBuoy className="h-5 w-5" />Support queue</h3>
+              <Button variant="outline" size="sm" onClick={() => downloadCsv(feedback.filter((f) => f.category === "support_request"), "pilot_support.csv")}>Export CSV</Button>
+            </div>
+            {(() => {
+              const support = feedback.filter((f) => f.category === "support_request");
+              const visible = fbFilter === "all" ? support : support.filter((f) => f.status === fbFilter);
+              return (
+                <>
+                  <div className="mt-3 flex flex-wrap gap-2 text-xs">
+                    {["all","open","reviewing","resolved","dismissed"].map((s) => (
+                      <Button key={s} size="sm" variant={fbFilter === s ? "default" : "outline"} onClick={() => setFbFilter(s)}>{s}</Button>
+                    ))}
+                  </div>
+                  {visible.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">No support requests.</p> : (
+                    <div className="mt-4 space-y-3">
+                      {visible.map((f) => (
+                        <div key={f.id} className="rounded-lg border border-border p-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <Badge variant={f.status==="resolved"?"default":"outline"} className="capitalize">{f.status}</Badge>
+                            <div className="text-xs text-muted-foreground">{new Date(f.created_at).toLocaleString()}</div>
+                          </div>
+                          {f.title && <div className="mt-1 font-medium">{f.title}</div>}
+                          <p className="mt-1 text-sm whitespace-pre-wrap">{f.message}</p>
+                          <div className="mt-2 flex flex-wrap gap-2">
+                            <Button size="sm" onClick={() => setFeedbackStatus(f, "resolved")}>Mark resolved</Button>
+                            <Button size="sm" variant="secondary" onClick={() => { setIssuePrefill({ title: f.title || f.message.slice(0,80), description: f.message, feedbackId: f.id, userId: f.user_id }); toast.success("Prefilled — open Issues tab"); }}>Convert to issue</Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </>
+              );
+            })()}
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="issues" className="mt-4">
+          <PilotIssuesSection prefill={issuePrefill} />
+        </TabsContent>
+
+        <TabsContent value="templates" className="mt-4">
+          <PilotTemplatesSection invites={invites} />
+        </TabsContent>
+
+        <TabsContent value="readiness" className="mt-4 space-y-4">
+          <PilotReadinessSection checks={[
+            { label: "≥ 5 customer invites created", ok: invites.filter((i) => i.invite_type === "customer").length >= 5, detail: `${invites.filter((i) => i.invite_type === "customer").length}` },
+            { label: "≥ 2 merchant invites created", ok: invites.filter((i) => i.invite_type === "merchant").length >= 2, detail: `${invites.filter((i) => i.invite_type === "merchant").length}` },
+            { label: "Test deposit completed", ok: participants.some((p) => ["tested_deposit","tested_purchase","tested_dispute","completed"].includes(p.onboarding_status)) },
+            { label: "Test purchase completed", ok: participants.some((p) => ["tested_purchase","tested_dispute","completed"].includes(p.onboarding_status)) },
+            { label: "Test refund completed", ok: tasks.some((t) => t.task_key?.includes("refund") && t.status === "completed") },
+            { label: "Test dispute completed", ok: participants.some((p) => ["tested_dispute","completed"].includes(p.onboarding_status)) || tasks.some((t) => t.task_key?.includes("dispute") && t.status === "completed") },
+            { label: "Test settlement request completed", ok: tasks.some((t) => t.task_key?.includes("settlement") && t.status === "completed") },
+            { label: "No critical open issues", ok: !issues.some((i) => i.severity === "critical" && !["closed","wont_fix","fixed"].includes(i.status)), detail: `${issues.filter((i) => i.severity === "critical" && !["closed","wont_fix","fixed"].includes(i.status)).length} open` },
+          ]} />
+          <Card className="p-6">
+            <h3 className="text-lg font-semibold text-secondary">Pilot completion summary</h3>
+            <p className="mt-1 text-xs text-muted-foreground">Exports a single CSV with counts across participants, tasks, feedback, and issues. Attach to the completion report template.</p>
+            <Button className="mt-3" onClick={() => {
+              const summary = [{
+                exported_at: new Date().toISOString(),
+                invites_total: invites.length,
+                invites_accepted: invites.filter((i) => i.status === "accepted").length,
+                customers_active: customerCount,
+                merchants_active: merchantCount,
+                verified_users: verifiedUsers,
+                purchased_users: purchasedUsers,
+                tasks_total: tasks.length,
+                tasks_completed: completedTasks,
+                task_completion_pct: pctTasks,
+                feedback_total: feedback.length,
+                feedback_avg_rating: avgRating,
+                support_requests_total: feedback.filter((f) => f.category === "support_request").length,
+                support_requests_open: feedback.filter((f) => f.category === "support_request" && f.status !== "resolved" && f.status !== "dismissed").length,
+                issues_total: issues.length,
+                issues_open: issues.filter((i) => i.status === "open").length,
+                issues_critical_open: issues.filter((i) => i.severity === "critical" && !["closed","wont_fix","fixed"].includes(i.status)).length,
+                test_deposit: participants.some((p) => ["tested_deposit","tested_purchase","tested_dispute","completed"].includes(p.onboarding_status)),
+                test_purchase: participants.some((p) => ["tested_purchase","tested_dispute","completed"].includes(p.onboarding_status)),
+                test_dispute: participants.some((p) => ["tested_dispute","completed"].includes(p.onboarding_status)),
+              }];
+              downloadCsv(summary, `pilot_summary_${new Date().toISOString().slice(0,10)}.csv`);
+            }}>Export Pilot Summary CSV</Button>
           </Card>
         </TabsContent>
 
