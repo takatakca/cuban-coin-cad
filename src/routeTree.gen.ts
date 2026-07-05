@@ -18,6 +18,7 @@ import { Route as RiskDisclosureRouteImport } from './routes/risk-disclosure'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as MerchantAgreementRouteImport } from './routes/merchant-agreement'
+import { Route as McpRouteImport } from './routes/mcp'
 import { Route as MarketplaceRouteImport } from './routes/marketplace'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as KycRouteImport } from './routes/kyc'
@@ -35,6 +36,9 @@ import { Route as MerchantIndexRouteImport } from './routes/merchant.index'
 import { Route as PayOrderIdRouteImport } from './routes/pay.$orderId'
 import { Route as OrdersOrderIdRouteImport } from './routes/orders.$orderId'
 import { Route as MerchantApplyRouteImport } from './routes/merchant.apply'
+import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
+import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
+import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
 import { Route as ApiWebhooksPaymentsProviderRouteImport } from './routes/api/webhooks/payments.$provider'
 
 const WalletRoute = WalletRouteImport.update({
@@ -80,6 +84,11 @@ const OrdersRoute = OrdersRouteImport.update({
 const MerchantAgreementRoute = MerchantAgreementRouteImport.update({
   id: '/merchant-agreement',
   path: '/merchant-agreement',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const McpRoute = McpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MarketplaceRoute = MarketplaceRouteImport.update({
@@ -167,6 +176,24 @@ const MerchantApplyRoute = MerchantApplyRouteImport.update({
   path: '/merchant/apply',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Char91DotwellKnownChar93OauthProtectedResourceRoute =
+  Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
+    id: '/.well-known/oauth-protected-resource',
+    path: '/.well-known/oauth-protected-resource',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const Char91DotmcpChar93ListToolsRoute =
+  Char91DotmcpChar93ListToolsRouteImport.update({
+    id: '/.mcp/list-tools',
+    path: '/.mcp/list-tools',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const Char91DotmcpChar93InvokeToolToolRoute =
+  Char91DotmcpChar93InvokeToolToolRouteImport.update({
+    id: '/.mcp/invoke-tool/$tool',
+    path: '/.mcp/invoke-tool/$tool',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiWebhooksPaymentsProviderRoute =
   ApiWebhooksPaymentsProviderRouteImport.update({
     id: '/api/webhooks/payments/$provider',
@@ -188,6 +215,7 @@ export interface FileRoutesByFullPath {
   '/kyc': typeof KycRoute
   '/login': typeof LoginRoute
   '/marketplace': typeof MarketplaceRoute
+  '/mcp': typeof McpRoute
   '/merchant-agreement': typeof MerchantAgreementRoute
   '/orders': typeof OrdersRouteWithChildren
   '/privacy': typeof PrivacyRoute
@@ -197,10 +225,13 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/verify-phone': typeof VerifyPhoneRoute
   '/wallet': typeof WalletRoute
+  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/merchant/apply': typeof MerchantApplyRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
   '/pay/$orderId': typeof PayOrderIdRoute
   '/merchant/': typeof MerchantIndexRoute
+  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/api/webhooks/payments/$provider': typeof ApiWebhooksPaymentsProviderRoute
 }
 export interface FileRoutesByTo {
@@ -217,6 +248,7 @@ export interface FileRoutesByTo {
   '/kyc': typeof KycRoute
   '/login': typeof LoginRoute
   '/marketplace': typeof MarketplaceRoute
+  '/mcp': typeof McpRoute
   '/merchant-agreement': typeof MerchantAgreementRoute
   '/orders': typeof OrdersRouteWithChildren
   '/privacy': typeof PrivacyRoute
@@ -226,10 +258,13 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/verify-phone': typeof VerifyPhoneRoute
   '/wallet': typeof WalletRoute
+  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/merchant/apply': typeof MerchantApplyRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
   '/pay/$orderId': typeof PayOrderIdRoute
   '/merchant': typeof MerchantIndexRoute
+  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/api/webhooks/payments/$provider': typeof ApiWebhooksPaymentsProviderRoute
 }
 export interface FileRoutesById {
@@ -247,6 +282,7 @@ export interface FileRoutesById {
   '/kyc': typeof KycRoute
   '/login': typeof LoginRoute
   '/marketplace': typeof MarketplaceRoute
+  '/mcp': typeof McpRoute
   '/merchant-agreement': typeof MerchantAgreementRoute
   '/orders': typeof OrdersRouteWithChildren
   '/privacy': typeof PrivacyRoute
@@ -256,10 +292,13 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/verify-phone': typeof VerifyPhoneRoute
   '/wallet': typeof WalletRoute
+  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/merchant/apply': typeof MerchantApplyRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
   '/pay/$orderId': typeof PayOrderIdRoute
   '/merchant/': typeof MerchantIndexRoute
+  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/api/webhooks/payments/$provider': typeof ApiWebhooksPaymentsProviderRoute
 }
 export interface FileRouteTypes {
@@ -278,6 +317,7 @@ export interface FileRouteTypes {
     | '/kyc'
     | '/login'
     | '/marketplace'
+    | '/mcp'
     | '/merchant-agreement'
     | '/orders'
     | '/privacy'
@@ -287,10 +327,13 @@ export interface FileRouteTypes {
     | '/terms'
     | '/verify-phone'
     | '/wallet'
+    | '/.mcp/list-tools'
+    | '/.well-known/oauth-protected-resource'
     | '/merchant/apply'
     | '/orders/$orderId'
     | '/pay/$orderId'
     | '/merchant/'
+    | '/.mcp/invoke-tool/$tool'
     | '/api/webhooks/payments/$provider'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -307,6 +350,7 @@ export interface FileRouteTypes {
     | '/kyc'
     | '/login'
     | '/marketplace'
+    | '/mcp'
     | '/merchant-agreement'
     | '/orders'
     | '/privacy'
@@ -316,10 +360,13 @@ export interface FileRouteTypes {
     | '/terms'
     | '/verify-phone'
     | '/wallet'
+    | '/.mcp/list-tools'
+    | '/.well-known/oauth-protected-resource'
     | '/merchant/apply'
     | '/orders/$orderId'
     | '/pay/$orderId'
     | '/merchant'
+    | '/.mcp/invoke-tool/$tool'
     | '/api/webhooks/payments/$provider'
   id:
     | '__root__'
@@ -336,6 +383,7 @@ export interface FileRouteTypes {
     | '/kyc'
     | '/login'
     | '/marketplace'
+    | '/mcp'
     | '/merchant-agreement'
     | '/orders'
     | '/privacy'
@@ -345,10 +393,13 @@ export interface FileRouteTypes {
     | '/terms'
     | '/verify-phone'
     | '/wallet'
+    | '/.mcp/list-tools'
+    | '/.well-known/oauth-protected-resource'
     | '/merchant/apply'
     | '/orders/$orderId'
     | '/pay/$orderId'
     | '/merchant/'
+    | '/.mcp/invoke-tool/$tool'
     | '/api/webhooks/payments/$provider'
   fileRoutesById: FileRoutesById
 }
@@ -366,6 +417,7 @@ export interface RootRouteChildren {
   KycRoute: typeof KycRoute
   LoginRoute: typeof LoginRoute
   MarketplaceRoute: typeof MarketplaceRoute
+  McpRoute: typeof McpRoute
   MerchantAgreementRoute: typeof MerchantAgreementRoute
   OrdersRoute: typeof OrdersRouteWithChildren
   PrivacyRoute: typeof PrivacyRoute
@@ -375,9 +427,12 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   VerifyPhoneRoute: typeof VerifyPhoneRoute
   WalletRoute: typeof WalletRoute
+  Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
+  Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   MerchantApplyRoute: typeof MerchantApplyRoute
   PayOrderIdRoute: typeof PayOrderIdRoute
   MerchantIndexRoute: typeof MerchantIndexRoute
+  Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
   ApiWebhooksPaymentsProviderRoute: typeof ApiWebhooksPaymentsProviderRoute
 }
 
@@ -444,6 +499,13 @@ declare module '@tanstack/react-router' {
       path: '/merchant-agreement'
       fullPath: '/merchant-agreement'
       preLoaderRoute: typeof MerchantAgreementRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/marketplace': {
@@ -565,6 +627,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MerchantApplyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/.well-known/oauth-protected-resource': {
+      id: '/.well-known/oauth-protected-resource'
+      path: '/.well-known/oauth-protected-resource'
+      fullPath: '/.well-known/oauth-protected-resource'
+      preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.mcp/list-tools': {
+      id: '/.mcp/list-tools'
+      path: '/.mcp/list-tools'
+      fullPath: '/.mcp/list-tools'
+      preLoaderRoute: typeof Char91DotmcpChar93ListToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.mcp/invoke-tool/$tool': {
+      id: '/.mcp/invoke-tool/$tool'
+      path: '/.mcp/invoke-tool/$tool'
+      fullPath: '/.mcp/invoke-tool/$tool'
+      preLoaderRoute: typeof Char91DotmcpChar93InvokeToolToolRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/webhooks/payments/$provider': {
       id: '/api/webhooks/payments/$provider'
       path: '/api/webhooks/payments/$provider'
@@ -600,6 +683,7 @@ const rootRouteChildren: RootRouteChildren = {
   KycRoute: KycRoute,
   LoginRoute: LoginRoute,
   MarketplaceRoute: MarketplaceRoute,
+  McpRoute: McpRoute,
   MerchantAgreementRoute: MerchantAgreementRoute,
   OrdersRoute: OrdersRouteWithChildren,
   PrivacyRoute: PrivacyRoute,
@@ -609,9 +693,13 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   VerifyPhoneRoute: VerifyPhoneRoute,
   WalletRoute: WalletRoute,
+  Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,
+  Char91DotwellKnownChar93OauthProtectedResourceRoute:
+    Char91DotwellKnownChar93OauthProtectedResourceRoute,
   MerchantApplyRoute: MerchantApplyRoute,
   PayOrderIdRoute: PayOrderIdRoute,
   MerchantIndexRoute: MerchantIndexRoute,
+  Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
   ApiWebhooksPaymentsProviderRoute: ApiWebhooksPaymentsProviderRoute,
 }
 export const routeTree = rootRouteImport
