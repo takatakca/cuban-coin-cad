@@ -22,6 +22,7 @@ import { IncidentsTab } from "@/components/admin/IncidentsTab";
 import { OverviewTab } from "@/components/admin/OverviewTab";
 import { MetricsTab } from "@/components/admin/MetricsTab";
 import { PilotTab } from "@/components/admin/PilotTab";
+import { McpTab } from "@/components/admin/McpTab";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({ meta: [{ title: "Admin — Canada Coin Token" }] }),
