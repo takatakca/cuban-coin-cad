@@ -21,6 +21,7 @@ function randomReference(): string {
   return bs58.encode(bytes);
 }
 
+function buildSolanaPayUrl(opts: {
   recipient: string;
   amount: number | string;
   splToken: string;
