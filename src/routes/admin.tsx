@@ -117,6 +117,8 @@ function Admin() {
             <TabsTrigger value="reports">Reports</TabsTrigger>
             <TabsTrigger value="incidents">Incidents</TabsTrigger>
             <TabsTrigger value="launch">Launch</TabsTrigger>
+            <TabsTrigger value="mcp">MCP</TabsTrigger>
+
           </TabsList>
 
           <TabsContent value="overview" className="mt-6"><OverviewTab /></TabsContent>
