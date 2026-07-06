@@ -94,7 +94,7 @@ export const createSolanaPayRequest = createServerFn({ method: "POST" })
       throw new Error("Invalid recipient/mint configuration");
     }
 
-    const reference = Keypair.generate().publicKey.toBase58();
+    const reference = randomReference();
     const url = buildSolanaPayUrl({
       recipient: recipientStr,
       amount: order.total_cct,
