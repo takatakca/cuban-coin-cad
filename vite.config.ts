@@ -15,5 +15,11 @@ export default defineConfig({
   },
   vite: {
     plugins: [mcpPlugin()],
+    resolve: {
+      // rpc-websockets (pulled in by @solana/web3.js) only publishes "browser" and
+      // "node" export conditions — no default. Nitro's SSR resolver needs "node"
+      // explicitly, otherwise the entry cannot be resolved.
+      conditions: ["node", "import", "module", "default"],
+    },
   },
 });
