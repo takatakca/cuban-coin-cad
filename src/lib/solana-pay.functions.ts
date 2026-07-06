@@ -2,11 +2,25 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-// @solana/web3.js is loaded lazily inside handlers — its transitive `rpc-websockets`
-// dependency has no default export condition and breaks the nitro/workers bundle
-// when imported at module scope.
+import bs58 from "bs58";
 
-function buildSolanaPayUrl(opts: {
+// Lightweight base58 pubkey validator — @solana/web3.js is not imported here because
+// its transitive `rpc-websockets` dependency lacks worker-runtime export conditions
+// and breaks the nitro/workers bundle.
+function isValidPubkey(addr: string): boolean {
+  try {
+    const bytes = bs58.decode(addr);
+    return bytes.length === 32;
+  } catch {
+    return false;
+  }
+}
+function randomReference(): string {
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  return bs58.encode(bytes);
+}
+
   recipient: string;
   amount: number | string;
   splToken: string;
