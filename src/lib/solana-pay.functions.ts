@@ -2,7 +2,9 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { Keypair, PublicKey } from "@solana/web3.js";
+// @solana/web3.js is loaded lazily inside handlers — its transitive `rpc-websockets`
+// dependency has no default export condition and breaks the nitro/workers bundle
+// when imported at module scope.
 
 function buildSolanaPayUrl(opts: {
   recipient: string;
