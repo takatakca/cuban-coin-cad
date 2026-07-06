@@ -90,11 +90,7 @@ export const createSolanaPayRequest = createServerFn({ method: "POST" })
       : TREASURY();
     if (!recipientStr) throw new Error("No recipient wallet available (treasury not configured)");
 
-    const { Keypair, PublicKey } = await import("@solana/web3.js");
-    try {
-      new PublicKey(recipientStr);
-      new PublicKey(mint);
-    } catch {
+    if (!isValidPubkey(recipientStr) || !isValidPubkey(mint)) {
       throw new Error("Invalid recipient/mint configuration");
     }
 
