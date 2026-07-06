@@ -2,7 +2,24 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { Keypair, PublicKey } from "@solana/web3.js";
+import bs58 from "bs58";
+
+// Lightweight base58 pubkey validator — @solana/web3.js is not imported here because
+// its transitive `rpc-websockets` dependency lacks worker-runtime export conditions
+// and breaks the nitro/workers bundle.
+function isValidPubkey(addr: string): boolean {
+  try {
+    const bytes = bs58.decode(addr);
+    return bytes.length === 32;
+  } catch {
+    return false;
+  }
+}
+function randomReference(): string {
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  return bs58.encode(bytes);
+}
 
 function buildSolanaPayUrl(opts: {
   recipient: string;
@@ -73,14 +90,11 @@ export const createSolanaPayRequest = createServerFn({ method: "POST" })
       : TREASURY();
     if (!recipientStr) throw new Error("No recipient wallet available (treasury not configured)");
 
-    try {
-      new PublicKey(recipientStr);
-      new PublicKey(mint);
-    } catch {
+    if (!isValidPubkey(recipientStr) || !isValidPubkey(mint)) {
       throw new Error("Invalid recipient/mint configuration");
     }
 
-    const reference = Keypair.generate().publicKey.toBase58();
+    const reference = randomReference();
     const url = buildSolanaPayUrl({
       recipient: recipientStr,
       amount: order.total_cct,
