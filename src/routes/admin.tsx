@@ -140,6 +140,7 @@ function Admin() {
           <TabsContent value="reports" className="mt-6"><ReportsTab /></TabsContent>
           <TabsContent value="incidents" className="mt-6"><IncidentsTab /></TabsContent>
           <TabsContent value="launch" className="mt-6"><LaunchTab /></TabsContent>
+          <TabsContent value="mcp" className="mt-6"><McpTab /></TabsContent>
         </Tabs>
       </div>
     </SiteLayout>
