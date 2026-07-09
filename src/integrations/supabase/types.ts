@@ -1026,6 +1026,54 @@ export type Database = {
         }
         Relationships: []
       }
+      pilot_issues: {
+        Row: {
+          admin_notes: string | null
+          category: string
+          closed_at: string | null
+          created_at: string
+          description: string | null
+          id: string
+          related_feedback_id: string | null
+          related_user_id: string | null
+          reported_by: string | null
+          severity: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          category?: string
+          closed_at?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          related_feedback_id?: string | null
+          related_user_id?: string | null
+          reported_by?: string | null
+          severity?: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          admin_notes?: string | null
+          category?: string
+          closed_at?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          related_feedback_id?: string | null
+          related_user_id?: string | null
+          reported_by?: string | null
+          severity?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       pilot_participants: {
         Row: {
           created_at: string
