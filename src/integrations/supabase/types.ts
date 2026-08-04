@@ -2037,6 +2037,15 @@ export type Database = {
         Args: { p_address: string; p_merchant_id: string }
         Returns: undefined
       }
+      notify_admins: {
+        Args: {
+          p_link?: string
+          p_message: string
+          p_title: string
+          p_type?: string
+        }
+        Returns: number
+      }
       open_dispute: {
         Args: { p_message: string; p_order_id: string; p_reason: string }
         Returns: string
