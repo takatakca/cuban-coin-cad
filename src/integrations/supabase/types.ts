@@ -1074,6 +1074,36 @@ export type Database = {
         }
         Relationships: []
       }
+      pilot_message_templates: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          subject: string
+          template_type: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          subject: string
+          template_type: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          subject?: string
+          template_type?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       pilot_participants: {
         Row: {
           created_at: string
