@@ -15,11 +15,16 @@ export default defineConfig({
   },
   vite: {
     plugins: [mcpPlugin()],
-    resolve: {
-      // rpc-websockets (pulled in by @solana/web3.js) only publishes "browser" and
-      // "node" export conditions — no default. Nitro's SSR resolver needs "node"
-      // explicitly, otherwise the entry cannot be resolved.
-      conditions: ["node", "import", "module", "default"],
+    // rpc-websockets (pulled in by @solana/web3.js) only publishes "browser" and
+    // "node" export conditions — no default. The SSR resolver needs "node"
+    // explicitly. This MUST stay scoped to SSR: applying it to the client build
+    // makes @tanstack/router-core/isServer resolve to its server variant, which
+    // breaks hydration (router.stores is never created -> blank pages).
+    ssr: {
+      resolve: {
+        conditions: ["node", "import", "module", "default"],
+        externalConditions: ["node", "import", "module", "default"],
+      },
     },
   },
 });
