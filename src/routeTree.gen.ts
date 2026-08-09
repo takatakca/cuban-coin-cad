@@ -38,6 +38,7 @@ import { Route as MerchantIndexRouteImport } from './routes/merchant.index'
 import { Route as PayOrderIdRouteImport } from './routes/pay.$orderId'
 import { Route as OrdersOrderIdRouteImport } from './routes/orders.$orderId'
 import { Route as MerchantApplyRouteImport } from './routes/merchant.apply'
+import { Route as ActivityTransactionIdRouteImport } from './routes/activity.$transactionId'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
@@ -188,6 +189,11 @@ const MerchantApplyRoute = MerchantApplyRouteImport.update({
   path: '/merchant/apply',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ActivityTransactionIdRoute = ActivityTransactionIdRouteImport.update({
+  id: '/$transactionId',
+  path: '/$transactionId',
+  getParentRoute: () => ActivityRoute,
+} as any)
 const Char91DotwellKnownChar93OauthProtectedResourceRoute =
   Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
     id: '/.well-known/oauth-protected-resource',
@@ -217,7 +223,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/acceptable-use': typeof AcceptableUseRoute
-  '/activity': typeof ActivityRoute
+  '/activity': typeof ActivityRouteWithChildren
   '/admin': typeof AdminRoute
   '/buy': typeof BuyRoute
   '/compliance': typeof ComplianceRoute
@@ -241,6 +247,7 @@ export interface FileRoutesByFullPath {
   '/wallet': typeof WalletRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  '/activity/$transactionId': typeof ActivityTransactionIdRoute
   '/merchant/apply': typeof MerchantApplyRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
   '/pay/$orderId': typeof PayOrderIdRoute
@@ -252,7 +259,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/acceptable-use': typeof AcceptableUseRoute
-  '/activity': typeof ActivityRoute
+  '/activity': typeof ActivityRouteWithChildren
   '/admin': typeof AdminRoute
   '/buy': typeof BuyRoute
   '/compliance': typeof ComplianceRoute
@@ -276,6 +283,7 @@ export interface FileRoutesByTo {
   '/wallet': typeof WalletRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  '/activity/$transactionId': typeof ActivityTransactionIdRoute
   '/merchant/apply': typeof MerchantApplyRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
   '/pay/$orderId': typeof PayOrderIdRoute
@@ -288,7 +296,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/acceptable-use': typeof AcceptableUseRoute
-  '/activity': typeof ActivityRoute
+  '/activity': typeof ActivityRouteWithChildren
   '/admin': typeof AdminRoute
   '/buy': typeof BuyRoute
   '/compliance': typeof ComplianceRoute
@@ -312,6 +320,7 @@ export interface FileRoutesById {
   '/wallet': typeof WalletRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  '/activity/$transactionId': typeof ActivityTransactionIdRoute
   '/merchant/apply': typeof MerchantApplyRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
   '/pay/$orderId': typeof PayOrderIdRoute
@@ -349,6 +358,7 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
+    | '/activity/$transactionId'
     | '/merchant/apply'
     | '/orders/$orderId'
     | '/pay/$orderId'
@@ -384,6 +394,7 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
+    | '/activity/$transactionId'
     | '/merchant/apply'
     | '/orders/$orderId'
     | '/pay/$orderId'
@@ -419,6 +430,7 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
+    | '/activity/$transactionId'
     | '/merchant/apply'
     | '/orders/$orderId'
     | '/pay/$orderId'
@@ -431,7 +443,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   AcceptableUseRoute: typeof AcceptableUseRoute
-  ActivityRoute: typeof ActivityRoute
+  ActivityRoute: typeof ActivityRouteWithChildren
   AdminRoute: typeof AdminRoute
   BuyRoute: typeof BuyRoute
   ComplianceRoute: typeof ComplianceRoute
@@ -667,6 +679,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MerchantApplyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/activity/$transactionId': {
+      id: '/activity/$transactionId'
+      path: '/$transactionId'
+      fullPath: '/activity/$transactionId'
+      preLoaderRoute: typeof ActivityTransactionIdRouteImport
+      parentRoute: typeof ActivityRoute
+    }
     '/.well-known/oauth-protected-resource': {
       id: '/.well-known/oauth-protected-resource'
       path: '/.well-known/oauth-protected-resource'
@@ -698,6 +717,18 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface ActivityRouteChildren {
+  ActivityTransactionIdRoute: typeof ActivityTransactionIdRoute
+}
+
+const ActivityRouteChildren: ActivityRouteChildren = {
+  ActivityTransactionIdRoute: ActivityTransactionIdRoute,
+}
+
+const ActivityRouteWithChildren = ActivityRoute._addFileChildren(
+  ActivityRouteChildren,
+)
+
 interface OrdersRouteChildren {
   OrdersOrderIdRoute: typeof OrdersOrderIdRoute
 }
@@ -713,7 +744,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AcceptableUseRoute: AcceptableUseRoute,
-  ActivityRoute: ActivityRoute,
+  ActivityRoute: ActivityRouteWithChildren,
   AdminRoute: AdminRoute,
   BuyRoute: BuyRoute,
   ComplianceRoute: ComplianceRoute,
