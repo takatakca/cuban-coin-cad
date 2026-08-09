@@ -1308,6 +1308,27 @@ export type Database = {
         }
         Relationships: []
       }
+      rate_limit_events: {
+        Row: {
+          action: string
+          created_at: string
+          id: string
+          user_id: string | null
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          id?: string
+          user_id?: string | null
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          id?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       refunds: {
         Row: {
           admin_notes: string | null
@@ -1740,6 +1761,57 @@ export type Database = {
           },
         ]
       }
+      transaction_risk_assessments: {
+        Row: {
+          amount: number
+          created_at: string
+          decision: Database["public"]["Enums"]["risk_decision"]
+          device_context: Json
+          id: string
+          related_id: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          risk_level: Database["public"]["Enums"]["risk_level"]
+          risk_score: number
+          rules_triggered: Json
+          token_symbol: Database["public"]["Enums"]["token_symbol"] | null
+          transaction_type: string
+          user_id: string
+        }
+        Insert: {
+          amount?: number
+          created_at?: string
+          decision?: Database["public"]["Enums"]["risk_decision"]
+          device_context?: Json
+          id?: string
+          related_id?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          risk_level?: Database["public"]["Enums"]["risk_level"]
+          risk_score?: number
+          rules_triggered?: Json
+          token_symbol?: Database["public"]["Enums"]["token_symbol"] | null
+          transaction_type: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          decision?: Database["public"]["Enums"]["risk_decision"]
+          device_context?: Json
+          id?: string
+          related_id?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          risk_level?: Database["public"]["Enums"]["risk_level"]
+          risk_score?: number
+          rules_triggered?: Json
+          token_symbol?: Database["public"]["Enums"]["token_symbol"] | null
+          transaction_type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_limits: {
         Row: {
           created_at: string
@@ -1799,6 +1871,48 @@ export type Database = {
           created_at?: string
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_sessions: {
+        Row: {
+          browser: string | null
+          created_at: string
+          device_name: string | null
+          first_seen: string
+          id: string
+          last_seen: string
+          os: string | null
+          revoked_at: string | null
+          session_key: string
+          trusted: boolean
+          user_id: string
+        }
+        Insert: {
+          browser?: string | null
+          created_at?: string
+          device_name?: string | null
+          first_seen?: string
+          id?: string
+          last_seen?: string
+          os?: string | null
+          revoked_at?: string | null
+          session_key: string
+          trusted?: boolean
+          user_id: string
+        }
+        Update: {
+          browser?: string | null
+          created_at?: string
+          device_name?: string | null
+          first_seen?: string
+          id?: string
+          last_seen?: string
+          os?: string | null
+          revoked_at?: string | null
+          session_key?: string
+          trusted?: boolean
           user_id?: string
         }
         Relationships: []
@@ -1935,7 +2049,21 @@ export type Database = {
         Args: { p_admin_notes: string; p_refund_id: string }
         Returns: undefined
       }
+      assess_transaction_risk: {
+        Args: {
+          p_amount: number
+          p_device?: Json
+          p_related_id?: string
+          p_token?: Database["public"]["Enums"]["token_symbol"]
+          p_transaction_type: string
+        }
+        Returns: Json
+      }
       confirm_deposit: { Args: { p_deposit_id: string }; Returns: undefined }
+      consume_rate_limit: {
+        Args: { p_action: string; p_max: number; p_window_seconds: number }
+        Returns: boolean
+      }
       convert_cct_to_ccpt: {
         Args: { p_amount: number; p_idempotency_key: string }
         Returns: string
@@ -2128,6 +2256,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      revoke_session: { Args: { p_id: string }; Returns: undefined }
       set_app_setting: {
         Args: { p_key: string; p_value: Json }
         Returns: undefined
@@ -2158,6 +2287,15 @@ export type Database = {
       suspend_merchant: {
         Args: { p_merchant_id: string; p_reason: string }
         Returns: undefined
+      }
+      touch_session: {
+        Args: {
+          p_browser?: string
+          p_device_name?: string
+          p_os?: string
+          p_session_key: string
+        }
+        Returns: string
       }
       upload_deposit_document: {
         Args: {
@@ -2245,6 +2383,7 @@ export type Database = {
       order_status: "pending" | "paid" | "fulfilled" | "cancelled" | "refunded"
       payment_provider_status: "active" | "disabled" | "pending_approval"
       refund_status: "requested" | "approved" | "rejected" | "completed"
+      risk_decision: "allow" | "step_up" | "manual_review" | "block"
       risk_level: "low" | "medium" | "high" | "blocked"
       settlement_destination:
         | "internal_credit"
@@ -2464,6 +2603,7 @@ export const Constants = {
       order_status: ["pending", "paid", "fulfilled", "cancelled", "refunded"],
       payment_provider_status: ["active", "disabled", "pending_approval"],
       refund_status: ["requested", "approved", "rejected", "completed"],
+      risk_decision: ["allow", "step_up", "manual_review", "block"],
       risk_level: ["low", "medium", "high", "blocked"],
       settlement_destination: [
         "internal_credit",
