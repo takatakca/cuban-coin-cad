@@ -11,7 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchActivity, type ActivityItem } from "@/lib/activity";
-import { ActivityRow } from "@/routes/activity";
+import { ActivityRow } from "@/components/ActivityRow";
 import { formatToken, greeting } from "@/lib/money";
 import { ArrowRight, ArrowDownToLine, Repeat, Store, QrCode, ShieldCheck, ShieldAlert } from "lucide-react";
 
