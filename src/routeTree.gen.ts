@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as VerifyPhoneRouteImport } from './routes/verify-phone'
+import { Route as TransferRouteImport } from './routes/transfer'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as SecurityRouteImport } from './routes/security'
@@ -29,6 +30,7 @@ import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ComplianceRouteImport } from './routes/compliance'
 import { Route as BuyRouteImport } from './routes/buy'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as ActivityRouteImport } from './routes/activity'
 import { Route as AcceptableUseRouteImport } from './routes/acceptable-use'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
@@ -36,6 +38,7 @@ import { Route as MerchantIndexRouteImport } from './routes/merchant.index'
 import { Route as PayOrderIdRouteImport } from './routes/pay.$orderId'
 import { Route as OrdersOrderIdRouteImport } from './routes/orders.$orderId'
 import { Route as MerchantApplyRouteImport } from './routes/merchant.apply'
+import { Route as ActivityTransactionIdRouteImport } from './routes/activity.$transactionId'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
@@ -49,6 +52,11 @@ const WalletRoute = WalletRouteImport.update({
 const VerifyPhoneRoute = VerifyPhoneRouteImport.update({
   id: '/verify-phone',
   path: '/verify-phone',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TransferRoute = TransferRouteImport.update({
+  id: '/transfer',
+  path: '/transfer',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -141,6 +149,11 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ActivityRoute = ActivityRouteImport.update({
+  id: '/activity',
+  path: '/activity',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AcceptableUseRoute = AcceptableUseRouteImport.update({
   id: '/acceptable-use',
   path: '/acceptable-use',
@@ -176,6 +189,11 @@ const MerchantApplyRoute = MerchantApplyRouteImport.update({
   path: '/merchant/apply',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ActivityTransactionIdRoute = ActivityTransactionIdRouteImport.update({
+  id: '/$transactionId',
+  path: '/$transactionId',
+  getParentRoute: () => ActivityRoute,
+} as any)
 const Char91DotwellKnownChar93OauthProtectedResourceRoute =
   Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
     id: '/.well-known/oauth-protected-resource',
@@ -205,6 +223,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/acceptable-use': typeof AcceptableUseRoute
+  '/activity': typeof ActivityRouteWithChildren
   '/admin': typeof AdminRoute
   '/buy': typeof BuyRoute
   '/compliance': typeof ComplianceRoute
@@ -223,10 +242,12 @@ export interface FileRoutesByFullPath {
   '/security': typeof SecurityRoute
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
+  '/transfer': typeof TransferRoute
   '/verify-phone': typeof VerifyPhoneRoute
   '/wallet': typeof WalletRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  '/activity/$transactionId': typeof ActivityTransactionIdRoute
   '/merchant/apply': typeof MerchantApplyRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
   '/pay/$orderId': typeof PayOrderIdRoute
@@ -238,6 +259,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/acceptable-use': typeof AcceptableUseRoute
+  '/activity': typeof ActivityRouteWithChildren
   '/admin': typeof AdminRoute
   '/buy': typeof BuyRoute
   '/compliance': typeof ComplianceRoute
@@ -256,10 +278,12 @@ export interface FileRoutesByTo {
   '/security': typeof SecurityRoute
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
+  '/transfer': typeof TransferRoute
   '/verify-phone': typeof VerifyPhoneRoute
   '/wallet': typeof WalletRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  '/activity/$transactionId': typeof ActivityTransactionIdRoute
   '/merchant/apply': typeof MerchantApplyRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
   '/pay/$orderId': typeof PayOrderIdRoute
@@ -272,6 +296,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/acceptable-use': typeof AcceptableUseRoute
+  '/activity': typeof ActivityRouteWithChildren
   '/admin': typeof AdminRoute
   '/buy': typeof BuyRoute
   '/compliance': typeof ComplianceRoute
@@ -290,10 +315,12 @@ export interface FileRoutesById {
   '/security': typeof SecurityRoute
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
+  '/transfer': typeof TransferRoute
   '/verify-phone': typeof VerifyPhoneRoute
   '/wallet': typeof WalletRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  '/activity/$transactionId': typeof ActivityTransactionIdRoute
   '/merchant/apply': typeof MerchantApplyRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
   '/pay/$orderId': typeof PayOrderIdRoute
@@ -307,6 +334,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/acceptable-use'
+    | '/activity'
     | '/admin'
     | '/buy'
     | '/compliance'
@@ -325,10 +353,12 @@ export interface FileRouteTypes {
     | '/security'
     | '/signup'
     | '/terms'
+    | '/transfer'
     | '/verify-phone'
     | '/wallet'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
+    | '/activity/$transactionId'
     | '/merchant/apply'
     | '/orders/$orderId'
     | '/pay/$orderId'
@@ -340,6 +370,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/acceptable-use'
+    | '/activity'
     | '/admin'
     | '/buy'
     | '/compliance'
@@ -358,10 +389,12 @@ export interface FileRouteTypes {
     | '/security'
     | '/signup'
     | '/terms'
+    | '/transfer'
     | '/verify-phone'
     | '/wallet'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
+    | '/activity/$transactionId'
     | '/merchant/apply'
     | '/orders/$orderId'
     | '/pay/$orderId'
@@ -373,6 +406,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/acceptable-use'
+    | '/activity'
     | '/admin'
     | '/buy'
     | '/compliance'
@@ -391,10 +425,12 @@ export interface FileRouteTypes {
     | '/security'
     | '/signup'
     | '/terms'
+    | '/transfer'
     | '/verify-phone'
     | '/wallet'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
+    | '/activity/$transactionId'
     | '/merchant/apply'
     | '/orders/$orderId'
     | '/pay/$orderId'
@@ -407,6 +443,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   AcceptableUseRoute: typeof AcceptableUseRoute
+  ActivityRoute: typeof ActivityRouteWithChildren
   AdminRoute: typeof AdminRoute
   BuyRoute: typeof BuyRoute
   ComplianceRoute: typeof ComplianceRoute
@@ -425,6 +462,7 @@ export interface RootRouteChildren {
   SecurityRoute: typeof SecurityRoute
   SignupRoute: typeof SignupRoute
   TermsRoute: typeof TermsRoute
+  TransferRoute: typeof TransferRoute
   VerifyPhoneRoute: typeof VerifyPhoneRoute
   WalletRoute: typeof WalletRoute
   Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
@@ -450,6 +488,13 @@ declare module '@tanstack/react-router' {
       path: '/verify-phone'
       fullPath: '/verify-phone'
       preLoaderRoute: typeof VerifyPhoneRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/transfer': {
+      id: '/transfer'
+      path: '/transfer'
+      fullPath: '/transfer'
+      preLoaderRoute: typeof TransferRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -578,6 +623,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/activity': {
+      id: '/activity'
+      path: '/activity'
+      fullPath: '/activity'
+      preLoaderRoute: typeof ActivityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/acceptable-use': {
       id: '/acceptable-use'
       path: '/acceptable-use'
@@ -627,6 +679,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MerchantApplyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/activity/$transactionId': {
+      id: '/activity/$transactionId'
+      path: '/$transactionId'
+      fullPath: '/activity/$transactionId'
+      preLoaderRoute: typeof ActivityTransactionIdRouteImport
+      parentRoute: typeof ActivityRoute
+    }
     '/.well-known/oauth-protected-resource': {
       id: '/.well-known/oauth-protected-resource'
       path: '/.well-known/oauth-protected-resource'
@@ -658,6 +717,18 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface ActivityRouteChildren {
+  ActivityTransactionIdRoute: typeof ActivityTransactionIdRoute
+}
+
+const ActivityRouteChildren: ActivityRouteChildren = {
+  ActivityTransactionIdRoute: ActivityTransactionIdRoute,
+}
+
+const ActivityRouteWithChildren = ActivityRoute._addFileChildren(
+  ActivityRouteChildren,
+)
+
 interface OrdersRouteChildren {
   OrdersOrderIdRoute: typeof OrdersOrderIdRoute
 }
@@ -673,6 +744,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AcceptableUseRoute: AcceptableUseRoute,
+  ActivityRoute: ActivityRouteWithChildren,
   AdminRoute: AdminRoute,
   BuyRoute: BuyRoute,
   ComplianceRoute: ComplianceRoute,
@@ -691,6 +763,7 @@ const rootRouteChildren: RootRouteChildren = {
   SecurityRoute: SecurityRoute,
   SignupRoute: SignupRoute,
   TermsRoute: TermsRoute,
+  TransferRoute: TransferRoute,
   VerifyPhoneRoute: VerifyPhoneRoute,
   WalletRoute: WalletRoute,
   Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,
