@@ -38,6 +38,7 @@ import { Route as MerchantIndexRouteImport } from './routes/merchant.index'
 import { Route as PayOrderIdRouteImport } from './routes/pay.$orderId'
 import { Route as OrdersOrderIdRouteImport } from './routes/orders.$orderId'
 import { Route as MerchantApplyRouteImport } from './routes/merchant.apply'
+import { Route as MMerchantIdRouteImport } from './routes/m.$merchantId'
 import { Route as ActivityTransactionIdRouteImport } from './routes/activity.$transactionId'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
@@ -189,6 +190,11 @@ const MerchantApplyRoute = MerchantApplyRouteImport.update({
   path: '/merchant/apply',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MMerchantIdRoute = MMerchantIdRouteImport.update({
+  id: '/m/$merchantId',
+  path: '/m/$merchantId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ActivityTransactionIdRoute = ActivityTransactionIdRouteImport.update({
   id: '/$transactionId',
   path: '/$transactionId',
@@ -248,6 +254,7 @@ export interface FileRoutesByFullPath {
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/activity/$transactionId': typeof ActivityTransactionIdRoute
+  '/m/$merchantId': typeof MMerchantIdRoute
   '/merchant/apply': typeof MerchantApplyRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
   '/pay/$orderId': typeof PayOrderIdRoute
@@ -284,6 +291,7 @@ export interface FileRoutesByTo {
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/activity/$transactionId': typeof ActivityTransactionIdRoute
+  '/m/$merchantId': typeof MMerchantIdRoute
   '/merchant/apply': typeof MerchantApplyRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
   '/pay/$orderId': typeof PayOrderIdRoute
@@ -321,6 +329,7 @@ export interface FileRoutesById {
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/activity/$transactionId': typeof ActivityTransactionIdRoute
+  '/m/$merchantId': typeof MMerchantIdRoute
   '/merchant/apply': typeof MerchantApplyRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
   '/pay/$orderId': typeof PayOrderIdRoute
@@ -359,6 +368,7 @@ export interface FileRouteTypes {
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/activity/$transactionId'
+    | '/m/$merchantId'
     | '/merchant/apply'
     | '/orders/$orderId'
     | '/pay/$orderId'
@@ -395,6 +405,7 @@ export interface FileRouteTypes {
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/activity/$transactionId'
+    | '/m/$merchantId'
     | '/merchant/apply'
     | '/orders/$orderId'
     | '/pay/$orderId'
@@ -431,6 +442,7 @@ export interface FileRouteTypes {
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/activity/$transactionId'
+    | '/m/$merchantId'
     | '/merchant/apply'
     | '/orders/$orderId'
     | '/pay/$orderId'
@@ -467,6 +479,7 @@ export interface RootRouteChildren {
   WalletRoute: typeof WalletRoute
   Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  MMerchantIdRoute: typeof MMerchantIdRoute
   MerchantApplyRoute: typeof MerchantApplyRoute
   PayOrderIdRoute: typeof PayOrderIdRoute
   MerchantIndexRoute: typeof MerchantIndexRoute
@@ -679,6 +692,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MerchantApplyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/m/$merchantId': {
+      id: '/m/$merchantId'
+      path: '/m/$merchantId'
+      fullPath: '/m/$merchantId'
+      preLoaderRoute: typeof MMerchantIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/activity/$transactionId': {
       id: '/activity/$transactionId'
       path: '/$transactionId'
@@ -769,6 +789,7 @@ const rootRouteChildren: RootRouteChildren = {
   Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
+  MMerchantIdRoute: MMerchantIdRoute,
   MerchantApplyRoute: MerchantApplyRoute,
   PayOrderIdRoute: PayOrderIdRoute,
   MerchantIndexRoute: MerchantIndexRoute,
