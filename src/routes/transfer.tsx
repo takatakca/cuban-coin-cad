@@ -305,7 +305,7 @@ function Transfer() {
                     </div>
                   ) : products.length === 0 ? (
                     <p className="mt-3 text-sm text-muted-foreground">
-                      No merchant listings are available yet. <Link to="/marketplace" className="underline">Browse the marketplace</Link>.
+                      No merchant listings are available yet. <Link to="/marketplace" search={{ q: undefined }} className="underline">Browse the marketplace</Link>.
                     </p>
                   ) : (
                     <div className="mt-3 grid max-h-80 gap-2 overflow-y-auto pr-1">

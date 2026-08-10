@@ -120,7 +120,7 @@ function Hero() {
                 className="h-12 border-white/25 bg-white/5 px-6 text-base text-secondary-foreground hover:bg-white/10"
                 asChild
               >
-                <Link to="/marketplace">Browse marketplace</Link>
+                <Link to="/marketplace" search={{ q: undefined }}>Browse marketplace</Link>
               </Button>
             </div>
           </Reveal>
@@ -249,7 +249,7 @@ function Marketplace() {
           />
           <Reveal delay={120}>
             <Link
-              to="/marketplace"
+              to="/marketplace" search={{ q: undefined }}
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary underline-offset-4 hover:underline"
             >
               View all listings <ArrowUpRight className="h-4 w-4" />
