@@ -76,7 +76,7 @@ export const TONE_CLASS: Record<Tone, string> = {
   neutral: "bg-surface-2 text-muted-foreground",
   progress: "bg-primary/10 text-primary",
   ok: "bg-success/10 text-success",
-  warn: "bg-warning/15 text-warning-foreground",
+  warn: "bg-warning/15 text-warning",
   bad: "bg-destructive/10 text-destructive",
 };
 
