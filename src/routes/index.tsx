@@ -1,32 +1,33 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import { SiteLayout } from "@/components/SiteLayout";
 import { LegalDisclaimer } from "@/components/LegalDisclaimer";
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/home/Reveal";
 import { RateStrip } from "@/components/home/RateStrip";
-import { CorridorMap } from "@/components/home/CorridorMap";
 import { MarketplacePreview } from "@/components/home/MarketplacePreview";
+import { ProductComposite } from "@/components/home/ProductComposite";
 import {
   ArrowRight,
   ArrowUpRight,
   BadgeCheck,
-  Building2,
-  Coins,
-  FileCheck2,
-  Globe2,
-  Lock,
-  QrCode,
+  Bot,
+  Check,
+  FileClock,
+  Fingerprint,
+  MonitorSmartphone,
+  Receipt,
+  Repeat,
   ShieldCheck,
   Store,
-  Wallet,
 } from "lucide-react";
 
 const OG_IMAGE =
   "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/b7965b6b-0a9f-4735-8e1a-35c16a42187b/id-preview-c7182deb--aebfefee-9b70-4605-b3c4-563ffbcf6d36.lovable.app-1780291994947.png";
 
-const TITLE = "Canada Coin Token — merchant-direct value from Canada to Cuba";
+const TITLE = "Canada Coin Token — money built for real commerce";
 const DESCRIPTION =
-  "Buy CCT in Canada and spend with approved merchants in Cuba through CCPT. A closed-loop, compliance-first utility token corridor — no cash-out, no speculation.";
+  "A modern account, wallet and merchant marketplace connecting customers in Canada with participating businesses through CCT and CCPT.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -50,12 +51,14 @@ function Index() {
   return (
     <SiteLayout>
       <Hero />
+      <OperationalRail />
       <RateStrip />
-      <HowItWorks />
-      <Marketplace />
-      <TrustCenter />
-      <Rails />
-      <Pilot />
+      <MoneyOrganized />
+      <ConvertSection />
+      <ShopMerchants />
+      <AccountProtection />
+      <AssistantSection />
+      <ForMerchants />
       <FinalCta />
       <section className="container mx-auto px-4 pb-16">
         <LegalDisclaimer />
@@ -71,47 +74,32 @@ function Hero() {
     <section className="cc-grain relative overflow-hidden bg-navy text-secondary-foreground">
       <div
         aria-hidden
-        className="cc-drift pointer-events-none absolute -right-40 -top-40 h-[36rem] w-[36rem] rounded-full opacity-40 blur-3xl"
-        style={{ background: "radial-gradient(circle, var(--maple), transparent 65%)" }}
+        className="pointer-events-none absolute -right-40 -top-40 h-[34rem] w-[34rem] rounded-full opacity-25 blur-3xl"
+        style={{ background: "radial-gradient(circle, var(--maple), transparent 68%)" }}
       />
-      <div
-        aria-hidden
-        className="cc-drift pointer-events-none absolute -bottom-52 -left-32 h-[30rem] w-[30rem] rounded-full opacity-25 blur-3xl"
-        style={{ background: "radial-gradient(circle, var(--havana), transparent 65%)", animationDelay: "-6s" }}
-      />
-
-      <div className="container relative mx-auto grid items-center gap-14 px-4 py-20 md:py-28 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:py-32">
+      <div className="container relative mx-auto grid items-center gap-12 px-4 py-16 md:py-24 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:py-28">
         <div className="min-w-0">
           <Reveal>
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em]">
-              <span className="h-1.5 w-1.5 rounded-full bg-primary cc-pulse-soft" />
-              Invite-only pilot · Solana devnet
-            </span>
+            <span className="cc-label text-secondary-foreground/70">Canada Coin Token</span>
           </Reveal>
-
-          <Reveal delay={90}>
-            <h1 className="mt-7 text-[clamp(2.5rem,7vw,4.75rem)] font-extrabold leading-[0.98] tracking-tight">
-              Value that lands
+          <Reveal delay={80}>
+            <h1 className="mt-4 text-[clamp(2.4rem,6.4vw,4.4rem)] font-extrabold leading-[1.02] tracking-tight">
+              Money built for
               <br />
-              <span className="font-display font-normal italic text-[1.06em] text-primary">
-                where it&apos;s needed.
-              </span>
+              <span className="font-display text-[1.06em] font-normal italic text-primary">real commerce.</span>
             </h1>
           </Reveal>
-
-          <Reveal delay={160}>
+          <Reveal delay={150}>
             <p className="mt-6 max-w-xl text-base leading-relaxed opacity-80 md:text-lg">
-              Buy <strong className="font-semibold">Canada Coin Token (CCT)</strong> in Canada. Spend it with
-              approved merchants in Cuba through <strong className="font-semibold">Cuba Coin Peso Token (CCPT)</strong>.
-              No cash-out, no trading desk — only real goods and services.
+              A modern account, wallet and merchant marketplace connecting customers in Canada with participating
+              businesses through CCT and CCPT.
             </p>
           </Reveal>
-
-          <Reveal delay={230}>
+          <Reveal delay={220}>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <Button size="lg" className="h-12 px-6 text-base" asChild>
                 <Link to="/signup">
-                  Request pilot access <ArrowRight className="ml-2 h-4 w-4" />
+                  Open your account <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>
               <Button
@@ -120,45 +108,52 @@ function Hero() {
                 className="h-12 border-white/25 bg-white/5 px-6 text-base text-secondary-foreground hover:bg-white/10"
                 asChild
               >
-                <Link to="/marketplace" search={{ q: undefined }}>Browse marketplace</Link>
+                <Link to="/marketplace" search={{ q: undefined }}>
+                  Explore marketplace
+                </Link>
               </Button>
             </div>
           </Reveal>
-
-          <Reveal delay={300}>
-            <dl className="mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-white/10 pt-6">
-              {[
-                ["KYC", "Required for every buyer"],
-                ["FINTRAC", "Aligned recordkeeping"],
-                ["Closed-loop", "Merchant redemption only"],
-              ].map(([k, v]) => (
-                <div key={k} className="min-w-0">
-                  <dt className="truncate text-sm font-bold">{k}</dt>
-                  <dd className="mt-1 text-xs leading-snug opacity-65">{v}</dd>
-                </div>
+          <Reveal delay={290}>
+            <ul className="mt-11 flex flex-wrap gap-x-7 gap-y-3 border-t border-white/10 pt-6 text-sm opacity-75">
+              {["Identity verified accounts", "Reviewed merchants only", "Every payment gets a receipt"].map((t) => (
+                <li key={t} className="flex items-center gap-2">
+                  <Check className="h-4 w-4 shrink-0 text-primary" />
+                  {t}
+                </li>
               ))}
-            </dl>
+            </ul>
           </Reveal>
         </div>
 
-        <Reveal delay={200} className="min-w-0">
-          <div className="cc-hairline relative rounded-3xl border border-white/10 bg-white/5 p-5 backdrop-blur-sm sm:p-7">
-            <CorridorMap className="w-full text-secondary-foreground" />
-            <div className="mt-5 grid gap-3 sm:grid-cols-3">
-              {[
-                { icon: <Coins className="h-4 w-4" />, label: "Fund", note: "Interac e-Transfer" },
-                { icon: <QrCode className="h-4 w-4" />, label: "Pay", note: "Solana Pay QR" },
-                { icon: <Store className="h-4 w-4" />, label: "Settle", note: "Approved merchant" },
-              ].map((s) => (
-                <div key={s.label} className="rounded-xl border border-white/10 bg-white/5 px-3 py-3">
-                  <div className="flex items-center gap-2 text-primary">{s.icon}</div>
-                  <div className="mt-2 text-sm font-bold">{s.label}</div>
-                  <div className="text-[11px] opacity-65">{s.note}</div>
-                </div>
-              ))}
+        <Reveal delay={180} className="min-w-0">
+          <div className="[&_*]:!text-inherit">
+            <div className="rounded-[30px] bg-white/[0.06] p-3 text-foreground backdrop-blur-sm sm:p-4">
+              <ProductComposite />
             </div>
           </div>
         </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+
+const RAIL = ["Add CAD", "CCT", "Convert", "CCPT", "Merchant", "Purchase"];
+
+function OperationalRail() {
+  return (
+    <section className="cc-hairline border-b bg-background">
+      <div className="container mx-auto px-4 py-5">
+        <ol className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
+          {RAIL.map((label, i) => (
+            <li key={label} className="flex items-center gap-3">
+              <span className="cc-label text-foreground">{label}</span>
+              {i < RAIL.length - 1 && <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />}
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );
@@ -179,8 +174,8 @@ function SectionHead({
 }) {
   return (
     <Reveal className={align === "center" ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}>
-      <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">{eyebrow}</div>
-      <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-foreground md:text-[2.6rem] md:leading-[1.08]">
+      <div className="cc-label text-primary">{eyebrow}</div>
+      <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-foreground md:text-[2.5rem] md:leading-[1.08]">
         {title}
       </h2>
       {lede && <p className="mt-4 text-base leading-relaxed text-muted-foreground">{lede}</p>}
@@ -188,171 +183,44 @@ function SectionHead({
   );
 }
 
-function HowItWorks() {
-  const steps = [
-    {
-      n: "01",
-      title: "Verify once",
-      body: "Create an account with your pilot invite, complete KYC, and confirm your phone. Identity is checked before any money moves.",
-      icon: <FileCheck2 className="h-5 w-5" />,
-    },
-    {
-      n: "02",
-      title: "Fund in CAD",
-      body: "Buy CCT by Interac e-Transfer at published rates. Every deposit is reconciled and confirmed by an operator before credit.",
-      icon: <Coins className="h-5 w-5" />,
-    },
-    {
-      n: "03",
-      title: "Spend with merchants",
-      body: "Pay approved Canadian merchants in CCT, or convert to CCPT and pay approved Cuban merchants — in app or by Solana Pay QR.",
-      icon: <Globe2 className="h-5 w-5" />,
-    },
-  ];
-
+function Panel({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <section id="how-it-works" className="scroll-mt-20 bg-surface py-24">
-      <div className="container mx-auto px-4">
-        <SectionHead
-          eyebrow="How it works"
-          title="A closed-loop corridor, not an exchange."
-          lede="Three deliberate steps. Each one has a compliance checkpoint built into it, so value only ever moves toward a real merchant."
-        />
-        <div className="mt-14 grid gap-6 md:grid-cols-3">
-          {steps.map((s, i) => (
-            <Reveal key={s.n} delay={i * 110}>
-              <div className="group cc-hairline relative h-full overflow-hidden rounded-2xl border bg-card p-7 transition-shadow duration-300 hover:shadow-[var(--shadow-elegant)]">
-                <div className="font-display text-5xl leading-none text-muted-foreground/25">{s.n}</div>
-                <div className="mt-5 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                  {s.icon}
-                </div>
-                <h3 className="mt-4 text-xl font-bold text-foreground">{s.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{s.body}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
+    <div className={`cc-hairline rounded-3xl border bg-card p-5 shadow-[var(--shadow-card)] sm:p-6 ${className}`}>
+      {children}
+    </div>
   );
 }
 
-function Marketplace() {
+function Row({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <section className="py-24">
-      <div className="container mx-auto px-4">
-        <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
-          <SectionHead
-            eyebrow="Marketplace"
-            title="Real merchants. Real goods."
-            lede="Every listing belongs to a reviewed and approved business. Browse what pilot merchants are offering right now."
-          />
-          <Reveal delay={120}>
-            <Link
-              to="/marketplace" search={{ q: undefined }}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary underline-offset-4 hover:underline"
-            >
-              View all listings <ArrowUpRight className="h-4 w-4" />
-            </Link>
-          </Reveal>
-        </div>
-        <Reveal delay={80} className="mt-12">
-          <MarketplacePreview />
-        </Reveal>
-      </div>
-    </section>
+    <div className="cc-hairline grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl border bg-surface px-4 py-3">
+      <span className="min-w-0">
+        <span className="block truncate text-sm font-semibold text-foreground">{label}</span>
+        {sub && <span className="block truncate text-[11px] text-muted-foreground">{sub}</span>}
+      </span>
+      <span className="cc-num shrink-0 text-sm font-bold text-foreground">{value}</span>
+    </div>
   );
 }
 
-function TrustCenter() {
-  const pillars = [
-    {
-      icon: <ShieldCheck className="h-5 w-5" />,
-      title: "Compliance-first",
-      body: "KYC on every buyer, FINTRAC-aligned recordkeeping, sanctions screening, and a full admin audit trail on privileged actions.",
-    },
-    {
-      icon: <Lock className="h-5 w-5" />,
-      title: "Closed-loop by design",
-      body: "No Canadian cash-out. CCT spends only with approved merchants; CCPT redeems only through licensed Cuban channels.",
-    },
-    {
-      icon: <BadgeCheck className="h-5 w-5" />,
-      title: "Reviewed merchants",
-      body: "Businesses are vetted, risk-rated, and can be limited or suspended. Customer funds always back real goods and services.",
-    },
-    {
-      icon: <Building2 className="h-5 w-5" />,
-      title: "Operator-controlled settlement",
-      body: "Merchant payouts run through a reviewed settlement queue with holds, approvals, and reconciliation before anything is paid.",
-    },
-  ];
+/* ------------------------------------------------------------------ */
 
+function MoneyOrganized() {
   return (
-    <section className="bg-navy py-24 text-secondary-foreground">
-      <div className="container mx-auto px-4">
-        <Reveal className="max-w-2xl">
-          <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">Trust center</div>
-          <h2 className="mt-3 text-3xl font-extrabold tracking-tight md:text-[2.6rem] md:leading-[1.08]">
-            Built for scrutiny before scale.
-          </h2>
-          <p className="mt-4 text-base leading-relaxed opacity-75">
-            This is financial infrastructure between two jurisdictions. Every control exists so the corridor stays
-            lawful, auditable and boring — in the best possible way.
-          </p>
-        </Reveal>
-
-        <div className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-2">
-          {pillars.map((p, i) => (
-            <Reveal key={p.title} delay={i * 90}>
-              <div className="h-full bg-navy p-7">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 text-primary">
-                  {p.icon}
-                </div>
-                <h3 className="mt-4 text-lg font-bold">{p.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed opacity-70">{p.body}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-
-        <Reveal delay={120}>
-          <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-            <Link to="/compliance" className="opacity-80 underline-offset-4 hover:underline">
-              Compliance program
-            </Link>
-            <Link to="/risk-disclosure" className="opacity-80 underline-offset-4 hover:underline">
-              Risk disclosure
-            </Link>
-            <Link to="/fees" className="opacity-80 underline-offset-4 hover:underline">
-              Fees
-            </Link>
-            <Link to="/acceptable-use" className="opacity-80 underline-offset-4 hover:underline">
-              Acceptable use
-            </Link>
-          </div>
-        </Reveal>
-      </div>
-    </section>
-  );
-}
-
-function Rails() {
-  return (
-    <section className="bg-surface py-24">
-      <div className="container mx-auto grid items-center gap-14 px-4 lg:grid-cols-2">
+    <section className="bg-surface py-20 md:py-24">
+      <div className="container mx-auto grid items-center gap-12 px-4 lg:grid-cols-2">
         <div className="min-w-0">
           <SectionHead
-            eyebrow="Rails"
-            title="Solana settlement, without the casino."
-            lede="Tokens are issued on Solana for speed and traceability — but they are utility credits inside a closed loop, not tradable assets. The pilot runs on devnet only."
+            eyebrow="Your money, clearly organized"
+            title="One account. Every balance in plain view."
+            lede="Purchasing power, balances by token, recent payments and what needs your attention — the moment you sign in, without hunting through menus."
           />
-          <Reveal delay={120}>
+          <Reveal delay={110}>
             <ul className="mt-8 space-y-4">
               {[
-                ["Wallet-optional", "Connect Phantom to verify ownership, or use the platform wallet and connect later."],
-                ["Solana Pay QR", "Merchants generate a payment request; confirmation is matched to an on-chain signature."],
-                ["Traceable ledger", "Every credit, spend, conversion and refund is written to an auditable ledger."],
+                ["Purchasing power first", "The number that matters is the largest thing on the screen."],
+                ["Activity you can read", "Deposits, conversions, purchases and refunds in one timeline."],
+                ["Receipts on everything", "Each transaction opens a full receipt you can save or dispute."],
               ].map(([t, d]) => (
                 <li key={t} className="flex min-w-0 gap-3">
                   <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
@@ -365,42 +233,135 @@ function Rails() {
             </ul>
           </Reveal>
         </div>
-
         <Reveal delay={140} className="min-w-0">
-          <div className="cc-hairline rounded-3xl border bg-card p-7 shadow-[var(--shadow-card)]">
-            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
-              <div className="min-w-0">
-                <div className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                  Your wallet
-                </div>
-                <div className="mt-1 truncate text-lg font-bold text-foreground">CCT · CCPT balances</div>
+          <Panel>
+            <span className="cc-label">Available purchasing power</span>
+            <div className="cc-num mt-1 text-4xl font-extrabold text-foreground">33,840</div>
+            <div className="mt-4 space-y-2">
+              <Row label="CCT" sub="Spendable with Canadian merchants" value="28,000.00" />
+              <Row label="CCPT" sub="Spendable with participating Cuban merchants" value="5,840.00" />
+            </div>
+            <div className="mt-4 space-y-2">
+              <Row label="Havana Market" sub="Payment · Completed" value="−500 CCPT" />
+              <Row label="Interac e-Transfer" sub="Money added" value="+28,000 CCT" />
+            </div>
+          </Panel>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+function ConvertSection() {
+  return (
+    <section className="py-20 md:py-24">
+      <div className="container mx-auto grid items-center gap-12 px-4 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
+        <Reveal className="order-2 min-w-0 lg:order-1">
+          <Panel>
+            <div className="flex items-center gap-2">
+              <Repeat className="h-4 w-4 text-primary" />
+              <span className="cc-label">Convert</span>
+            </div>
+            <div className="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-center">
+              <div className="cc-hairline min-w-0 rounded-2xl border bg-surface p-4">
+                <div className="cc-label">You convert</div>
+                <div className="cc-num mt-1 truncate text-2xl font-bold text-foreground">2,000.00</div>
+                <div className="text-xs text-muted-foreground">CCT · Available 28,000.00</div>
               </div>
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                <Wallet className="h-5 w-5" />
-              </span>
+              <ArrowRight className="mx-auto h-4 w-4 shrink-0 rotate-90 text-muted-foreground sm:rotate-0" />
+              <div className="cc-hairline min-w-0 rounded-2xl border bg-surface p-4">
+                <div className="cc-label">You receive</div>
+                <div className="cc-num mt-1 truncate text-2xl font-bold text-foreground">2,000.00</div>
+                <div className="text-xs text-muted-foreground">CCPT</div>
+              </div>
             </div>
-            <div className="mt-6 space-y-3">
-              {[
-                ["CCT", "Spendable with Canadian merchants", "Canada"],
-                ["CCPT", "Spendable with approved Cuban merchants", "Cuba"],
-              ].map(([sym, note, region]) => (
-                <div key={sym} className="cc-hairline grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border bg-surface px-4 py-3">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground text-xs font-bold">
-                    {sym === "CCT" ? "C" : "P"}
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block truncate text-sm font-bold text-foreground">{sym}</span>
-                    <span className="block truncate text-xs text-muted-foreground">{note}</span>
-                  </span>
-                  <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    {region}
-                  </span>
-                </div>
-              ))}
+            <div className="mt-4 space-y-2">
+              <Row label="Rate" value="1 CCT = 1 CCPT" />
+              <Row label="Fee" value="$0" />
             </div>
-            <p className="mt-6 text-xs leading-relaxed text-muted-foreground">
-              Devnet only during the pilot. Tokens have no secondary market and cannot be cashed out in Canada.
-            </p>
+          </Panel>
+        </Reveal>
+        <div className="order-1 min-w-0 lg:order-2">
+          <SectionHead
+            eyebrow="Convert without the noise"
+            title="Two balances. One clear exchange."
+            lede="Move CCT into CCPT when you're ready to shop with participating merchants. You always see the rate, the fee and the result before anything happens."
+          />
+          <Reveal delay={110}>
+            <Button className="mt-8" asChild>
+              <Link to="/signup">Open your account</Link>
+            </Button>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ShopMerchants() {
+  return (
+    <section className="bg-surface py-20 md:py-24">
+      <div className="container mx-auto px-4">
+        <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+          <SectionHead
+            eyebrow="Shop verified merchants"
+            title="Real businesses. Real goods."
+            lede="Every listing belongs to a reviewed and approved business. This is what participating merchants are offering right now."
+          />
+          <Reveal delay={110}>
+            <Link
+              to="/marketplace"
+              search={{ q: undefined }}
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary underline-offset-4 hover:underline"
+            >
+              View all listings <ArrowUpRight className="h-4 w-4" />
+            </Link>
+          </Reveal>
+        </div>
+        <Reveal delay={80} className="mt-10">
+          <MarketplacePreview />
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+function AccountProtection() {
+  const items = [
+    { icon: <Fingerprint className="h-5 w-5" />, title: "Identity verification", body: "Accounts are verified before larger amounts move. Email and phone confirmation are built in." },
+    { icon: <MonitorSmartphone className="h-5 w-5" />, title: "Session visibility", body: "See where your account is signed in and sign out any device you don't recognise." },
+    { icon: <ShieldCheck className="h-5 w-5" />, title: "Transaction review", body: "Every payment is reviewed and shown to you in full before you confirm it." },
+    { icon: <Receipt className="h-5 w-5" />, title: "Refunds and disputes", body: "Report a problem straight from a receipt and track the outcome in your account." },
+  ];
+  return (
+    <section className="bg-navy py-20 text-secondary-foreground md:py-24">
+      <div className="container mx-auto px-4">
+        <Reveal className="max-w-2xl">
+          <div className="cc-label text-primary">Built around account protection</div>
+          <h2 className="mt-3 text-3xl font-extrabold tracking-tight md:text-[2.5rem] md:leading-[1.08]">
+            Protection you can actually see.
+          </h2>
+          <p className="mt-4 text-base leading-relaxed opacity-75">
+            Controls are part of the product, not buried in a policy page. You can check them yourself at any time.
+          </p>
+        </Reveal>
+        <div className="mt-12 grid gap-px overflow-hidden rounded-3xl border border-white/10 bg-white/10 sm:grid-cols-2">
+          {items.map((p, i) => (
+            <Reveal key={p.title} delay={i * 80}>
+              <div className="h-full bg-navy p-6 sm:p-7">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 text-primary">{p.icon}</div>
+                <h3 className="mt-4 text-lg font-bold">{p.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed opacity-70">{p.body}</p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+        <Reveal delay={120}>
+          <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+            <Link to="/compliance" className="opacity-80 underline-offset-4 hover:underline">Compliance program</Link>
+            <Link to="/risk-disclosure" className="opacity-80 underline-offset-4 hover:underline">Risk disclosure</Link>
+            <Link to="/fees" className="opacity-80 underline-offset-4 hover:underline">Fees</Link>
+            <Link to="/security" className="opacity-80 underline-offset-4 hover:underline">Account security</Link>
           </div>
         </Reveal>
       </div>
@@ -408,36 +369,93 @@ function Rails() {
   );
 }
 
-function Pilot() {
+function AssistantSection() {
   return (
-    <section className="py-24">
-      <div className="container mx-auto px-4">
-        <SectionHead
-          align="center"
-          eyebrow="Pilot program"
-          title="Access is invite-only."
-          lede="We are onboarding a small, controlled group of customers and merchants so every flow can be observed end to end before wider release."
-        />
-        <div className="mx-auto mt-12 grid max-w-3xl gap-5 sm:grid-cols-2">
-          <Reveal>
-            <div className="cc-hairline h-full rounded-2xl border bg-card p-7">
-              <h3 className="text-lg font-bold text-foreground">Customers</h3>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Redeem an invite code, verify your identity, and start supporting merchants directly.
-              </p>
-              <Button className="mt-5 w-full" asChild>
-                <Link to="/signup">Redeem invite</Link>
-              </Button>
-            </div>
-          </Reveal>
+    <section className="py-20 md:py-24">
+      <div className="container mx-auto grid items-center gap-12 px-4 lg:grid-cols-2">
+        <div className="min-w-0">
+          <SectionHead
+            eyebrow="Canada Coin Assistant"
+            title="Help that prepares, never decides."
+            lede="Ask where a deposit is, what a status means, or to find a merchant. The assistant can prepare a payment or conversion — but you always confirm it yourself on the normal review screen."
+          />
           <Reveal delay={110}>
-            <div className="cc-hairline h-full rounded-2xl border bg-card p-7">
-              <h3 className="text-lg font-bold text-foreground">Merchants</h3>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Apply for review, list goods and services, and settle through the operator-managed queue.
-              </p>
-              <Button variant="outline" className="mt-5 w-full" asChild>
-                <Link to="/merchant/apply">Apply as merchant</Link>
+            <p className="mt-6 flex items-start gap-2 text-sm text-muted-foreground">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+              Canada Coin will never ask for your password, one-time code, recovery phrase or private key.
+            </p>
+          </Reveal>
+        </div>
+        <Reveal delay={140} className="min-w-0">
+          <Panel>
+            <div className="flex items-center gap-2">
+              <Bot className="h-4 w-4 text-primary" />
+              <span className="cc-label">Canada Coin Assistant</span>
+            </div>
+            <div className="mt-4 space-y-3 text-sm">
+              <div className="flex justify-end">
+                <span className="max-w-[85%] rounded-2xl bg-primary px-3.5 py-2 text-primary-foreground">
+                  Pay Havana Market 500
+                </span>
+              </div>
+              <p className="text-foreground">Payment prepared. Review the details and confirm it yourself.</p>
+              <div className="cc-hairline rounded-2xl border bg-surface p-4">
+                <div className="cc-label">Payment prepared</div>
+                <div className="cc-num mt-1 text-xl font-bold text-foreground">500 CCPT</div>
+                <div className="text-sm text-muted-foreground">Havana Market</div>
+                <div className="mt-3 rounded-lg bg-card px-3 py-2 text-[11px] text-muted-foreground">
+                  You confirm this yourself. The assistant cannot submit it.
+                </div>
+              </div>
+            </div>
+          </Panel>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+function ForMerchants() {
+  return (
+    <section className="bg-surface py-20 md:py-24">
+      <div className="container mx-auto grid items-center gap-12 px-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
+        <Reveal className="min-w-0">
+          <Panel>
+            <div className="flex items-center gap-2">
+              <Store className="h-4 w-4 text-primary" />
+              <span className="cc-label">Merchant home</span>
+            </div>
+            <div className="mt-4 grid gap-2 sm:grid-cols-3">
+              {[
+                ["Available", "4,120.00"],
+                ["Pending", "860.00"],
+                ["Held", "0.00"],
+              ].map(([k, v]) => (
+                <div key={k} className="cc-hairline rounded-2xl border bg-surface p-4">
+                  <div className="cc-label">{k}</div>
+                  <div className="cc-num mt-1 text-lg font-bold text-foreground">{v}</div>
+                </div>
+              ))}
+            </div>
+            <div className="mt-4 space-y-2">
+              <Row label="Orders needing action" sub="2 awaiting fulfilment" value="2" />
+              <Row label="Settlement" sub="Requested · Under review" value="1,200.00" />
+            </div>
+          </Panel>
+        </Reveal>
+        <div className="min-w-0">
+          <SectionHead
+            eyebrow="For merchants"
+            title="A storefront and a balance sheet."
+            lede="List your goods, accept payment in the tokens your customers hold, and request settlement from one screen. Reviews and approvals are handled by our operations team, not by you."
+          />
+          <Reveal delay={110}>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Button asChild>
+                <Link to="/merchant/apply">Apply as a merchant</Link>
+              </Button>
+              <Button variant="outline" asChild>
+                <Link to="/merchant-agreement">Merchant agreement</Link>
               </Button>
             </div>
           </Reveal>
@@ -449,27 +467,22 @@ function Pilot() {
 
 function FinalCta() {
   return (
-    <section className="container mx-auto px-4 pb-24">
+    <section className="container mx-auto px-4 py-20">
       <Reveal>
         <div
-          className="cc-grain relative overflow-hidden rounded-3xl px-6 py-16 text-center text-secondary-foreground sm:px-12"
+          className="cc-grain relative overflow-hidden rounded-3xl px-6 py-14 text-center text-secondary-foreground sm:px-12"
           style={{ background: "var(--gradient-hero)" }}
         >
-          <div
-            aria-hidden
-            className="cc-drift pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full opacity-40 blur-3xl"
-            style={{ background: "radial-gradient(circle, var(--maple), transparent 65%)" }}
-          />
-          <h2 className="relative text-3xl font-extrabold tracking-tight md:text-5xl">
-            Send value the{" "}
-            <span className="font-display font-normal italic text-primary">merchant-direct</span> way.
+          <div className="relative mx-auto flex max-w-md items-center justify-center gap-2 text-xs opacity-75">
+            <BadgeCheck className="h-4 w-4 text-primary" />
+            Reviewed merchants · Verified accounts
+          </div>
+          <h2 className="relative mt-4 text-3xl font-extrabold tracking-tight md:text-[2.75rem]">
+            Money built for <span className="font-display font-normal italic text-primary">real commerce.</span>
           </h2>
-          <p className="relative mx-auto mt-4 max-w-xl text-base opacity-80">
-            Join the pilot and help prove a compliant Canada–Cuba payment corridor.
-          </p>
           <div className="relative mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <Button size="lg" className="h-12 px-6 text-base" asChild>
-              <Link to="/signup">Create account</Link>
+              <Link to="/signup">Open your account</Link>
             </Button>
             <Button
               size="lg"
@@ -477,7 +490,9 @@ function FinalCta() {
               className="h-12 border-white/25 bg-white/5 px-6 text-base text-secondary-foreground hover:bg-white/10"
               asChild
             >
-              <Link to="/about">Learn more</Link>
+              <Link to="/marketplace" search={{ q: undefined }}>
+                Explore marketplace
+              </Link>
             </Button>
           </div>
         </div>

@@ -317,3 +317,38 @@
 @utility cc-ring-in {
   animation: cc-ring 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
+
+/* ---------- Pass 2: motion vocabulary ---------- */
+
+:root {
+  --motion-control: 140ms;
+  --motion-overlay: 220ms;
+  --motion-page: 300ms;
+  --ease-out-quint: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@utility cc-motion-control {
+  transition-duration: var(--motion-control);
+  transition-timing-function: var(--ease-out-quint);
+}
+
+@utility cc-motion-overlay {
+  transition-duration: var(--motion-overlay);
+  transition-timing-function: var(--ease-out-quint);
+}
+
+@keyframes cc-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@utility cc-rise {
+  animation: cc-rise var(--motion-page) var(--ease-out-quint) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-rise, .cc-ring-in { animation: none !important; }
+  *, *::before, *::after {
+    transition-duration: 1ms !important;
+  }
+}
