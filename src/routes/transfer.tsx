@@ -198,221 +198,287 @@ function Transfer() {
     }
   }
 
-  const stepLabels = ["Action", "Amount", "Details", "Review", "Confirm", "Receipt"];
+  const summaryToken = intent === "convert" ? "CCT" : "CCPT";
+  const available = summaryToken === "CCT" ? balances.CCT : balances.CCPT;
+  const riskCopy = risk ? riskLanguage(risk.decision) : null;
 
   return (
-    <SiteLayout>
-      <div className="container mx-auto max-w-2xl px-4 py-8 sm:py-12">
-        <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Move money</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Every money movement is reviewed before it happens. Nothing is sent on the first click.
-        </p>
+    <PageFrame title="Move money">
+      <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:py-12">
+        <header className="max-w-2xl">
+          <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">Move money</h1>
+          <p className="mt-2 text-muted-foreground">
+            Every money movement is reviewed before it happens. Nothing is sent on the first click.
+          </p>
+        </header>
 
-        <ol className="mt-6 flex items-center gap-1.5" aria-label="Progress">
-          {stepLabels.map((label, i) => (
-            <li key={label} className="flex-1">
-              <div
-                className={`h-1.5 rounded-full ${i + 1 <= step ? "bg-primary" : "bg-surface-2"}`}
-                aria-current={i + 1 === step ? "step" : undefined}
-              />
-              <span className="mt-1.5 hidden text-[10px] font-medium text-muted-foreground sm:block">{label}</span>
-            </li>
-          ))}
-        </ol>
-
-        <div className="mt-6 space-y-4">
-          {step === 1 && (
-            <div className="grid gap-3">
-              {INTENTS.map(({ id, label, desc, icon: Icon }) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => {
-                    setIntent(id);
-                    setStep(2);
-                  }}
-                  className="cc-hairline flex items-center gap-4 rounded-2xl border bg-card p-4 text-left transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                >
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-surface-2 text-foreground">
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block font-semibold text-foreground">{label}</span>
-                    <span className="block text-sm text-muted-foreground">{desc}</span>
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
-
-          {step === 2 && (
-            <Card className="p-5">
-              {intent === "pay" ? (
-                <p className="text-sm text-muted-foreground">
-                  The amount comes from the merchant's listed price. Continue to choose what you're paying for.
-                </p>
-              ) : intent === "add_money" || intent === "scan" ? (
-                <p className="text-sm text-muted-foreground">
-                  {intent === "add_money"
-                    ? "You'll be taken to the deposit screen to create an Interac e-Transfer reference."
-                    : "Open an order to display its payment QR code."}
-                </p>
-              ) : (
-                <>
-                  <Label htmlFor="amount">Amount to convert</Label>
-                  <div className="mt-2 flex items-center gap-2">
-                    <Input
-                      id="amount"
-                      inputMode="decimal"
-                      value={amount}
-                      onChange={(e) => setAmount(e.target.value)}
-                      placeholder="0.00"
-                      className="h-14 text-2xl font-semibold tabular-nums"
-                    />
-                    <Badge variant="outline" className="h-9 px-3">CCT</Badge>
-                  </div>
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    Available {formatToken(balances.CCT, "CCT")}
-                  </p>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {[100, 500, 1000].map((v) => (
-                      <Button key={v} type="button" variant="outline" size="sm" onClick={() => setAmount(String(v))}>
-                        {v.toLocaleString("en-CA")}
-                      </Button>
-                    ))}
-                    <Button type="button" variant="outline" size="sm" onClick={() => setAmount(String(balances.CCT))}>
-                      Max
-                    </Button>
-                  </div>
-                </>
-              )}
-              <div className="mt-5 flex gap-2">
-                <Button variant="outline" className="flex-1" onClick={() => setStep(1)}>Back</Button>
-                <Button className="flex-1" onClick={() => setStep(3)}>Continue</Button>
-              </div>
-            </Card>
-          )}
-
-          {step === 3 && (
-            <Card className="p-5">
-              {intent === "pay" ? (
-                <>
-                  <Label>Choose what you're paying for</Label>
-                  {loading ? (
-                    <div className="mt-3 space-y-2">
-                      <Skeleton className="h-16 w-full" />
-                      <Skeleton className="h-16 w-full" />
-                    </div>
-                  ) : products.length === 0 ? (
-                    <p className="mt-3 text-sm text-muted-foreground">
-                      No merchant listings are available yet. <Link to="/marketplace" search={{ q: undefined }} className="underline">Browse the marketplace</Link>.
+        {step === 1 ? (
+          <div className="mt-8 max-w-2xl divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
+            {INTENTS.map(({ id, label, desc, icon: Icon }) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => { setIntent(id); setStep(2); }}
+                className="flex w-full items-center gap-4 p-4 text-left transition-colors hover:bg-muted/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-muted text-foreground">
+                  <Icon className="h-4.5 w-4.5" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-medium text-foreground">{label}</span>
+                  <span className="block text-sm text-muted-foreground">{desc}</span>
+                </span>
+                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,3fr)_2fr]">
+            {/* LEFT — composer */}
+            <div className="space-y-4">
+              {step === 2 && (
+                <Card className="p-6 sm:p-8">
+                  {intent === "pay" ? (
+                    <p className="text-sm text-muted-foreground">
+                      The amount comes from the merchant's listed price. Continue to choose what you're paying for.
+                    </p>
+                  ) : intent === "add_money" || intent === "scan" ? (
+                    <p className="text-sm text-muted-foreground">
+                      {intent === "add_money"
+                        ? "You'll be taken to the Add money screen to get your transfer instructions."
+                        : "Open an order to display its payment code."}
                     </p>
                   ) : (
-                    <div className="mt-3 grid max-h-80 gap-2 overflow-y-auto pr-1">
-                      {products.map((p) => (
-                        <button
-                          key={p.id}
-                          type="button"
-                          onClick={() => setProductId(p.id)}
-                          className={`cc-hairline flex items-center justify-between gap-3 rounded-xl border p-3 text-left transition-colors ${
-                            productId === p.id ? "border-primary bg-surface-2" : "hover:bg-surface-2"
-                          }`}
-                        >
-                          <span className="min-w-0">
-                            <span className="block truncate font-medium text-foreground">{p.title}</span>
-                            <span className="block truncate text-xs text-muted-foreground">
-                              {p.merchants?.business_name} · {p.merchants?.country}
-                            </span>
-                          </span>
-                          <span className="shrink-0 text-sm font-semibold tabular-nums">
-                            {formatToken(p.price_cct, "CCPT")}
-                          </span>
-                        </button>
-                      ))}
+                    <>
+                      <span className="cc-label text-xs uppercase tracking-wide text-muted-foreground">Amount</span>
+                      <div className="mt-3 flex items-baseline gap-3">
+                        <input
+                          id="amount"
+                          inputMode="decimal"
+                          value={amount}
+                          onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ""))}
+                          placeholder="0"
+                          aria-label="Amount to convert"
+                          className="cc-num w-full border-0 bg-transparent p-0 text-5xl font-semibold tracking-tight text-foreground outline-none sm:text-6xl"
+                        />
+                        <span className="shrink-0 text-xl font-medium text-muted-foreground">CCT</span>
+                      </div>
+                      <div className="mt-4 flex items-center justify-between gap-3">
+                        <p className="text-sm text-muted-foreground">Available {formatToken(balances.CCT, "CCT")}</p>
+                        <Button type="button" variant="outline" size="sm" onClick={() => setAmount(String(balances.CCT))}>
+                          Max
+                        </Button>
+                      </div>
+                      <div className="mt-4 flex flex-wrap gap-2">
+                        {[100, 500, 1000].map((v) => (
+                          <button
+                            key={v}
+                            type="button"
+                            onClick={() => setAmount(String(v))}
+                            className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${
+                              amount === String(v)
+                                ? "border-primary bg-primary/10 text-primary"
+                                : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                            }`}
+                          >
+                            {v.toLocaleString("en-CA")}
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                  <div className="mt-6 flex gap-2">
+                    <Button variant="outline" className="flex-1" onClick={() => setStep(1)}>Back</Button>
+                    <Button className="flex-1" onClick={() => setStep(3)}>Continue</Button>
+                  </div>
+                </Card>
+              )}
+
+              {step === 3 && (
+                <Card className="p-6 sm:p-8">
+                  {intent === "pay" ? (
+                    <>
+                      <Label>Choose what you're paying for</Label>
+                      {loading ? (
+                        <div className="mt-3 space-y-2">
+                          <Skeleton className="h-16 w-full" />
+                          <Skeleton className="h-16 w-full" />
+                        </div>
+                      ) : products.length === 0 ? (
+                        <p className="mt-3 text-sm text-muted-foreground">
+                          No merchant listings are available yet.{" "}
+                          <Link to="/marketplace" search={{ q: undefined }} className="underline">Browse the marketplace</Link>.
+                        </p>
+                      ) : (
+                        <div className="mt-3 grid max-h-96 gap-2 overflow-y-auto pr-1">
+                          {products.map((p) => (
+                            <button
+                              key={p.id}
+                              type="button"
+                              onClick={() => setProductId(p.id)}
+                              className={`flex items-center justify-between gap-3 rounded-xl border p-3 text-left transition-colors ${
+                                productId === p.id ? "border-primary bg-primary/5" : "border-border hover:bg-muted/60"
+                              }`}
+                            >
+                              <span className="min-w-0">
+                                <span className="block truncate font-medium text-foreground">{p.title}</span>
+                                <span className="flex items-center gap-1.5 truncate text-xs text-muted-foreground">
+                                  {p.merchants?.business_name}
+                                  <BadgeCheck className="h-3 w-3 text-success" />
+                                  · {p.merchants?.country}
+                                </span>
+                              </span>
+                              <span className="cc-num shrink-0 text-sm font-semibold">
+                                {formatToken(p.price_cct, "CCPT")}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                      <p className="mt-3 text-xs text-muted-foreground">Available {formatToken(balances.CCPT, "CCPT")}</p>
+                    </>
+                  ) : (
+                    <div className="text-sm">
+                      <div className="font-medium text-foreground">Where it goes</div>
+                      <p className="mt-1 text-muted-foreground">
+                        {intent === "convert"
+                          ? "Converted credits land in your own CCPT balance, ready to spend with Cuban merchants."
+                          : "This action continues on a dedicated screen."}
+                      </p>
                     </div>
                   )}
-                  <p className="mt-3 text-xs text-muted-foreground">
-                    Available {formatToken(balances.CCPT, "CCPT")}
-                  </p>
-                </>
-              ) : (
-                <div className="text-sm">
-                  <div className="font-medium text-foreground">Destination</div>
-                  <p className="mt-1 text-muted-foreground">
-                    {intent === "convert"
-                      ? "Converted credits land in your own CCPT balance, ready to spend with Cuban merchants."
-                      : "This action continues on a dedicated screen."}
-                  </p>
-                </div>
+                  <div className="mt-6 flex gap-2">
+                    <Button variant="outline" className="flex-1" onClick={() => setStep(2)}>Back</Button>
+                    <Button className="flex-1" onClick={goToReview}>Review</Button>
+                  </div>
+                </Card>
               )}
-              <div className="mt-5 flex gap-2">
-                <Button variant="outline" className="flex-1" onClick={() => setStep(2)}>Back</Button>
-                <Button className="flex-1" onClick={goToReview}>Review</Button>
-              </div>
-            </Card>
-          )}
 
-          {(step === 4 || step === 5) && intent && (
-            <TransactionReview
-              title={intent === "convert" ? "Convert CCT to CCPT" : `Pay ${product?.merchants?.business_name ?? "merchant"}`}
-              risk={risk}
-              busy={busy}
-              confirmLabel={intent === "convert" ? "Confirm conversion" : "Confirm payment"}
-              details={{
-                youSend: { amount: payAmount, token: intent === "convert" ? "CCT" : "CCPT" },
-                theyReceive: { amount: payAmount, token: intent === "convert" ? "CCPT" : "CCPT" },
-                counterparty: intent === "pay" ? product?.merchants?.business_name : undefined,
-                counterpartyVerified: intent === "pay",
-                reference: shortRef(productId ?? user?.id, intent === "convert" ? "CNV" : "PAY"),
-                method: intent === "pay" ? "Platform balance" : "Internal conversion",
-              }}
-              onBack={() => setStep(3)}
-              onConfirm={confirm}
-              stepUpSlot={
-                <label className="flex cursor-pointer items-start gap-3 rounded-xl border bg-surface p-3 text-sm">
-                  <input
-                    type="checkbox"
-                    checked={stepUpAck}
-                    onChange={(e) => setStepUpAck(e.target.checked)}
-                    className="mt-0.5 h-4 w-4"
-                  />
-                  <span className="text-muted-foreground">
-                    I confirm I recognise this transaction and want to continue. Extra confirmation is required because of
-                    the checks above.
-                  </span>
-                </label>
-              }
-            />
-          )}
+              {(step === 4 || step === 5) && intent && (
+                <TransactionReview
+                  title={intent === "convert" ? "Convert CCT to CCPT" : `Pay ${product?.merchants?.business_name ?? "merchant"}`}
+                  risk={risk}
+                  busy={busy}
+                  confirmLabel={intent === "convert" ? "Confirm conversion" : "Confirm payment"}
+                  details={{
+                    youSend: { amount: payAmount, token: intent === "convert" ? "CCT" : "CCPT" },
+                    theyReceive: { amount: payAmount, token: "CCPT" },
+                    counterparty: intent === "pay" ? product?.merchants?.business_name : undefined,
+                    counterpartyVerified: intent === "pay",
+                    reference: shortRef(productId ?? user?.id, intent === "convert" ? "CNV" : "PAY"),
+                    method: intent === "pay" ? "Platform balance" : "Internal conversion",
+                  }}
+                  onBack={() => setStep(3)}
+                  onConfirm={confirm}
+                  stepUpSlot={
+                    <label className="flex cursor-pointer items-start gap-3 rounded-xl border bg-card p-3 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={stepUpAck}
+                        onChange={(e) => setStepUpAck(e.target.checked)}
+                        className="mt-0.5 h-4 w-4"
+                      />
+                      <span className="text-muted-foreground">
+                        I confirm I recognise this transaction and want to continue.
+                      </span>
+                    </label>
+                  }
+                />
+              )}
 
-          {step === 6 && receipt && (
-            <Card className="p-8 text-center">
-              <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40">
-                <CircleCheck className="h-7 w-7" />
-              </div>
-              <h2 className="mt-4 text-xl font-bold text-foreground">{receipt.title}</h2>
-              <p className="mt-1 text-2xl font-bold tabular-nums text-foreground">
-                {formatToken(receipt.amount, receipt.token)}
-              </p>
-              <p className="mt-2 font-mono text-xs text-muted-foreground">{receipt.ref}</p>
-              <div className="mt-6 flex flex-col gap-2 sm:flex-row">
-                <Button variant="outline" className="flex-1" asChild>
-                  <Link to="/activity">View activity</Link>
-                </Button>
-                <Button className="flex-1" asChild>
-                  <Link to="/dashboard">Done</Link>
-                </Button>
-              </div>
-            </Card>
-          )}
-        </div>
+              {step === 6 && receipt && (
+                <Card className="p-8 text-center">
+                  <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-success/10 ring-8 ring-success/5">
+                    <CircleCheck className="h-8 w-8 text-success" />
+                  </div>
+                  <h2 className="mt-5 text-xl font-semibold text-foreground">{receipt.title}</h2>
+                  <p className="cc-num mt-1 text-3xl font-semibold text-foreground">
+                    {formatToken(receipt.amount, receipt.token)}
+                  </p>
+                  {product?.merchants?.business_name && intent === "pay" && (
+                    <p className="mt-1 text-sm text-muted-foreground">{product.merchants.business_name}</p>
+                  )}
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Today · {new Date().toLocaleTimeString("en-CA", { hour: "2-digit", minute: "2-digit" })}
+                  </p>
+                  <p className="mt-2 font-mono text-xs text-muted-foreground">Reference {receipt.ref}</p>
+                  <div className="mt-6 flex flex-col gap-2 sm:flex-row">
+                    <Button variant="outline" className="flex-1" asChild>
+                      <Link to="/activity">View receipt</Link>
+                    </Button>
+                    <Button className="flex-1" asChild>
+                      <Link to="/dashboard">Done</Link>
+                    </Button>
+                  </div>
+                </Card>
+              )}
+            </div>
 
-        {step < 4 && (
-          <p className="mt-6 flex items-center gap-2 text-xs text-muted-foreground">
-            <Check className="h-3.5 w-3.5" /> Amounts, balances and permissions are always verified on our servers.
-          </p>
+            {/* RIGHT — sticky summary */}
+            {step < 6 && (
+              <div className="lg:sticky lg:top-24 lg:self-start">
+                <Card className="p-6">
+                  <span className="cc-label text-xs uppercase tracking-wide text-muted-foreground">Summary</span>
+                  <dl className="mt-4 space-y-4 text-sm">
+                    <div className="flex items-baseline justify-between gap-4">
+                      <dt className="text-muted-foreground">You send</dt>
+                      <dd className="cc-num text-2xl font-semibold text-foreground">
+                        {formatToken(payAmount, summaryToken)}
+                      </dd>
+                    </div>
+                    {intent === "pay" && (
+                      <div className="flex items-baseline justify-between gap-4">
+                        <dt className="text-muted-foreground">Recipient</dt>
+                        <dd className="flex items-center gap-1.5 text-right font-medium text-foreground">
+                          {product?.merchants?.business_name ?? "Not chosen yet"}
+                          {product && <BadgeCheck className="h-4 w-4 text-success" />}
+                        </dd>
+                      </div>
+                    )}
+                    {intent === "convert" && (
+                      <div className="flex items-baseline justify-between gap-4">
+                        <dt className="text-muted-foreground">You receive</dt>
+                        <dd className="cc-num font-medium text-foreground">{formatToken(numericAmount, "CCPT")}</dd>
+                      </div>
+                    )}
+                    <div className="flex items-baseline justify-between gap-4">
+                      <dt className="text-muted-foreground">Fees</dt>
+                      <dd className="text-foreground">None</dd>
+                    </div>
+                    <div className="flex items-baseline justify-between gap-4 border-t border-border pt-4">
+                      <dt className="text-muted-foreground">Total</dt>
+                      <dd className="cc-num font-semibold text-foreground">{formatToken(payAmount, summaryToken)}</dd>
+                    </div>
+                    <div className="flex items-baseline justify-between gap-4">
+                      <dt className="text-muted-foreground">Available after</dt>
+                      <dd className="cc-num text-foreground">{formatToken(Math.max(available - payAmount, 0), summaryToken)}</dd>
+                    </div>
+                    <div className="flex items-baseline justify-between gap-4">
+                      <dt className="text-muted-foreground">Reference</dt>
+                      <dd className="font-mono text-xs text-muted-foreground">
+                        {shortRef(productId ?? user?.id, intent === "convert" ? "CNV" : "PAY")}
+                      </dd>
+                    </div>
+                  </dl>
+
+                  {riskCopy && (
+                    <div className={`mt-5 rounded-xl p-3 text-sm ${TONE_CLASS[riskCopy.tone]}`}>
+                      <div className="font-medium">{riskCopy.label}</div>
+                      <p className="mt-0.5 text-xs opacity-90">{riskCopy.body}</p>
+                    </div>
+                  )}
+
+                  <p className="mt-5 flex items-start gap-2 text-xs text-muted-foreground">
+                    <Check className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                    Amounts, balances and permissions are always verified on our servers.
+                  </p>
+                </Card>
+              </div>
+            )}
+          </div>
         )}
       </div>
-    </SiteLayout>
+    </PageFrame>
   );
 }
+
