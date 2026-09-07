@@ -53,11 +53,11 @@ export function Header() {
     >
       <div className="container mx-auto grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-3 lg:grid-cols-[auto_minmax(0,1fr)_auto]">
         <Link to="/" className="flex min-w-0 items-center gap-2.5">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground shadow-sm">
+          <span className="grid h-9 w-9 shrink-0 place-items-center bg-primary text-primary-foreground shadow-sm">
             <Coins className="h-[18px] w-[18px]" />
           </span>
           <span className="min-w-0">
-            <span className="block truncate text-[15px] font-extrabold tracking-tight text-foreground">
+            <span className="block truncate font-display text-[15px] font-bold text-foreground">
               Canada Coin Token
             </span>
             <span className="hidden text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground sm:block">
@@ -72,8 +72,8 @@ export function Header() {
               key={l.to}
               to={l.to}
               className={cn(
-                "rounded-full px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground",
-                pathname === l.to && "bg-surface-2 text-foreground",
+                "border-b border-transparent px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:border-primary hover:text-foreground",
+                pathname === l.to && "border-primary text-foreground",
               )}
             >
               {l.label}
@@ -99,7 +99,7 @@ export function Header() {
               <Button variant="ghost" size="sm" className="hidden sm:inline-flex" asChild>
                 <Link to="/login">Log in</Link>
               </Button>
-              <Button size="sm" className="hidden rounded-full px-4 sm:inline-flex" asChild>
+              <Button size="sm" className="hidden px-4 sm:inline-flex" asChild>
                 <Link to="/signup">Request access</Link>
               </Button>
             </>
