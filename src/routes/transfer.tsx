@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { SiteLayout } from "@/components/SiteLayout";
+import { PageFrame } from "@/components/app/PageFrame";
 import { RequireAuth } from "@/components/RequireAuth";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,8 @@ import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { formatToken, humanError, shortRef } from "@/lib/money";
 import { toast } from "sonner";
-import { ArrowDownToLine, Repeat, Store, QrCode, Check, CircleCheck } from "lucide-react";
+import { ArrowDownToLine, Repeat, Store, QrCode, Check, CircleCheck, ChevronRight, BadgeCheck } from "lucide-react";
+import { riskLanguage, TONE_CLASS } from "@/lib/status";
 
 type Intent = "add_money" | "convert" | "pay" | "scan";
 

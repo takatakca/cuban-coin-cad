@@ -56,7 +56,7 @@ export function MarketplacePreview() {
           <Link
             key={p.id}
             to="/marketplace" search={{ q: undefined }}
-            className="group cc-hairline flex flex-col overflow-hidden rounded-2xl border bg-card transition-all duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-elegant)]"
+            className="group cc-hairline flex flex-col overflow-hidden border bg-card transition-all duration-300 hover:-translate-y-1 hover:border-primary hover:shadow-[var(--shadow-elegant)]"
           >
             <div className="relative aspect-[16/10] overflow-hidden bg-surface-2">
               {p.image_url ? (
@@ -80,7 +80,7 @@ export function MarketplacePreview() {
                 {p.merchants?.business_name ?? "Approved merchant"}
                 {p.merchants?.city ? ` · ${p.merchants.city}` : ""}
               </div>
-              <h3 className="mt-2 truncate text-lg font-bold text-foreground">{p.title}</h3>
+              <h3 className="mt-2 truncate font-display text-lg font-bold text-foreground">{p.title}</h3>
               {p.description && (
                 <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{p.description}</p>
               )}

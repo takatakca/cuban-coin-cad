@@ -8,10 +8,10 @@ import { ArrowRight, BadgeCheck, Check, Repeat, Store } from "lucide-react";
 export function ProductComposite() {
   return (
     <div className="relative select-none">
-      <div className="cc-hairline relative z-10 rounded-[26px] border bg-card p-5 shadow-[var(--shadow-elegant)] sm:p-6">
+      <div className="cc-hairline relative z-10 border bg-card p-5 shadow-[var(--shadow-elegant)] sm:p-6">
         <div className="flex items-center justify-between">
           <span className="cc-label">Purchasing power</span>
-          <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-[10px] font-semibold text-success">
+          <span className="inline-flex items-center gap-1 border border-success/20 bg-success/10 px-2 py-0.5 text-[10px] font-semibold text-success">
             <span className="h-1.5 w-1.5 rounded-full bg-success" /> Protected
           </span>
         </div>
@@ -24,7 +24,7 @@ export function ProductComposite() {
           <BalanceTile symbol="CCPT" name="Cuba" amount="5,840.00" />
         </div>
 
-        <div className="cc-hairline mt-4 rounded-2xl border bg-surface p-4">
+        <div className="cc-hairline mt-4 border bg-surface p-4">
           <div className="flex items-center gap-2">
             <Repeat className="h-3.5 w-3.5 text-primary" />
             <span className="cc-label">Convert</span>
@@ -42,8 +42,8 @@ export function ProductComposite() {
           </div>
         </div>
 
-        <div className="cc-hairline mt-3 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border bg-surface p-4">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-navy text-secondary-foreground">
+        <div className="cc-hairline mt-3 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border bg-surface p-4">
+          <span className="grid h-9 w-9 shrink-0 place-items-center bg-navy text-secondary-foreground">
             <Store className="h-4 w-4" />
           </span>
           <span className="min-w-0">
@@ -57,7 +57,7 @@ export function ProductComposite() {
         </div>
       </div>
 
-      <div className="cc-hairline relative z-20 -mt-4 ml-6 mr-2 rounded-2xl border bg-card p-4 shadow-[var(--shadow-card)] sm:ml-10">
+      <div className="cc-hairline relative z-20 -mt-4 ml-6 mr-2 border bg-card p-4 shadow-[var(--shadow-card)] sm:ml-10">
         <div className="flex items-center gap-3">
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-success/12 text-success">
             <Check className="h-4 w-4" />
@@ -76,7 +76,7 @@ export function ProductComposite() {
 
 function BalanceTile({ symbol, name, amount }: { symbol: string; name: string; amount: string }) {
   return (
-    <div className="cc-hairline rounded-2xl border bg-surface p-4">
+    <div className="cc-hairline border bg-surface p-4">
       <div className="flex items-center justify-between">
         <span className="cc-label">{symbol}</span>
         <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{name}</span>
