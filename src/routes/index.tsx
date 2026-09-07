@@ -72,32 +72,30 @@ function Index() {
 function Hero() {
   return (
     <section className="cc-grain relative overflow-hidden bg-navy text-secondary-foreground">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-40 -top-40 h-[34rem] w-[34rem] rounded-full opacity-25 blur-3xl"
-        style={{ background: "radial-gradient(circle, var(--maple), transparent 68%)" }}
-      />
-      <div className="container relative mx-auto grid items-center gap-12 px-4 py-16 md:py-24 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:py-28">
-        <div className="min-w-0">
+      <div className="container relative mx-auto px-4 py-12 md:py-20 lg:py-24">
+        <div className="grid gap-12 border-l border-secondary-foreground/15 pl-5 md:pl-10 lg:grid-cols-12 lg:items-end lg:gap-14">
+        <div className="min-w-0 lg:col-span-7">
           <Reveal>
-            <span className="cc-label text-secondary-foreground/70">Canada Coin Token</span>
+            <div className="flex items-center gap-4">
+              <span className="grid h-10 w-10 place-items-center bg-primary text-xs font-bold text-primary-foreground">CCT</span>
+              <span className="cc-label text-secondary-foreground/55">The Canada–Cuba commerce account</span>
+            </div>
           </Reveal>
           <Reveal delay={80}>
-            <h1 className="mt-4 text-[clamp(2.4rem,6.4vw,4.4rem)] font-extrabold leading-[1.02] tracking-tight">
-              Money built for
+            <h1 className="mt-10 font-display text-[clamp(3.25rem,7vw,6.75rem)] font-normal leading-[0.92]">
+              Canada Coin
               <br />
-              <span className="font-display text-[1.06em] font-normal italic text-primary">real commerce.</span>
+              <span className="italic text-primary">Token.</span>
             </h1>
           </Reveal>
           <Reveal delay={150}>
-            <p className="mt-6 max-w-xl text-base leading-relaxed opacity-80 md:text-lg">
-              A modern account, wallet and merchant marketplace connecting customers in Canada with participating
-              businesses through CCT and CCPT.
+            <p className="mt-8 max-w-xl text-base leading-relaxed text-secondary-foreground/65 md:text-xl">
+              A verified money account for adding funds, converting credits, and paying participating merchants across the Canada–Cuba corridor.
             </p>
           </Reveal>
           <Reveal delay={220}>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <Button size="lg" className="h-12 px-6 text-base" asChild>
+               <Button size="lg" className="h-12 px-7 text-base" asChild>
                 <Link to="/signup">
                   Open your account <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
@@ -105,7 +103,7 @@ function Hero() {
               <Button
                 size="lg"
                 variant="outline"
-                className="h-12 border-white/25 bg-white/5 px-6 text-base text-secondary-foreground hover:bg-white/10"
+                 className="h-12 border-secondary-foreground/25 bg-transparent px-7 text-base text-secondary-foreground hover:bg-secondary-foreground/10"
                 asChild
               >
                 <Link to="/marketplace" search={{ q: undefined }}>
@@ -115,7 +113,7 @@ function Hero() {
             </div>
           </Reveal>
           <Reveal delay={290}>
-            <ul className="mt-11 flex flex-wrap gap-x-7 gap-y-3 border-t border-white/10 pt-6 text-sm opacity-75">
+            <ul className="mt-12 grid gap-3 border-t border-secondary-foreground/10 pt-6 text-sm text-secondary-foreground/65 sm:grid-cols-3">
               {["Identity verified accounts", "Reviewed merchants only", "Every payment gets a receipt"].map((t) => (
                 <li key={t} className="flex items-center gap-2">
                   <Check className="h-4 w-4 shrink-0 text-primary" />
@@ -126,13 +124,21 @@ function Hero() {
           </Reveal>
         </div>
 
-        <Reveal delay={180} className="min-w-0">
-          <div className="[&_*]:!text-inherit">
-            <div className="rounded-[30px] bg-white/[0.06] p-3 text-foreground backdrop-blur-sm sm:p-4">
+        <Reveal delay={180} className="min-w-0 lg:col-span-5">
+          <div className="relative border border-secondary-foreground/10 p-3 text-foreground sm:p-4">
+            <div className="absolute -left-3 -top-3 h-8 w-8 border-l border-t border-primary" aria-hidden />
+            <div className="absolute -bottom-3 -right-3 h-8 w-8 border-b border-r border-primary" aria-hidden />
+            <div>
               <ProductComposite />
             </div>
           </div>
         </Reveal>
+        </div>
+        <div className="mt-16 grid gap-6 border-t border-secondary-foreground/10 pt-6 text-xs text-secondary-foreground/55 sm:grid-cols-3">
+          <p><span className="mb-1 block font-semibold text-secondary-foreground">Account-led</span>Balances, activity, and receipts stay in one place.</p>
+          <p><span className="mb-1 block font-semibold text-secondary-foreground">Merchant-ready</span>Spend only with reviewed participating businesses.</p>
+          <p><span className="mb-1 block font-semibold text-secondary-foreground">Customer-controlled</span>You review every movement before confirming.</p>
+        </div>
       </div>
     </section>
   );
@@ -175,7 +181,7 @@ function SectionHead({
   return (
     <Reveal className={align === "center" ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}>
       <div className="cc-label text-primary">{eyebrow}</div>
-      <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-foreground md:text-[2.5rem] md:leading-[1.08]">
+      <h2 className="mt-3 font-display text-3xl font-bold text-foreground md:text-[2.5rem] md:leading-[1.12]">
         {title}
       </h2>
       {lede && <p className="mt-4 text-base leading-relaxed text-muted-foreground">{lede}</p>}
@@ -185,7 +191,7 @@ function SectionHead({
 
 function Panel({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`cc-hairline rounded-3xl border bg-card p-5 shadow-[var(--shadow-card)] sm:p-6 ${className}`}>
+    <div className={`cc-hairline border bg-card p-5 shadow-[var(--shadow-card)] sm:p-6 ${className}`}>
       {children}
     </div>
   );
@@ -193,7 +199,7 @@ function Panel({ children, className = "" }: { children: ReactNode; className?: 
 
 function Row({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div className="cc-hairline grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl border bg-surface px-4 py-3">
+    <div className="cc-hairline grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border bg-surface px-4 py-3">
       <span className="min-w-0">
         <span className="block truncate text-sm font-semibold text-foreground">{label}</span>
         {sub && <span className="block truncate text-[11px] text-muted-foreground">{sub}</span>}
@@ -345,12 +351,12 @@ function AccountProtection() {
             Controls are part of the product, not buried in a policy page. You can check them yourself at any time.
           </p>
         </Reveal>
-        <div className="mt-12 grid gap-px overflow-hidden rounded-3xl border border-white/10 bg-white/10 sm:grid-cols-2">
+        <div className="mt-12 grid gap-px overflow-hidden border border-secondary-foreground/10 bg-secondary-foreground/10 sm:grid-cols-2">
           {items.map((p, i) => (
             <Reveal key={p.title} delay={i * 80}>
               <div className="h-full bg-navy p-6 sm:p-7">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 text-primary">{p.icon}</div>
-                <h3 className="mt-4 text-lg font-bold">{p.title}</h3>
+                <div className="flex h-11 w-11 items-center justify-center border border-secondary-foreground/10 bg-secondary-foreground/5 text-primary">{p.icon}</div>
+                <h3 className="mt-4 font-display text-lg font-bold">{p.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed opacity-70">{p.body}</p>
               </div>
             </Reveal>
@@ -469,15 +475,12 @@ function FinalCta() {
   return (
     <section className="container mx-auto px-4 py-20">
       <Reveal>
-        <div
-          className="cc-grain relative overflow-hidden rounded-3xl px-6 py-14 text-center text-secondary-foreground sm:px-12"
-          style={{ background: "var(--gradient-hero)" }}
-        >
+        <div className="cc-grain relative overflow-hidden bg-navy px-6 py-14 text-center text-secondary-foreground sm:px-12">
           <div className="relative mx-auto flex max-w-md items-center justify-center gap-2 text-xs opacity-75">
             <BadgeCheck className="h-4 w-4 text-primary" />
             Reviewed merchants · Verified accounts
           </div>
-          <h2 className="relative mt-4 text-3xl font-extrabold tracking-tight md:text-[2.75rem]">
+          <h2 className="relative mt-4 font-display text-3xl font-bold md:text-[2.75rem]">
             Money built for <span className="font-display font-normal italic text-primary">real commerce.</span>
           </h2>
           <div className="relative mt-8 flex flex-col justify-center gap-3 sm:flex-row">
