@@ -122,30 +122,35 @@ export function AppShell({
                 <Coins className="h-4 w-4" />
               </Link>
               <h1 className="truncate text-base font-semibold tracking-tight text-foreground sm:text-lg">{title}</h1>
-              <form
-                className="relative hidden min-w-0 flex-1 max-w-md xl:block"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  navigate({ to: "/marketplace", search: { q: q.trim() || undefined } });
-                }}
+              <button
+                type="button"
+                onClick={() => setPaletteOpen(true)}
+                className="cc-hairline hidden h-9 min-w-0 max-w-md flex-1 items-center gap-2 rounded-full border bg-surface px-3 text-left text-sm text-muted-foreground transition-colors hover:border-ring xl:flex"
+                aria-label="Search merchants, transactions, orders and help"
               >
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <input
-                  value={q}
-                  onChange={(e) => setQ(e.target.value)}
-                  placeholder="Search merchants, transactions, orders and help"
-                  aria-label="Universal search"
-                  className="cc-hairline h-9 w-full rounded-full border bg-surface pl-9 pr-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-ring"
-                />
-              </form>
+                <Search className="h-4 w-4 shrink-0" />
+                <span className="min-w-0 flex-1 truncate">Search merchants, pages and actions</span>
+                <kbd className="shrink-0 rounded border border-hairline px-1.5 py-0.5 text-[10px]">⌘K</kbd>
+              </button>
+
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="xl:hidden"
+                aria-label="Search"
+                onClick={() => setPaletteOpen(true)}
+              >
+                <Search className="h-4 w-4" />
+              </Button>
               <AssistantLauncher context={title} />
               <Button variant="ghost" size="icon" asChild aria-label="Notifications">
                 <Link to="/dashboard">
                   <Bell className="h-4 w-4" />
                 </Link>
               </Button>
+
               <Link
                 to="/security"
                 aria-label="Account"
