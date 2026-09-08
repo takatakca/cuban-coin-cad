@@ -165,7 +165,7 @@ export function AppShell({
           </div>
         </header>
 
-        <main className="px-4 pb-24 pt-6 sm:px-6 lg:pb-12">
+        <main key={pathname} className="cc-rise px-4 pb-24 pt-6 sm:px-6 lg:pb-12">
           {rail ? (
             <div className="mx-auto grid max-w-6xl gap-6 lg:grid-cols-[minmax(0,65fr)_minmax(0,35fr)]">
               <div className="min-w-0 space-y-6">{children}</div>
@@ -177,7 +177,9 @@ export function AppShell({
         </main>
       </div>
 
+      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
       <BottomNav />
+
     </div>
   );
 }
