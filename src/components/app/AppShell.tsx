@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   Activity as ActivityIcon,
@@ -20,6 +20,8 @@ import { cn } from "@/lib/utils";
 import { BottomNav } from "@/components/nav/BottomNav";
 import { AssistantLauncher } from "@/components/assistant/AssistantLauncher";
 import { Button } from "@/components/ui/button";
+import { CommandPalette, useCommandPalette } from "@/components/search/CommandPalette";
+
 
 const PRIMARY = [
   { to: "/dashboard", label: "Overview", icon: LayoutGrid },
@@ -48,9 +50,10 @@ export function AppShell({
   const { user, signOut, hasRole } = useAuth();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const [q, setQ] = useState("");
+  const { open: paletteOpen, setOpen: setPaletteOpen } = useCommandPalette();
 
-  useEffect(() => setQ(""), [pathname]);
+  useEffect(() => setPaletteOpen(false), [pathname, setPaletteOpen]);
+
 
   const initials = (user?.email ?? "?").slice(0, 2).toUpperCase();
 
