@@ -113,10 +113,16 @@ function respond(input: string): Msg {
 }
 
 export function AssistantLauncher({ context }: { context: string }) {
+  const ctx = contextFor(context);
   const [open, setOpen] = useState(false);
-  const [messages, setMessages] = useState<Msg[]>([INTRO]);
+  const [messages, setMessages] = useState<Msg[]>([{ id: "intro", role: "assistant", text: ctx.intro }]);
   const [input, setInput] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setMessages((m) => (m.length === 1 ? [{ id: "intro", role: "assistant", text: ctx.intro }] : m));
+  }, [ctx.intro]);
+
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
