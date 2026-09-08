@@ -178,7 +178,7 @@ export function AssistantLauncher({ context }: { context: string }) {
 
           <div className="cc-hairline border-t px-5 py-4">
             <div className="flex flex-wrap gap-1.5 pb-3">
-              {SUGGESTIONS.map((s) => (
+              {ctx.suggestions.map((s: string) => (
                 <button
                   key={s}
                   type="button"
