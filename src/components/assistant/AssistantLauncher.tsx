@@ -18,13 +18,46 @@ interface Msg {
   prepared?: Prepared;
 }
 
-const SUGGESTIONS = ["Add money", "Explain my balances", "Convert CCT to CCPT", "Find a merchant"];
+const CONTEXTS: { match: RegExp; intro: string; suggestions: string[] }[] = [
+  {
+    match: /wallet/i,
+    intro:
+      "Your wallet holds CCT (funded in Canadian dollars) and CCPT (accepted by participating merchants). I can explain a balance, prepare a conversion, or help you link a wallet.",
+    suggestions: ["Explain my balances", "Convert CCT to CCPT", "Add money", "Is linking a wallet required?"],
+  },
+  {
+    match: /marketplace|merchant|store/i,
+    intro: "Looking for something specific? I can help you narrow the marketplace by category, city or price.",
+    suggestions: ["Find a merchant", "Show food merchants", "What can I buy under 2,000 CCPT?", "How does checkout work?"],
+  },
+  {
+    match: /add money|buy|fund/i,
+    intro: "I can walk you through funding your account and explain how long a transfer usually takes to appear.",
+    suggestions: ["How do I add money?", "Why is my deposit pending?", "What are my limits?", "Explain the rate"],
+  },
+  {
+    match: /security|verification|kyc/i,
+    intro:
+      "I can explain your verification status, protections on your account and what each security setting does. I can never change them for you.",
+    suggestions: ["What does verification unlock?", "Explain my sessions", "How is my money protected?"],
+  },
+  {
+    match: /activity|orders|receipt/i,
+    intro: "I can help you find a receipt, explain a status, or point you to the right order.",
+    suggestions: ["Find a receipt", "Explain a pending payment", "Where is my order?"],
+  },
+];
 
-const INTRO: Msg = {
-  id: "intro",
-  role: "assistant",
-  text: "I can explain your balances, find merchants, look up orders and prepare a payment or conversion for you. You always confirm money movement yourself on the review screen.",
+const DEFAULT_CONTEXT = {
+  intro:
+    "I can explain your balances, find merchants, look up orders and prepare a payment or conversion for you. You always confirm money movement yourself on the review screen.",
+  suggestions: ["Add money", "Explain my balances", "Convert CCT to CCPT", "Find a merchant"],
 };
+
+function contextFor(context: string) {
+  return CONTEXTS.find((c) => c.match.test(context)) ?? DEFAULT_CONTEXT;
+}
+
 
 /** Local, read-and-prepare only. The assistant never executes money movement. */
 function respond(input: string): Msg {
@@ -80,10 +113,16 @@ function respond(input: string): Msg {
 }
 
 export function AssistantLauncher({ context }: { context: string }) {
+  const ctx = contextFor(context);
   const [open, setOpen] = useState(false);
-  const [messages, setMessages] = useState<Msg[]>([INTRO]);
+  const [messages, setMessages] = useState<Msg[]>([{ id: "intro", role: "assistant", text: ctx.intro }]);
   const [input, setInput] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setMessages((m) => (m.length === 1 ? [{ id: "intro", role: "assistant", text: ctx.intro }] : m));
+  }, [ctx.intro]);
+
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -139,7 +178,7 @@ export function AssistantLauncher({ context }: { context: string }) {
 
           <div className="cc-hairline border-t px-5 py-4">
             <div className="flex flex-wrap gap-1.5 pb-3">
-              {SUGGESTIONS.map((s) => (
+              {ctx.suggestions.map((s: string) => (
                 <button
                   key={s}
                   type="button"

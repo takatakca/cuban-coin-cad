@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { StepSequence } from "@/components/flow/StepSequence";
 import { Check, Loader2, ShieldAlert, Wallet } from "lucide-react";
 
 export type ConnectStep = "choose" | "signing" | "linked";
@@ -23,11 +24,18 @@ export function ConnectWalletModal({
   onSkip: () => void;
 }) {
   const [detected, setDetected] = useState(false);
+  const [scanning, setScanning] = useState(true);
 
   useEffect(() => {
     if (!open) return;
+    setScanning(true);
     const w = window as unknown as { phantom?: { solana?: { isPhantom?: boolean } }; solana?: { isPhantom?: boolean } };
-    setDetected(!!(w.phantom?.solana?.isPhantom || w.solana?.isPhantom));
+    const found = !!(w.phantom?.solana?.isPhantom || w.solana?.isPhantom);
+    const t = setTimeout(() => {
+      setDetected(found);
+      setScanning(false);
+    }, 900);
+    return () => clearTimeout(t);
   }, [open]);
 
   return (
@@ -42,7 +50,7 @@ export function ConnectWalletModal({
             <span className="cc-ring-in mx-auto grid h-14 w-14 place-items-center rounded-full bg-success-soft text-success">
               <Check className="h-6 w-6" />
             </span>
-            <div className="mt-4 text-lg font-semibold text-foreground">Wallet linked</div>
+            <div className="mt-4 text-lg font-semibold text-foreground">Wallet connected</div>
             {address && (
               <div className="cc-num mt-1 text-sm text-muted-foreground">
                 {address.slice(0, 6)}…{address.slice(-6)}
@@ -60,15 +68,40 @@ export function ConnectWalletModal({
               </span>
               <div className="min-w-0 flex-1">
                 <div className="font-semibold text-foreground">Phantom</div>
-                <div className="text-xs text-muted-foreground">{detected ? "Detected in this browser" : "Not detected"}</div>
+                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                  {scanning ? (
+                    <>
+                      <Loader2 className="h-3 w-3 animate-spin" /> Looking for your wallet…
+                    </>
+                  ) : detected ? (
+                    <>
+                      <span className="h-1.5 w-1.5 rounded-full bg-success" /> Ready in this browser
+                    </>
+                  ) : (
+                    "Not found in this browser"
+                  )}
+                </div>
               </div>
               <span className="cc-label shrink-0">Devnet</span>
             </div>
 
-            <p className="text-sm text-muted-foreground">
-              Link your Phantom wallet to verify ownership and use supported Solana pilot features. Connecting is optional
-              — your account works fully without it.
-            </p>
+            {busy || step === "signing" ? (
+              <StepSequence
+                className="cc-hairline rounded-2xl border bg-surface p-4"
+                steps={[
+                  "Wallet detected",
+                  "Preparing a secure connection",
+                  "Waiting for your signature",
+                  "Verifying ownership",
+                ]}
+                running
+              />
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                Link your Phantom wallet to verify ownership and use supported Solana pilot features. Connecting is
+                optional — your account works fully without it.
+              </p>
+            )}
 
             <Button className="w-full" onClick={onConnect} disabled={busy}>
               {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
