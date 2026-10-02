@@ -7,6 +7,8 @@ import { Reveal } from "@/components/home/Reveal";
 import { RateStrip } from "@/components/home/RateStrip";
 import { MarketplacePreview } from "@/components/home/MarketplacePreview";
 import { ProductComposite } from "@/components/home/ProductComposite";
+import heroCity from "@/assets/montreal-night-hero.jpg";
+import { useAuth } from "@/lib/auth";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -15,7 +17,10 @@ import {
   Check,
   FileClock,
   Fingerprint,
+  LockKeyhole,
+  Mail,
   MonitorSmartphone,
+  MapPin,
   Receipt,
   Repeat,
   ShieldCheck,
@@ -70,40 +75,50 @@ function Index() {
 /* ------------------------------------------------------------------ */
 
 function Hero() {
+  const { user } = useAuth();
+
   return (
-    <section className="cc-grain relative overflow-hidden bg-navy text-secondary-foreground">
-      <div className="container relative mx-auto px-4 py-12 md:py-20 lg:py-24">
-        <div className="grid gap-12 border-l border-secondary-foreground/15 pl-5 md:pl-10 lg:grid-cols-12 lg:items-end lg:gap-14">
-        <div className="min-w-0 lg:col-span-7">
+    <section className="relative min-h-[calc(100svh-5rem)] overflow-hidden bg-navy text-secondary-foreground">
+      <img
+        src={heroCity}
+        alt="Montreal skyline at night"
+        width={1920}
+        height={900}
+        fetchPriority="high"
+        className="absolute inset-0 h-full w-full object-cover object-[62%_center]"
+      />
+      <div className="absolute inset-0 bg-hero-overlay" aria-hidden />
+      <div className="container relative mx-auto grid min-h-[calc(100svh-5rem)] content-between gap-10 px-4 pb-10 pt-9 md:pb-14 md:pt-16 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-20">
+        <div className="min-w-0 self-center py-8 lg:max-w-4xl">
           <Reveal>
-            <div className="flex items-center gap-4">
-              <span className="grid h-10 w-10 place-items-center bg-primary text-xs font-bold text-primary-foreground">CCT</span>
-              <span className="cc-label text-secondary-foreground/55">The Canada–Cuba commerce account</span>
+            <div className="inline-flex items-center gap-2 rounded-full border border-secondary-foreground/20 bg-navy/45 px-4 py-2 text-xs font-semibold text-secondary-foreground/80 backdrop-blur-md">
+              <MapPin className="h-3.5 w-3.5 text-hero-accent" />
+              Canada · Cuba · participating merchants
             </div>
           </Reveal>
           <Reveal delay={80}>
-            <h1 className="mt-10 font-display text-[clamp(3.25rem,7vw,6.75rem)] font-normal leading-[0.92]">
-              Canada Coin
-              <br />
-              <span className="italic text-primary">Token.</span>
+            <h1 className="mt-7 max-w-[900px] font-display text-[clamp(3.25rem,6vw,6.3rem)] font-bold leading-[1.02]">
+              Move money.
+              <br />Shop trusted merchants
+              <br />across <span className="text-hero-accent">borders.</span>
             </h1>
           </Reveal>
           <Reveal delay={150}>
-            <p className="mt-8 max-w-xl text-base leading-relaxed text-secondary-foreground/65 md:text-xl">
-              A verified money account for adding funds, converting credits, and paying participating merchants across the Canada–Cuba corridor.
+            <p className="mt-6 max-w-2xl text-base font-medium leading-relaxed text-secondary-foreground/72 md:text-lg">
+              One secure account to add Canadian dollars, manage CCT and CCPT, and pay reviewed businesses with a clear receipt every time.
             </p>
           </Reveal>
           <Reveal delay={220}>
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-               <Button size="lg" className="h-12 px-7 text-base" asChild>
-                <Link to="/signup">
-                  Open your account <ArrowRight className="ml-2 h-4 w-4" />
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+               <Button size="lg" className="h-12 rounded-lg px-7 text-base" asChild>
+                <Link to={user ? "/dashboard" : "/signup"}>
+                  {user ? "Go to your account" : "Create your account"} <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>
               <Button
                 size="lg"
                 variant="outline"
-                 className="h-12 border-secondary-foreground/25 bg-transparent px-7 text-base text-secondary-foreground hover:bg-secondary-foreground/10"
+                 className="h-12 rounded-lg border-secondary-foreground/35 bg-navy/25 px-7 text-base text-secondary-foreground backdrop-blur hover:bg-secondary-foreground/10"
                 asChild
               >
                 <Link to="/marketplace" search={{ q: undefined }}>
@@ -113,8 +128,8 @@ function Hero() {
             </div>
           </Reveal>
           <Reveal delay={290}>
-            <ul className="mt-12 grid gap-3 border-t border-secondary-foreground/10 pt-6 text-sm text-secondary-foreground/65 sm:grid-cols-3">
-              {["Identity verified accounts", "Reviewed merchants only", "Every payment gets a receipt"].map((t) => (
+            <ul className="mt-10 flex flex-wrap gap-x-7 gap-y-3 text-sm text-secondary-foreground/72">
+              {["Verified accounts", "Reviewed merchants", "Clear receipts"].map((t) => (
                 <li key={t} className="flex items-center gap-2">
                   <Check className="h-4 w-4 shrink-0 text-primary" />
                   {t}
@@ -124,20 +139,46 @@ function Hero() {
           </Reveal>
         </div>
 
-        <Reveal delay={180} className="min-w-0 lg:col-span-5">
-          <div className="relative border border-secondary-foreground/10 p-3 text-foreground sm:p-4">
-            <div className="absolute -left-3 -top-3 h-8 w-8 border-l border-t border-primary" aria-hidden />
-            <div className="absolute -bottom-3 -right-3 h-8 w-8 border-b border-r border-primary" aria-hidden />
-            <div>
-              <ProductComposite />
-            </div>
-          </div>
+        <Reveal delay={180} className="min-w-0 lg:pt-2">
+          <aside className="rounded-[20px] border border-secondary-foreground/20 bg-background p-3 text-foreground shadow-[var(--shadow-float)]">
+            {user ? (
+              <div className="p-3">
+                <div className="cc-label">Your account</div>
+                <h2 className="mt-2 text-xl font-bold">Welcome back</h2>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Your balances, activity, and security controls are ready.</p>
+                <Button className="mt-5 h-12 w-full rounded-xl" asChild>
+                  <Link to="/dashboard">Open dashboard <ArrowRight className="h-4 w-4" /></Link>
+                </Button>
+              </div>
+            ) : (
+              <div>
+                <Button variant="outline" className="h-12 w-full rounded-xl border-foreground/25 bg-background text-sm font-semibold" asChild>
+                  <Link to="/login"><Mail className="h-4 w-4 text-primary" /> Continue with email</Link>
+                </Button>
+                <div className="grid gap-1 px-3 py-3">
+                  <div className="flex items-start gap-3 border-b py-3">
+                    <LockKeyhole className="mt-0.5 h-4 w-4 text-primary" />
+                    <span><span className="block text-sm font-medium">Secure account access</span><span className="text-xs text-muted-foreground">Password and phone verification</span></span>
+                  </div>
+                  <div className="flex items-start gap-3 py-3">
+                    <BadgeCheck className="mt-0.5 h-4 w-4 text-primary" />
+                    <span><span className="block text-sm font-medium">Verified membership</span><span className="text-xs text-muted-foreground">Pilot access is reviewed</span></span>
+                  </div>
+                </div>
+                <Button className="h-12 w-full rounded-xl text-sm font-bold" asChild>
+                  <Link to="/signup">Create an account</Link>
+                </Button>
+              </div>
+            )}
+          </aside>
         </Reveal>
-        </div>
-        <div className="mt-16 grid gap-6 border-t border-secondary-foreground/10 pt-6 text-xs text-secondary-foreground/55 sm:grid-cols-3">
-          <p><span className="mb-1 block font-semibold text-secondary-foreground">Account-led</span>Balances, activity, and receipts stay in one place.</p>
-          <p><span className="mb-1 block font-semibold text-secondary-foreground">Merchant-ready</span>Spend only with reviewed participating businesses.</p>
-          <p><span className="mb-1 block font-semibold text-secondary-foreground">Customer-controlled</span>You review every movement before confirming.</p>
+
+        <div className="border-t border-secondary-foreground/15 pt-5 lg:col-span-2">
+          <div className="grid gap-4 text-xs text-secondary-foreground/62 sm:grid-cols-3">
+            <p><span className="mb-1 block font-semibold text-secondary-foreground">Money account first</span>See balances, activity, and receipts together.</p>
+            <p><span className="mb-1 block font-semibold text-secondary-foreground">Merchant-ready</span>Shop with reviewed participating businesses.</p>
+            <p><span className="mb-1 block font-semibold text-secondary-foreground">You stay in control</span>Review each movement before confirming.</p>
+          </div>
         </div>
       </div>
     </section>
