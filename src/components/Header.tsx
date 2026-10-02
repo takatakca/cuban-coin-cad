@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
-import { Coins, Menu, X } from "lucide-react";
+import { Coins, Menu, UserRound, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const PUBLIC_LINKS = [
@@ -45,23 +45,21 @@ export function Header() {
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 w-full border-b transition-all duration-300",
-        scrolled
-          ? "cc-hairline bg-background/85 backdrop-blur-xl shadow-[var(--shadow-card)]"
-          : "border-transparent bg-background/60 backdrop-blur",
+        "sticky top-0 z-50 w-full border-b border-secondary-foreground/10 bg-navy text-secondary-foreground transition-all duration-300",
+        scrolled && "bg-navy/95 shadow-[var(--shadow-elegant)] backdrop-blur-xl",
       )}
     >
-      <div className="container mx-auto grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-3 lg:grid-cols-[auto_minmax(0,1fr)_auto]">
-        <Link to="/" className="flex min-w-0 items-center gap-2.5">
-          <span className="grid h-9 w-9 shrink-0 place-items-center bg-primary text-primary-foreground shadow-sm">
+      <div className="container mx-auto grid min-h-20 grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 lg:grid-cols-[auto_minmax(0,1fr)_auto]">
+        <Link to="/" className="flex min-w-0 items-center gap-3" aria-label="Canada Coin Token home">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] bg-primary text-primary-foreground shadow-sm">
             <Coins className="h-[18px] w-[18px]" />
           </span>
           <span className="min-w-0">
-            <span className="block truncate font-display text-[15px] font-bold text-foreground">
-              Canada Coin Token
+            <span className="block truncate font-display text-[19px] font-bold text-secondary-foreground">
+              Canada Coin <span className="text-hero-accent">Token</span>
             </span>
-            <span className="hidden text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground sm:block">
-              Canada · Cuba corridor
+            <span className="hidden text-[10px] font-semibold uppercase tracking-[0.18em] text-secondary-foreground/45 sm:block">
+              Trusted commerce account
             </span>
           </span>
         </Link>
@@ -72,8 +70,8 @@ export function Header() {
               key={l.to}
               to={l.to}
               className={cn(
-                "border-b border-transparent px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:border-primary hover:text-foreground",
-                pathname === l.to && "border-primary text-foreground",
+                "border-b border-transparent px-3 py-2 text-sm font-medium text-secondary-foreground/65 transition-colors hover:border-secondary-foreground/70 hover:text-secondary-foreground",
+                pathname === l.to && "border-primary text-secondary-foreground",
               )}
             >
               {l.label}
@@ -84,9 +82,9 @@ export function Header() {
         <div className="flex shrink-0 items-center gap-2">
           {user ? (
             <Button
-              variant="outline"
+              variant="secondary"
               size="sm"
-              className="hidden sm:inline-flex"
+              className="hidden rounded-full bg-secondary-foreground px-4 text-navy hover:bg-secondary-foreground/90 sm:inline-flex"
               onClick={async () => {
                 await signOut();
                 navigate({ to: "/" });
@@ -96,11 +94,11 @@ export function Header() {
             </Button>
           ) : (
             <>
-              <Button variant="ghost" size="sm" className="hidden sm:inline-flex" asChild>
+              <Button variant="ghost" size="sm" className="hidden text-secondary-foreground hover:bg-secondary-foreground/10 hover:text-secondary-foreground sm:inline-flex" asChild>
                 <Link to="/login">Log in</Link>
               </Button>
-              <Button size="sm" className="hidden px-4 sm:inline-flex" asChild>
-                <Link to="/signup">Request access</Link>
+              <Button size="sm" className="hidden rounded-full bg-secondary-foreground px-4 text-navy hover:bg-secondary-foreground/90 sm:inline-flex" asChild>
+                <Link to="/signup"><UserRound className="h-3.5 w-3.5" /> Create account</Link>
               </Button>
             </>
           )}
@@ -109,7 +107,7 @@ export function Header() {
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
-            className="cc-hairline grid h-9 w-9 shrink-0 place-items-center rounded-xl border text-foreground lg:hidden"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-secondary-foreground/20 text-secondary-foreground lg:hidden"
           >
             {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -117,13 +115,13 @@ export function Header() {
       </div>
 
       {open && (
-        <div className="cc-hairline border-t bg-background lg:hidden">
+        <div className="border-t border-secondary-foreground/10 bg-navy lg:hidden">
           <nav className="container mx-auto grid gap-1 px-4 py-4">
             {links.map((l) => (
               <Link
                 key={l.to}
                 to={l.to}
-                className="rounded-lg px-3 py-2.5 text-sm font-medium text-foreground hover:bg-surface-2"
+                className="rounded-lg px-3 py-2.5 text-sm font-medium text-secondary-foreground hover:bg-secondary-foreground/10"
               >
                 {l.label}
               </Link>

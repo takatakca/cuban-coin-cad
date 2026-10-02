@@ -64,10 +64,11 @@
   --color-graphite: var(--graphite);
   --color-navy: var(--navy);
   --color-maple: var(--maple);
+  --color-hero-accent: var(--hero-accent);
   --color-havana: var(--havana);
   --color-hairline: var(--hairline);
-  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Libre Baskerville", ui-serif, Georgia, serif;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
 }
 
 
@@ -81,10 +82,10 @@
   --card-foreground: oklch(0.18 0.03 250);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.18 0.03 250);
-  /* Primary: Canadian flag red #D52B1E */
-  --primary: oklch(0.515 0.19 25);
+  /* Clear digital-finance blue with a restrained Canadian red brand mark. */
+  --primary: oklch(0.59 0.22 255);
   --primary-foreground: oklch(0.99 0 0);
-  --primary-glow: oklch(0.66 0.22 27);
+  --primary-glow: oklch(0.73 0.15 243);
   /* Secondary: deep navy */
   --secondary: oklch(0.19 0.012 250);
   --secondary-foreground: oklch(0.99 0 0);
@@ -96,7 +97,7 @@
   --destructive-foreground: oklch(0.99 0 0);
   --border: oklch(0.92 0.008 250);
   --input: oklch(0.92 0.008 250);
-  --ring: oklch(0.58 0.21 27);
+  --ring: oklch(0.59 0.22 255);
   --gradient-hero: linear-gradient(135deg, oklch(0.22 0.04 255), oklch(0.30 0.06 260));
   --gradient-primary: linear-gradient(135deg, oklch(0.58 0.21 27), oklch(0.66 0.22 27));
   --shadow-elegant: 0 10px 30px -10px color-mix(in oklab, oklch(0.22 0.04 255) 20%, transparent);
@@ -122,6 +123,9 @@
   --maple: oklch(0.55 0.20 27);
   --havana: oklch(0.79 0.10 65);
   --hairline: oklch(0.905 0.008 250);
+  --hero-accent: oklch(0.78 0.13 242);
+  --hero-overlay: linear-gradient(90deg, oklch(0.12 0.035 253 / 0.98) 0%, oklch(0.12 0.035 253 / 0.88) 42%, oklch(0.12 0.035 253 / 0.5) 72%, oklch(0.12 0.035 253 / 0.34) 100%);
+  --shadow-float: 0 24px 70px oklch(0.08 0.03 250 / 0.45);
 }
 
 
@@ -165,6 +169,9 @@
   --maple: oklch(0.66 0.20 27);
   --havana: oklch(0.75 0.10 65);
   --hairline: oklch(1 0 0 / 12%);
+  --hero-accent: oklch(0.78 0.13 242);
+  --hero-overlay: linear-gradient(90deg, oklch(0.09 0.03 253 / 0.98) 0%, oklch(0.09 0.03 253 / 0.88) 42%, oklch(0.09 0.03 253 / 0.52) 72%, oklch(0.09 0.03 253 / 0.38) 100%);
+  --shadow-float: 0 24px 70px oklch(0.05 0.03 250 / 0.55);
 }
 
 
@@ -177,6 +184,10 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
   }
+}
+
+@utility bg-hero-overlay {
+  background: var(--hero-overlay);
 }
 
 /* ---------- 2026 motion + surface system ---------- */
