@@ -102,10 +102,24 @@ function MerchantStorefront() {
     <PageFrame title={merchant.business_name}>
       <div className="mx-auto max-w-5xl">
         <div className="cc-hairline overflow-hidden rounded-3xl border bg-background">
-          <div
-            className="h-36 w-full sm:h-48"
-            style={{ background: cuba ? "linear-gradient(120deg, var(--navy), var(--cuba))" : "var(--gradient-hero)" }}
-          />
+          {(() => {
+            const banner = products.find((p) => p.image_url)?.image_url;
+            return (
+              <div className="relative h-36 w-full overflow-hidden sm:h-48">
+                {banner ? (
+                  <>
+                    <img src={banner} alt="" aria-hidden className="h-full w-full object-cover" />
+                    <div className="absolute inset-0" style={{ background: "var(--hero-overlay)" }} />
+                  </>
+                ) : (
+                  <div
+                    className="h-full w-full"
+                    style={{ background: cuba ? "linear-gradient(120deg, var(--navy), var(--cuba))" : "var(--gradient-hero)" }}
+                  />
+                )}
+              </div>
+            );
+          })()}
           <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-4 px-5 pb-5 sm:px-7 sm:pb-6">
             <span className="-mt-8 grid h-16 w-16 shrink-0 place-items-center rounded-2xl border-4 border-background bg-surface-2 text-lg font-bold text-foreground">
               {merchant.business_name.slice(0, 2).toUpperCase()}
