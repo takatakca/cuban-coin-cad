@@ -83,64 +83,148 @@ function Admin() {
   const pendingKyc = kycCases.filter((k) => k.status === "pending" || k.status === "in_review").length;
   const openFlags = flags.filter((f) => f.status === "open").length;
 
+  const [tab, setTab] = useState("overview");
+
+  const NAV_GROUPS: { label: string; items: { value: string; label: string; count?: number }[] }[] = [
+    {
+      label: "Command",
+      items: [
+        { value: "overview", label: "Overview" },
+        { value: "metrics", label: "Metrics" },
+        { value: "pilot", label: "Pilot" },
+        { value: "launch", label: "Launch" },
+        { value: "incidents", label: "Incidents" },
+      ],
+    },
+    {
+      label: "Compliance",
+      items: [
+        { value: "kyc", label: "KYC", count: pendingKyc },
+        { value: "flags", label: "Flags", count: openFlags },
+        { value: "fraud", label: "Fraud" },
+        { value: "audit", label: "Audit" },
+      ],
+    },
+    {
+      label: "Money",
+      items: [
+        { value: "deposits", label: "Deposits", count: pendingDeposits },
+        { value: "orders", label: "Orders" },
+        { value: "refunds", label: "Refunds" },
+        { value: "disputes", label: "Disputes" },
+        { value: "conversions", label: "Conversions" },
+        { value: "settlements", label: "Settlements" },
+        { value: "reports", label: "Reports" },
+      ],
+    },
+    {
+      label: "Network",
+      items: [
+        { value: "merchants", label: "Merchants", count: pendingMerchants },
+        { value: "solana", label: "Solana" },
+        { value: "settings", label: "Settings" },
+        { value: "mcp", label: "MCP" },
+      ],
+    },
+  ];
+  const ALL_ITEMS = NAV_GROUPS.flatMap((g) => g.items);
+
   return (
     <SiteLayout>
-      <div className="container mx-auto px-4 py-12">
-        <h1 className="text-3xl font-bold text-secondary">Admin console</h1>
-        <p className="mt-1 text-muted-foreground">Compliance, deposits, merchants, KYC, and audit.</p>
-
-        <div className="mt-6 grid gap-3 md:grid-cols-4">
-          <Stat label="Pending deposits" value={pendingDeposits} />
-          <Stat label="Pending KYC" value={pendingKyc} />
-          <Stat label="Pending merchants" value={pendingMerchants} />
-          <Stat label="Open flags" value={openFlags} />
+      <div className="container mx-auto px-4 py-10">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 className="font-display text-3xl font-bold text-secondary">Admin console</h1>
+            <p className="mt-1 text-sm text-muted-foreground">Compliance, deposits, merchants, KYC, and audit.</p>
+          </div>
+          <div className="flex gap-2 text-xs">
+            {pendingDeposits + pendingKyc + pendingMerchants + openFlags > 0 ? (
+              <Badge variant="secondary" className="rounded-full px-3 py-1">
+                {pendingDeposits + pendingKyc + pendingMerchants + openFlags} items need attention
+              </Badge>
+            ) : (
+              <Badge variant="outline" className="rounded-full px-3 py-1">All clear</Badge>
+            )}
+          </div>
         </div>
 
-        <Tabs defaultValue="overview" className="mt-8">
-          <TabsList className="flex-wrap">
-            <TabsTrigger value="overview">Overview</TabsTrigger>
-            <TabsTrigger value="metrics">Metrics</TabsTrigger>
-            <TabsTrigger value="pilot">Pilot</TabsTrigger>
-            <TabsTrigger value="kyc">KYC</TabsTrigger>
-            <TabsTrigger value="deposits">Deposits</TabsTrigger>
-            <TabsTrigger value="merchants">Merchants</TabsTrigger>
-            <TabsTrigger value="orders">Orders</TabsTrigger>
-            <TabsTrigger value="refunds">Refunds</TabsTrigger>
-            <TabsTrigger value="disputes">Disputes</TabsTrigger>
-            <TabsTrigger value="conversions">Conversions</TabsTrigger>
-            <TabsTrigger value="flags">Flags</TabsTrigger>
-            <TabsTrigger value="fraud">Fraud</TabsTrigger>
-            <TabsTrigger value="audit">Audit</TabsTrigger>
-            <TabsTrigger value="settings">Settings</TabsTrigger>
-            <TabsTrigger value="solana">Solana</TabsTrigger>
-            <TabsTrigger value="settlements">Settlements</TabsTrigger>
-            <TabsTrigger value="reports">Reports</TabsTrigger>
-            <TabsTrigger value="incidents">Incidents</TabsTrigger>
-            <TabsTrigger value="launch">Launch</TabsTrigger>
-            <TabsTrigger value="mcp">MCP</TabsTrigger>
+        <Tabs value={tab} onValueChange={setTab} className="mt-8 lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8">
+          {/* Mobile: compact dropdown */}
+          <div className="mb-4 lg:hidden">
+            <Select value={tab} onValueChange={setTab}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {NAV_GROUPS.map((g) => (
+                  <div key={g.label}>
+                    <div className="px-2 py-1.5 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">{g.label}</div>
+                    {g.items.map((i) => (
+                      <SelectItem key={i.value} value={i.value}>{i.label}{i.count ? ` (${i.count})` : ""}</SelectItem>
+                    ))}
+                  </div>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
 
-          </TabsList>
+          {/* Desktop: grouped sidebar */}
+          <aside className="hidden lg:block">
+            <nav className="sticky top-24 space-y-5">
+              {NAV_GROUPS.map((g) => (
+                <div key={g.label}>
+                  <div className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">{g.label}</div>
+                  <div className="space-y-0.5">
+                    {g.items.map((i) => (
+                      <button
+                        key={i.value}
+                        type="button"
+                        onClick={() => setTab(i.value)}
+                        className={
+                          tab === i.value
+                            ? "flex w-full items-center justify-between rounded-lg bg-secondary px-3 py-2 text-left text-sm font-medium text-secondary-foreground"
+                            : "flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-secondary"
+                        }
+                      >
+                        <span>{i.label}</span>
+                        {i.count ? (
+                          <span className="rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-bold text-primary-foreground">{i.count}</span>
+                        ) : null}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </nav>
+          </aside>
 
-          <TabsContent value="overview" className="mt-6"><OverviewTab /></TabsContent>
-          <TabsContent value="metrics" className="mt-6"><MetricsTab /></TabsContent>
-          <TabsContent value="pilot" className="mt-6"><PilotTab /></TabsContent>
-          <TabsContent value="kyc" className="mt-6"><KycTab cases={kycCases} reload={load} /></TabsContent>
-          <TabsContent value="deposits" className="mt-6"><DepositsTab deposits={deposits} reload={load} /></TabsContent>
-          <TabsContent value="merchants" className="mt-6"><MerchantsTab merchants={merchants} reload={load} /></TabsContent>
-          <TabsContent value="orders" className="mt-6"><OrdersTab orders={orders} /></TabsContent>
-          <TabsContent value="refunds" className="mt-6"><RefundsTab refunds={refunds} reload={load} /></TabsContent>
-          <TabsContent value="disputes" className="mt-6"><DisputesTab disputes={disputes} reload={load} /></TabsContent>
-          <TabsContent value="conversions" className="mt-6"><ConversionsTab conversions={conversions} /></TabsContent>
-          <TabsContent value="flags" className="mt-6"><FlagsTab flags={flags} reload={load} /></TabsContent>
-          <TabsContent value="fraud" className="mt-6"><FraudTab fraud={fraud} reload={load} /></TabsContent>
-          <TabsContent value="audit" className="mt-6"><AuditTab audit={audit} /></TabsContent>
-          <TabsContent value="settings" className="mt-6"><SettingsTab rates={rates} settings={settings} reload={load} /></TabsContent>
-          <TabsContent value="solana" className="mt-6"><SolanaTab /></TabsContent>
-          <TabsContent value="settlements" className="mt-6"><SettlementsTab /></TabsContent>
-          <TabsContent value="reports" className="mt-6"><ReportsTab /></TabsContent>
-          <TabsContent value="incidents" className="mt-6"><IncidentsTab /></TabsContent>
-          <TabsContent value="launch" className="mt-6"><LaunchTab /></TabsContent>
-          <TabsContent value="mcp" className="mt-6"><McpTab /></TabsContent>
+          <div className="min-w-0">
+            <div className="mb-4 hidden items-baseline justify-between border-b border-border pb-3 lg:flex">
+              <h2 className="font-display text-lg font-semibold text-secondary">
+                {ALL_ITEMS.find((i) => i.value === tab)?.label}
+              </h2>
+              <span className="text-xs text-muted-foreground">Admin console</span>
+            </div>
+
+            <TabsContent value="overview" className="mt-0"><OverviewTab /></TabsContent>
+            <TabsContent value="metrics" className="mt-0"><MetricsTab /></TabsContent>
+            <TabsContent value="pilot" className="mt-0"><PilotTab /></TabsContent>
+            <TabsContent value="kyc" className="mt-0"><KycTab cases={kycCases} reload={load} /></TabsContent>
+            <TabsContent value="deposits" className="mt-0"><DepositsTab deposits={deposits} reload={load} /></TabsContent>
+            <TabsContent value="merchants" className="mt-0"><MerchantsTab merchants={merchants} reload={load} /></TabsContent>
+            <TabsContent value="orders" className="mt-0"><OrdersTab orders={orders} /></TabsContent>
+            <TabsContent value="refunds" className="mt-0"><RefundsTab refunds={refunds} reload={load} /></TabsContent>
+            <TabsContent value="disputes" className="mt-0"><DisputesTab disputes={disputes} reload={load} /></TabsContent>
+            <TabsContent value="conversions" className="mt-0"><ConversionsTab conversions={conversions} /></TabsContent>
+            <TabsContent value="flags" className="mt-0"><FlagsTab flags={flags} reload={load} /></TabsContent>
+            <TabsContent value="fraud" className="mt-0"><FraudTab fraud={fraud} reload={load} /></TabsContent>
+            <TabsContent value="audit" className="mt-0"><AuditTab audit={audit} /></TabsContent>
+            <TabsContent value="settings" className="mt-0"><SettingsTab rates={rates} settings={settings} reload={load} /></TabsContent>
+            <TabsContent value="solana" className="mt-0"><SolanaTab /></TabsContent>
+            <TabsContent value="settlements" className="mt-0"><SettlementsTab /></TabsContent>
+            <TabsContent value="reports" className="mt-0"><ReportsTab /></TabsContent>
+            <TabsContent value="incidents" className="mt-0"><IncidentsTab /></TabsContent>
+            <TabsContent value="launch" className="mt-0"><LaunchTab /></TabsContent>
+            <TabsContent value="mcp" className="mt-0"><McpTab /></TabsContent>
+          </div>
         </Tabs>
       </div>
     </SiteLayout>
