@@ -27,9 +27,6 @@ import {
   Store,
 } from "lucide-react";
 
-const OG_IMAGE =
-  "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/b7965b6b-0a9f-4735-8e1a-35c16a42187b/id-preview-c7182deb--aebfefee-9b70-4605-b3c4-563ffbcf6d36.lovable.app-1780291994947.png";
-
 const TITLE = "Canada Coin Token — money built for real commerce";
 const DESCRIPTION =
   "A modern account, wallet and merchant marketplace connecting customers in Canada with participating businesses through CCT and CCPT.";
@@ -42,11 +39,9 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESCRIPTION },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: OG_IMAGE },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: TITLE },
       { name: "twitter:description", content: DESCRIPTION },
-      { name: "twitter:image", content: OG_IMAGE },
     ],
   }),
   component: Index,
@@ -78,33 +73,32 @@ function Hero() {
   const { user } = useAuth();
 
   return (
-    <section className="relative min-h-[calc(100svh-5rem)] overflow-hidden bg-navy text-secondary-foreground">
+    <section className="cct-premiere relative overflow-hidden bg-navy text-secondary-foreground">
       <img
         src={heroCity}
         alt="Montreal skyline at night"
         width={1920}
         height={900}
         fetchPriority="high"
-        className="absolute inset-0 h-full w-full object-cover object-[62%_center]"
+        className="cct-premiere-photo absolute inset-0 h-full w-full object-cover object-[62%_center]"
       />
-      <div className="absolute inset-0 bg-hero-overlay" aria-hidden />
-      <div className="container relative mx-auto grid min-h-[calc(100svh-5rem)] content-between gap-10 px-4 pb-10 pt-9 md:pb-14 md:pt-16 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-20">
-        <div className="min-w-0 self-center py-8 lg:max-w-4xl">
+      <div className="cct-premiere-shade absolute inset-0" aria-hidden />
+      <div className="cct-premiere-inner relative mx-auto">
+        <div className="cct-premiere-copy min-w-0">
           <Reveal>
-            <div className="inline-flex items-center gap-2 rounded-full border border-secondary-foreground/20 bg-navy/45 px-4 py-2 text-xs font-semibold text-secondary-foreground/80 backdrop-blur-md">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-secondary-foreground/80">
               <MapPin className="h-3.5 w-3.5 text-hero-accent" />
               Canada · Cuba · participating merchants
             </div>
           </Reveal>
           <Reveal delay={80}>
-            <h1 className="mt-7 max-w-[900px] font-display text-[clamp(3.25rem,6vw,6.3rem)] font-bold leading-[1.02]">
-              Move money.
-              <br />Shop trusted merchants
-              <br />across <span className="text-hero-accent">borders.</span>
+            <h1 className="cct-premiere-title mt-6 font-display font-bold">
+              Canada Coin<span className="block text-hero-accent">Token.</span>
             </h1>
           </Reveal>
           <Reveal delay={150}>
-            <p className="mt-6 max-w-2xl text-base font-medium leading-relaxed text-secondary-foreground/72 md:text-lg">
+            <p className="mt-6 max-w-xl text-xl font-medium leading-snug md:text-2xl">Move money. Shop across borders.</p>
+            <p className="mt-4 max-w-lg text-sm leading-relaxed text-secondary-foreground/72 md:text-base">
               One secure account to add Canadian dollars, manage CCT and CCPT, and pay reviewed businesses with a clear receipt every time.
             </p>
           </Reveal>
@@ -128,7 +122,7 @@ function Hero() {
             </div>
           </Reveal>
           <Reveal delay={290}>
-            <ul className="mt-10 flex flex-wrap gap-x-7 gap-y-3 text-sm text-secondary-foreground/72">
+            <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-3 text-xs text-secondary-foreground/72">
               {["Verified accounts", "Reviewed merchants", "Clear receipts"].map((t) => (
                 <li key={t} className="flex items-center gap-2">
                   <Check className="h-4 w-4 shrink-0 text-primary" />
@@ -139,20 +133,21 @@ function Hero() {
           </Reveal>
         </div>
 
-        <Reveal delay={180} className="min-w-0 lg:pt-2">
-          <aside className="rounded-[20px] border border-secondary-foreground/20 bg-background p-3 text-foreground shadow-[var(--shadow-float)]">
+        <Reveal delay={180} className="cct-premiere-account min-w-0">
+          <aside className="cct-access-panel rounded-lg border p-5 text-foreground shadow-[var(--shadow-float)]">
             {user ? (
               <div className="p-3">
                 <div className="cc-label">Your account</div>
                 <h2 className="mt-2 text-xl font-bold">Welcome back</h2>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Your balances, activity, and security controls are ready.</p>
-                <Button className="mt-5 h-12 w-full rounded-xl" asChild>
+                 <Button className="mt-5 h-12 w-full rounded-lg" asChild>
                   <Link to="/dashboard">Open dashboard <ArrowRight className="h-4 w-4" /></Link>
                 </Button>
               </div>
             ) : (
               <div>
-                <Button variant="outline" className="h-12 w-full rounded-xl border-foreground/25 bg-background text-sm font-semibold" asChild>
+                <div className="mb-5 flex items-center justify-between border-b border-foreground/15 pb-4"><span className="font-display text-lg font-semibold">Your next move.</span><ArrowUpRight className="h-5 w-5 text-primary" /></div>
+                <Button variant="outline" className="h-12 w-full rounded-lg border-foreground/25 bg-background/60 text-sm font-semibold" asChild>
                   <Link to="/login"><Mail className="h-4 w-4 text-primary" /> Continue with email</Link>
                 </Button>
                 <div className="grid gap-1 px-3 py-3">
@@ -165,7 +160,7 @@ function Hero() {
                     <span><span className="block text-sm font-medium">Verified membership</span><span className="text-xs text-muted-foreground">Pilot access is reviewed</span></span>
                   </div>
                 </div>
-                <Button className="h-12 w-full rounded-xl text-sm font-bold" asChild>
+                <Button className="h-12 w-full rounded-lg text-sm font-bold" asChild>
                   <Link to="/signup">Create an account</Link>
                 </Button>
               </div>
@@ -173,7 +168,7 @@ function Hero() {
           </aside>
         </Reveal>
 
-        <div className="border-t border-secondary-foreground/15 pt-5 lg:col-span-2">
+        <div className="cct-premiere-foot border-t border-secondary-foreground/25 pt-5">
           <div className="grid gap-4 text-xs text-secondary-foreground/62 sm:grid-cols-3">
             <p><span className="mb-1 block font-semibold text-secondary-foreground">Money account first</span>See balances, activity, and receipts together.</p>
             <p><span className="mb-1 block font-semibold text-secondary-foreground">Merchant-ready</span>Shop with reviewed participating businesses.</p>
