@@ -67,3 +67,21 @@ and must not receive these changes.
 runner/job evidence, then verify SQL schema/privileges; prepare real devnet
 verification only against the correct authorized test environment. Do not
 reactivate manually confirmed on-chain payments or live fiat deposits.
+
+---
+
+## Next-source audit outcomes and blockers (2026-10-14)
+
+| Priority | Work | Source status | Required independent verification |
+| --- | --- | --- | --- |
+| P0 | Buyer debit must have corresponding merchant wallet credit | Updated unapplied 18:30 migration | Test missing merchant wallet rolls back order/buyer spend; run balanced marketplace ledger check |
+| P0 | Parallel conversions with different keys must observe daily limit | Updated unapplied 18:50 migration | Simulate distinct keys in concurrent DB sessions; total never exceeds configured max |
+| P0 | Canada has no bank cash-out | Updated unapplied 19:00 migration | Canadian bank-transfer settlement RPC denied; existing historical requests reviewed |
+| P0 | Browser provider metadata must not inherit legacy column ACLs | Updated unapplied 18:40 migration | Verify all old column grants revoked, only `provider_name,status` readable |
+| P0 | Marketplace internal ledger must have paired buyer and seller events | Read-only reconciliation script updated | Run against verified CCT database; stop on one-sided payments |
+| P1 | Restore GitHub-hosted CI | No runner, job steps zero in #117 | Owner verifies GitHub Actions allowance, billing/payment status and runner policy; then obtains latest SHA green build |
+
+**Maintain all 11 queued October migration files and apply them only to
+the authorized CCT Supabase project after backup and schema review.**
+The three original financial deployment gates remain: source CI/build,
+real SQL/RLS reconciliation and regulatory/payment partner authorization.
