@@ -10,10 +10,10 @@ result has been verified. Avoid duplicating work in open pull requests.
 | P0 | Hide provider config JSON/webhook secrets | Code committed | Verify anon can SELECT only `provider_name,status`; config denied |
 | P0 | Prevent repeated deposit credit and webhook event processing | Code committed | Apply `20261014180000_payment_webhook_replay_protection.sql`; reconcile duplicates first |
 | P0 | Verify Postgres quote against active exchange rates | Code committed | Apply `20261014181000_enforce_deposit_quote.sql`; direct API tamper rejection |
-| P0 | Review settlement/refund/balance double-entry invariants | Settlement+refund SQL hardening committed; actual accounting reconciliation still open | Apply `20261014190000_harden_settlement_reservations.sql` and `20261014191000_harden_refund_accounting.sql`; verify partial approval/reject, paid replay, merchant liquidity and refund credit exactly once |
-| P0 | Connect authorized Supabase project | Blocked: permission denied | Read migrations and advisors; backup; apply approved migrations; run RLS/SQL checks |
+| P0 | Review settlement/refund/balance double-entry invariants | Settlement+refund SQL hardening committed; actual accounting reconciliation still open | Apply `20261014190000_harden_settlement_reservations.sql`, `20261014191000_harden_refund_accounting.sql`, and `20261014192000_harden_refund_request_idempotency.sql`; verify concurrent requests and accounting |
+| P0 | Connect authorized Supabase project | Blocked: no verified CCT project in connected project list | Listed projects are other TAKATAK verticals; identify the correct CCT project, back up, inspect migration state, then apply approved migrations and run `scripts/finance-release-preflight.sql` |
 | P0 | Get payment provider/financial compliance sign-off | Blocked: external | Counsel, regulatory classification, PSP and Canada–Cuba sanctions clearances |
-| P1 | Verify CI build and financial-security regression tests | Source CI success, ongoing with each push | Run `38613772616` succeeded for financial regression step + build; verify final HEAD run as well |
+| P1 | Verify CI build and financial-security regression tests | Source CI passed at prior HEAD, ongoing | Run `38615741985` succeeded with nine checks/build; verify newest run with 11 checks and no skipped build |
 | P1 | Add server-verified MFA/step-up bound to transaction | Open | OTP/MFA challenge and server-side verification; never trust a checkbox |
 | P1 | Harden conversion RPC concurrency and risk/identity gates | Code committed, database unverified | Apply `20261014185000_harden_cct_conversion.sql`; test same-key parallel calls, changed amount, KYC and risk gates |
 | P1 | Secure audit exports, provider config and server log PII | Open | RLS policies, least privilege, retention and secrets audit |
@@ -40,4 +40,5 @@ If failed, correct the code/tests and push. Next, inspect the June 2026
 money-moving SQL and strengthen the remaining refund/conversion guards without
 changing the public financial launch state. The conversion hardening code is
 now committed; verify its SQL deployment and run adversarial tests. The Supabase migration rollout
-cannot proceed until authorized project access is available.
+cannot proceed until authorized project access is available. Run the
+read-only live acceptance script immediately after authorized rollout.
