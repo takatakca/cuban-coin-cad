@@ -89,6 +89,23 @@ BEGIN
     RAISE EXCEPTION '% marketplace orders have duplicate buyer debits', v_count;
   END IF;
 
+  -- Internal marketplace spend and merchant receipt form a balanced pair.
+  -- A missing seller ledger credit must not be disguised by merchant reserve
+  -- updates, and a seller credit with no buyer debit is unbacked funding.
+  SELECT count(*) INTO v_count FROM (
+    SELECT related_order_id, token
+      FROM public.token_transactions
+     WHERE tx_type IN ('marketplace_spend','merchant_settlement')
+     GROUP BY related_order_id, token
+    HAVING related_order_id IS NULL
+       OR count(*) FILTER (WHERE tx_type='marketplace_spend') <> 1
+       OR count(*) FILTER (WHERE tx_type='merchant_settlement') <> 1
+       OR SUM(amount) <> 0
+  ) unbalanced_orders;
+  IF v_count > 0 THEN
+    RAISE EXCEPTION '% marketplace purchases lack balanced buyer and merchant journals', v_count;
+  END IF;
+
   -- A payment credit without an existing deposit reference is a provenance
   -- failure. Source migrations require deposit linkage for manual/PSP credit.
   SELECT count(*) INTO v_count FROM public.token_transactions
