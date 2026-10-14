@@ -43,7 +43,8 @@ export function TransactionReview({
   onConfirm: () => void;
   stepUpSlot?: React.ReactNode;
 }) {
-  const blocked = risk?.decision === "block" || risk?.decision === "manual_review";
+  // No verified OTP/MFA step-up exists yet; do not allow a checkbox to replace one.
+  const blocked = risk?.decision !== "allow";
 
   return (
     <Card className="overflow-hidden p-0">
@@ -99,7 +100,7 @@ export function TransactionReview({
                   </>
                 ) : risk.decision === "step_up" ? (
                   <>
-                    <Lock className="h-4 w-4 text-amber-600" /> Extra confirmation required
+                    <Lock className="h-4 w-4 text-amber-600" /> Additional verification required
                   </>
                 ) : (
                   <>
@@ -117,7 +118,7 @@ export function TransactionReview({
           <div className="rounded-xl border border-amber-300/60 bg-amber-50 p-4 text-sm dark:bg-amber-950/20">
             <div className="font-semibold text-foreground">
               {risk.decision === "step_up"
-                ? "One more confirmation needed"
+                ? "Additional verification is not available yet. Please contact support."
                 : risk.decision === "manual_review"
                   ? "Our team needs to review this first"
                   : "We can't continue with this payment"}
@@ -130,7 +131,7 @@ export function TransactionReview({
           </div>
         )}
 
-        {risk?.decision === "step_up" && stepUpSlot}
+        {risk?.decision === "step_up" && !blocked && stepUpSlot}
       </div>
 
       <div className="flex flex-col gap-2 border-t bg-surface px-5 py-4 sm:flex-row-reverse">
