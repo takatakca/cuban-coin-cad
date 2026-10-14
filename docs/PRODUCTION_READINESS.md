@@ -7,12 +7,12 @@ launch.
 
 ## Required environment variables
 
-Backend (set in Lovable Cloud / hosting environment):
+Backend (server-only Worker or verified Node hosting environment):
 
 - `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
 - `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_VERIFY_SERVICE_SID`
 - `SOLANA_TREASURY_PUBLIC_KEY` (devnet)
-- Payment provider webhook secrets (per provider in `payment_providers.config`)
+- `PAYMENT_WEBHOOK_SECRET_<PROVIDER>` (32+ characters, server-only) for CCT canonical adapter after native PSP verification
 
 Frontend (publishable):
 
@@ -35,8 +35,11 @@ Frontend (publishable):
 
 ## Payment webhook testing
 
-- [ ] Register provider in `payment_providers` with `enabled` status
-- [ ] POST signed test payload to `/api/webhooks/payments/:provider`
+- [ ] Apply both new October 2026 finance migrations (replay protection and deposit quote integrity) after reconciling any historic duplicates
+- [ ] Register approved provider in `payment_providers` with `active` status
+- [ ] Verify upstream PSP native signature in trusted adapter, then POST canonical timestamp/HMAC-signed test to `/api/webhooks/payments/:provider`
+- [ ] Reject missing/expired/invalid HMAC; reject missing or duplicated event ID
+- [ ] Confirm manual Interac deposits still require administrative confirmation
 - [ ] Confirm matched-by-reference path
 - [ ] Confirm amount-mismatch fraud event
 - [ ] Confirm `auto_confirm_matched_deposits` defaults to `false`
@@ -47,7 +50,8 @@ Frontend (publishable):
 - [ ] Interac deposit → upload proof → admin confirm → wallet credited
 - [ ] Marketplace purchase (CCT) → order paid → merchant balance increases
 - [ ] CCT → CCPT conversion (idempotent)
-- [ ] Cuba merchant checkout requires CCPT
+- [ ] Cuban merchant checkout requires CCPT, Canadian checkout CCT; verify against server-side purchase RPC (not UI only)
+- [ ] Fail closed on elevated transaction risk until server-verified MFA step-up exists
 - [ ] Refund request → admin approve → wallet credited
 - [ ] Dispute open → merchant respond → admin resolve
 - [ ] Settlement request → admin approve → mark paid
@@ -77,3 +81,12 @@ Frontend (publishable):
 - ❌ `auto_confirm_matched_deposits` above a tested threshold
 
 Verify all three are `false` in `platform_settings` before publishing.
+
+## GitHub / Pilot rollout verification (2026-10-14)
+
+- [x] GitHub Actions initial off-server build run completed successfully (run `38610321371`).
+- [ ] Confirm newest main commit build status in GitHub Actions.
+- [ ] Restore authorized Supabase project access. Database reads/migrations currently denied; **SQL migration files are not yet applied**.
+- [ ] Configure Cloudflare pilot secrets, GitHub `cct-pilot` environment and both deliberate approval variables per `docs/GITHUB_DEPLOYMENT.md`.
+- [ ] Independently confirm the live `canadatoken.ca` DNS/hosting and published commit. Do not repoint DNS based on a successful build.
+- [ ] Independently inspect server-side RLS, signed RPC boundaries, legal approvals, gateway contracts, suspicious-activity controls and recovery backups before enabling live funds.
