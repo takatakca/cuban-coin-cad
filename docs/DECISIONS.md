@@ -137,3 +137,32 @@ at build time from GitHub. It must not claim real database, PSP, ledger or
 payout health without independently performed controls. Pilot release
 acceptance requires a matching full deployed SHA plus PostgreSQL permission
 and ledger tests and required compliance approvals.
+
+## ADR-016 — No direct browser financial mutations
+
+A signed-in customer can SELECT their financial receipts and balance through
+RLS, but must not directly INSERT paid orders/order items or modify wallet
+balances, immutable ledger entries or existing deposit payment state. Those
+operations belong to explicitly authorized SECURITY DEFINER RPCs and the
+trusted payment server. The legacy `guard_bypass()` incorrectly used
+`current_user` while running as a SECURITY DEFINER function (which yields the
+owner, not the JWT caller); new source logic uses the request `auth.role()`
+plus explicit admin/transaction-local privilege checks. Merchants must not
+reclassify their country or risk approval. `mark_phone_verified` is callable
+only by the service role after server-side Twilio Verify approval.
+
+## ADR-017 — Accounting reconciliation is a separate mandatory gate
+
+`scripts/finance-ledger-reconciliation.sql` is a read-only transaction that
+compares wallet balances to the transaction journal, checks nonnegative
+merchant/consumer balances, paired refund debit/credits, duplicate buyer
+debits, deposit provenance, and pending merchant payout reservations.
+Migration success and passing TypeScript builds cannot replace real SQL
+reconciliation. Any discrepancy blocks financial launch pending review.
+
+## ADR-018 — CI failure before runner assignment is not a test outcome
+
+Actions jobs #80–#83 finished unsuccessfully with no runner and no steps;
+no application/test command was executed and logs were unavailable. Diagnose
+GitHub Actions runner/billing/permissions before changing code based on
+unsubstantiated build errors. Current SHA needs a fresh green end-to-end CI.
