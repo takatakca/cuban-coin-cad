@@ -130,3 +130,13 @@ test("verified retry acknowledges only matching financial data after unique cons
   assert.match(route, /status: "duplicate", event_id: existing\.id/);
   assert.match(route, /Conflicting duplicate payment event/);
 });
+
+test("deployment liveness endpoint exposes only the release SHA and avoids fake DB readiness", () => {
+  const endpoint = read("src/routes/api/health.ts");
+  const workflow = read(".github/workflows/cct-ci.yml");
+  assert.match(endpoint, /createFileRoute\("\/api\/health"\)/);
+  assert.match(endpoint, /VITE_CCT_RELEASE_SHA/);
+  assert.match(endpoint, /financial_database: "not_checked"/);
+  assert.match(endpoint, /"Cache-Control": "no-store/);
+  assert.match(workflow, /VITE_CCT_RELEASE_SHA/);
+});
