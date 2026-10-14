@@ -57,8 +57,10 @@ BEGIN
     IF p_token <> 'CCT' THEN
       RAISE EXCEPTION 'Canadian merchant settlement requires CCT';
     END IF;
-    IF p_destination NOT IN ('internal_credit','bank_transfer') THEN
-      RAISE EXCEPTION 'Unapproved Canadian settlement destination';
+    -- Canadian cash-out/bank-transfer is out of scope for the closed-loop
+    -- pilot. Bank transfer would otherwise create an unauthorized exit rail.
+    IF p_destination <> 'internal_credit' THEN
+      RAISE EXCEPTION 'Canadian cash-out is not authorized';
     END IF;
   ELSE
     RAISE EXCEPTION 'Unsupported merchant country';
