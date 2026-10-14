@@ -1,8 +1,10 @@
 # Deployment Guide — Canada Coin Token
 
-Production deployment runs on Lovable Cloud (managed Supabase + Cloudflare
-Workers via TanStack Start). This guide is for shipping RC1 to an internal
-pilot. **Do not enable mainnet or public trading.**
+Source control is GitHub. The current TanStack Start/Vite configuration
+targets Cloudflare Workers; **the live hosting account and DNS routing have
+not been verified**. Do not assume that the website is synchronized with GitHub.
+This guide prepares an internal pilot, not a public financial launch.
+**Do not enable mainnet, public trading or automated redemption.**
 
 ## 1. Pre-flight
 
@@ -15,10 +17,16 @@ pilot. **Do not enable mainnet or public trading.**
 
 ## 2. Build
 
-The Lovable build pipeline runs automatically on publish. There is no
-manual `npm run build` step. Frontend changes go live when you click
-**Publish → Update**. Backend changes (server functions, migrations) deploy
-immediately when merged into the project.
+Build off-server (GitHub Actions, or a developer workstation):
+
+```sh
+bun install --frozen-lockfile
+bun run build
+```
+
+The MochaHost shared account must not run the build. GitHub pushes are not
+proof of production deployment: only a configured provider-specific deploy job
+followed by health checks can establish that. See `GITHUB_DEPLOYMENT.md`.
 
 ## 3. Database migration order
 
@@ -40,16 +48,19 @@ RPCs require admin role.
 
 ## 5. Webhook setup
 
-For each enabled payment provider:
+**No live webhook until the HMAC adapter and replay-protection migration are
+deployed.** `/api/webhooks/payments/:provider` uses a CCT-owned canonical
+HMAC scheme. It does **not** accept Stripe, PayPal or banking-provider native
+webhook signatures directly. Configure `PAYMENT_WEBHOOK_SECRET_<PROVIDER>`
+(32+ characters) in server runtime. The adapter must verify the provider's
+upstream signature and send the canonical signed event using
+`x-cct-timestamp` and `x-cct-signature` (details in
+`ENVIRONMENT_SETUP.md`). New events must contain a unique event ID,
+`payment.confirmed`, a deposit reference and positive numeric amount.
 
-1. Add the provider in `/admin → Settings → Payment providers` (or via
-   migration seed).
-2. In the provider dashboard, set webhook URL to
-   `https://project--<id>.lovable.app/api/webhooks/payments/<provider_name>`.
-3. Paste the signing secret into `payment_providers.config.webhook_secret`
-   (or set as `<PROVIDER>_WEBHOOK_SECRET` server env).
-4. Trigger a test event; verify a row appears in
-   `payment_webhook_events`.
+`supabase/migrations/20261014180000_payment_webhook_replay_protection.sql`
+enforces unique provider event IDs and unique deposit credits. Do not bypass
+this migration. Keep automatic deposit confirmation disabled.
 
 ## 6. Twilio setup
 
@@ -74,11 +85,11 @@ pilot starts.
 
 ## 9. Rollback
 
-- **Frontend**: revert via Lovable history → Publish.
+- **Frontend**: revert the faulty GitHub commit, rebuild and redeploy through the verified hosting pipeline.
 - **Backend (data)**: restore the most recent backup. Migrations are
   forward-only; do not attempt to "down-migrate" — create a corrective
   migration instead.
-- **Server functions**: revert the source file and republish.
+- **Server functions**: revert the source file, rebuild and deploy the server worker/Node adapter; validate its runtime secrets.
 
 ## 10. Post-deploy smoke test
 
