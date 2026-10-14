@@ -16,3 +16,20 @@ Line format: `YYYY-MM-DD | agent | branch → PR | status | what | next step`
 ## Brand rule
 
 Everything visual or written for TAKATAK follows `BRAND.md` (logo, colours, tagline, services). Electric blue on deep navy; never the old gold "TK" logo; green is for status only.
+
+## Mandatory handoff / release gates
+
+After `WORKLOG.md`, read `docs/AGENT_HANDOFF.md` and
+`docs/TASK_QUEUE.md` before changing code. Keep the following current:
+`docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`,
+`docs/AGENT_HANDOFF.md`, `docs/DEPLOYMENT.md`, and
+`docs/DECISIONS.md`.
+
+An agent must not mistake a passing build for a production deployment.
+This financial product cannot accept live payment webhooks until the four
+October 2026 security migrations, provider-native signature verification
+and required regulatory/PSP approvals are confirmed. Do not circumvent
+RLS, allow unauthenticated privileged RPCs, expose provider config/secrets,
+enable mainnet/public trading, or bypass the TAKATAK master identity
+integration contract. Stay on GitHub `main` only when authorized and do
+not force-push over other agents.
