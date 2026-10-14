@@ -100,3 +100,20 @@ transfers any funds. If liquidity is insufficient, approval fails closed
 and remains a manual finance/compliance resolution, not a negative or
 unbacked credit. These rules require a database migration and adversarial
 role/ledger tests before being represented as live protections.
+
+## ADR-012 — Refund requests must serialize per original order
+
+Customer refund requests lock the original paid order row and verify its
+original debit token. One active/approved/completed refund per order is
+protected by a unique partial index. The migration fails safely if previous
+refunded orders require financial reconciliation; no history is deleted.
+
+## ADR-013 — Database acceptance is a separate deployment gate
+
+The CI build checks source code. An authorized operator must run
+`scripts/finance-release-preflight.sql` in a **read-only** transaction
+against the verified CCT PostgreSQL project after migrations are applied.
+The script tests role EXECUTE/column ACLs, finance uniqueness indexes,
+deposit quote trigger, safe auto-confirm/pilot flags and duplicate credits.
+It never transfers money. Live role/JWT and adversarial financial tests
+remain mandatory before enabling any payment or payout.
