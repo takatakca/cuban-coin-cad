@@ -1,0 +1,130 @@
+-- Canada Coin Token — READ-ONLY finance database acceptance gate.
+--
+-- Execute only against the explicitly verified CCT Supabase project:
+--   psql "$CCT_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f scripts/finance-release-preflight.sql
+--
+-- This script does NOT apply schema migrations, mutate balances or read
+-- provider config/secrets. PostgreSQL exits nonzero on any failed assertion.
+-- Run AFTER reviewing and applying all approved migrations in time order.
+-- The SQL checks are a minimum, not a substitute for authorized role/JWT
+-- integration tests, ledger reconciliation and regulatory approval.
+
+BEGIN TRANSACTION READ ONLY;
+
+DO $$
+DECLARE
+  v_ingest regprocedure;
+  v_refund regprocedure;
+  v_purchase regprocedure;
+  v_conversion regprocedure;
+  v_settlement regprocedure;
+  v_auto jsonb;
+  v_pilot_settlements jsonb;
+BEGIN
+  v_ingest := to_regprocedure('public.ingest_payment_webhook(text,text,text,text,jsonb,text,numeric,text)');
+  v_purchase := to_regprocedure('public.purchase_product(uuid,integer,public.token_symbol)');
+  v_conversion := to_regprocedure('public.convert_cct_to_ccpt(numeric,text)');
+  v_settlement := to_regprocedure('public.request_settlement(uuid,public.token_symbol,numeric,public.settlement_destination,jsonb)');
+  v_refund := to_regprocedure('public.request_refund(uuid,numeric,text)');
+
+  IF v_ingest IS NULL OR v_purchase IS NULL OR v_conversion IS NULL
+     OR v_refund IS NULL OR v_settlement IS NULL THEN
+    RAISE EXCEPTION 'CCT finance RPC signature missing — inspect applied migration history';
+  END IF;
+
+  IF has_function_privilege('anon',v_ingest,'EXECUTE')
+     OR has_function_privilege('authenticated',v_ingest,'EXECUTE')
+     OR NOT has_function_privilege('service_role',v_ingest,'EXECUTE') THEN
+    RAISE EXCEPTION 'Critical: signed webhook ingestion RPC is accessible to untrusted clients';
+  END IF;
+
+  IF has_function_privilege('anon',v_purchase,'EXECUTE')
+     OR has_function_privilege('anon',v_conversion,'EXECUTE')
+     OR has_function_privilege('anon',v_refund,'EXECUTE')
+     OR has_function_privilege('anon',v_settlement,'EXECUTE') THEN
+    RAISE EXCEPTION 'Unauthenticated role can invoke a money-moving RPC';
+  END IF;
+
+  IF has_column_privilege('anon','public.payment_providers','config','SELECT')
+     OR has_column_privilege('authenticated','public.payment_providers','config','SELECT') THEN
+    RAISE EXCEPTION 'Provider credentials column accessible to browser users';
+  END IF;
+  IF NOT has_column_privilege('authenticated','public.payment_providers','provider_name','SELECT')
+     OR NOT has_column_privilege('authenticated','public.payment_providers','status','SELECT') THEN
+    RAISE EXCEPTION 'Browser provider status query is broken';
+  END IF;
+
+  IF has_table_privilege('authenticated','public.refunds','INSERT')
+     OR has_column_privilege('authenticated','public.refunds','amount','UPDATE')
+     OR has_column_privilege('authenticated','public.refunds','status','UPDATE') THEN
+    RAISE EXCEPTION 'Refund forgery: clients can directly insert/change amount or status';
+  END IF;
+  IF NOT has_column_privilege('authenticated','public.refunds','merchant_notes','UPDATE') THEN
+    RAISE EXCEPTION 'Merchant refund notes permission missing';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_trigger
+      WHERE tgrelid = 'public.fiat_deposits'::regclass
+        AND tgname = 'trg_cct_deposit_quote'
+        AND NOT tgisinternal
+        AND tgenabled IN ('O','A')
+  ) THEN
+    RAISE EXCEPTION 'Customer deposit quote integrity trigger is missing';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_indexes
+    WHERE schemaname = 'public' AND tablename = 'payment_webhook_events'
+      AND indexname = 'uq_cct_webhook_provider_event'
+  ) OR NOT EXISTS (
+    SELECT 1 FROM pg_indexes
+    WHERE schemaname = 'public' AND tablename = 'token_transactions'
+      AND indexname = 'uq_cct_ledger_one_credit_per_deposit'
+  ) THEN
+    RAISE EXCEPTION 'Signed webhook replay or deposit credit unique index missing';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_indexes
+    WHERE schemaname = 'public' AND tablename = 'settlement_requests'
+      AND indexname = 'uq_cct_settlement_payment_reference'
+  ) OR NOT EXISTS (
+    SELECT 1 FROM pg_indexes
+    WHERE schemaname = 'public' AND tablename = 'refunds'
+      AND indexname = 'uq_cct_one_active_refund_per_order'
+  ) THEN
+    RAISE EXCEPTION 'Payout reference or active refund uniqueness guard missing';
+  END IF;
+
+  SELECT value INTO v_auto FROM public.app_settings
+    WHERE key='auto_confirm_matched_deposits';
+  IF v_auto IS DISTINCT FROM 'false'::jsonb THEN
+    RAISE EXCEPTION 'Auto-confirming customer deposits is not disabled';
+  END IF;
+
+  SELECT value INTO v_pilot_settlements FROM public.platform_settings
+    WHERE key='pilot_settlements_enabled';
+  IF v_pilot_settlements IS DISTINCT FROM 'false'::jsonb THEN
+    RAISE EXCEPTION 'Pilot merchant payouts are not disabled';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.payment_webhook_events
+    WHERE external_event_id IS NOT NULL
+    GROUP BY provider_name, external_event_id HAVING count(*) > 1
+  ) OR EXISTS (
+    SELECT 1 FROM public.token_transactions
+    WHERE related_deposit_id IS NOT NULL AND tx_type='purchase_credit'
+    GROUP BY related_deposit_id HAVING count(*) > 1
+  ) THEN
+    RAISE EXCEPTION 'Duplicate external payment events/deposit credits; reconcile audit ledger';
+  END IF;
+END;
+$$;
+
+SELECT
+  'CCT finance SQL read-only acceptance' AS control,
+  'PASS: required RPC permissions, sensitive columns, indexes, trigger, no-go flags and replay counts' AS result;
+
+ROLLBACK;
