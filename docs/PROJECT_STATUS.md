@@ -30,7 +30,8 @@ Completed in GitHub on 2026-10-14:
   balance/invalid price checks.
 - SQL migrations for event/ledger replay uniqueness, trusted quote validation,
   privileged payment RPC execution restrictions, provider config secrecy, and
-  server-side checkout merchant/KYC/risk enforcement.
+  server-side checkout merchant/KYC/risk enforcement, plus KYC/risk-gated
+  conversion with serialized same-key retries.
 - Fail-closed step-up risk UI; cryptographically random deposit references and
   conversion retry idempotency key.
 - GitHub Actions off-server build, approval-gated Cloudflare pilot job (off by
