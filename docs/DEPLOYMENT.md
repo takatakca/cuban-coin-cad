@@ -61,8 +61,13 @@ For schema changes, always add a new migration via the migration tool.
    concurrent refund requests per original order, enforce verified debit
    token and one active/completed refund per order. Reconcile any existing
    duplicates before deploying.
+9. `20261014194000_financial_client_write_boundary.sql` — repair the
+   prior SECURITY DEFINER guard that mistook `current_user` for a
+   browser identity, revoke direct balance/ledger/order/deposit edits,
+   protect merchant country/status/risk fields, and restrict Twilio
+   `mark_phone_verified` RPC to the service role.
 
-**Do not skip migration 4:** without it the previous SECURITY DEFINER
+**Do not skip migrations 4 and 9:** without migration 4 the previous SECURITY DEFINER
 `ingest_payment_webhook` is potentially callable directly through Supabase
 Data API, outside the signed server route. An Actions build does not apply
 SQL migrations. The linked Supabase management session previously returned
@@ -79,10 +84,13 @@ Run the version-controlled acceptance SQL **only against the verified CCT
 project** with a read-capable privileged database role. This script does not
 change balances or secrets; it returns a failing exit code on missing
 finance RPC permissions, sensitive-column exposure, wrong pilot flags,
-duplicate credits, indexes or trigger:
+unauthorized customer order/wallet writes, Twilio verification bypass,
+duplicate credits, indexes, ledger mismatch, unbacked refunds or merchant
+reserved-funds shortfalls:
 
 ```sh
 psql "$CCT_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f scripts/finance-release-preflight.sql
+psql "$CCT_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f scripts/finance-ledger-reconciliation.sql
 ```
 
 It is an additional gate, not the substitute for real authenticated/anon
@@ -170,3 +178,19 @@ before accepting the deployment. The response explicitly reports
 those separate financial readiness gates require verified CCT Supabase
 access, the read-only SQL preflight and real authenticated test transactions.
 An unverified SHA is NOT proof of a successful rollout.
+
+## GitHub hosted-runner incident (2026-10-14)
+
+Actions run #79 (commit `f394dd78`) was green: 13 security contract
+checks, 3 executable HMAC tests and build. Runs #80-#83 failed in
+approximately 2–3 seconds with **zero steps** and no GitHub runner
+assigned. Their job logs were not retrievable and showed `runner_name=""`.
+No test or application build actually started in these runs. Check GitHub
+Actions account policy/billing/quota, runner availability and service
+incidents before interpreting these failures as source-code test failures.
+Do not bypass CI. A complete new green run is required for the latest SHA.
+
+Do not apply the finance migration or deploy the pilot just because the
+last *older* run is green. CCT-specific Supabase access is not presently
+available through the connected organization, and no live website release
+SHA was verifiable from `canadatoken.ca/api/health`.
