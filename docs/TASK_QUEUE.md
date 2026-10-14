@@ -13,15 +13,15 @@ result has been verified. Avoid duplicating work in open pull requests.
 | P0 | Review settlement/refund/balance double-entry invariants | Settlement+refund SQL hardening committed; actual accounting reconciliation still open | Apply `20261014190000_harden_settlement_reservations.sql`, `20261014191000_harden_refund_accounting.sql`, and `20261014192000_harden_refund_request_idempotency.sql`; verify concurrent requests and accounting |
 | P0 | Connect authorized Supabase project | Blocked: no verified CCT project in connected project list | Listed projects are other TAKATAK verticals; identify the correct CCT project, back up, inspect migration state, then apply approved migrations and run `scripts/finance-release-preflight.sql` |
 | P0 | Get payment provider/financial compliance sign-off | Blocked: external | Counsel, regulatory classification, PSP and Canada–Cuba sanctions clearances |
-| P1 | Verify CI build and financial-security regression tests | Source CI passed at prior HEAD, ongoing | Run `38615741985` succeeded with nine checks/build; verify newest run with 11 checks and no skipped build |
+| P1 | Verify CI build and financial-security regression tests | 13 static + 3 HMAC tests wired in CI; previous successful run confirmed | Run `38623007910` succeeded after HMAC change; verify final HEAD run, including build and crypto tests |
 | P1 | Add server-verified MFA/step-up bound to transaction | Open | OTP/MFA challenge and server-side verification; never trust a checkbox |
 | P1 | Harden conversion RPC concurrency and risk/identity gates | Code committed, database unverified | Apply `20261014185000_harden_cct_conversion.sql`; test same-key parallel calls, changed amount, KYC and risk gates |
 | P1 | Secure audit exports, provider config and server log PII | Open | RLS policies, least privilege, retention and secrets audit |
 | P1 | TAKATAK identity integration | Blocked: tenant/source contract | Add authorized `cct` source in master API with scoped permissions; verify entitlements |
-| P1 | Identify current public site infrastructure/DNS and deployed commit | Blocked: external verification | Live DNS, TLS, origin, runtime, `/health` and release stamp |
-| P1 | Deploy isolated Cloudflare pilot | Blocked: secrets and approval flags | Manual approval, environment variables, deploy logs, release URL + smoke test |
+| P1 | Identify current public site infrastructure/DNS and deployed commit | Health code + commit SHA injection committed, live host unverified | Fetch `/api/health` on actual approved Worker/public hostname, compare exact full `release` SHA to GitHub + TLS/DNS/Workers logs |
+| P1 | Deploy isolated Cloudflare pilot | Blocked: secrets and approval flags | Manual approval, Cloudflare environment credentials, deploy logs, `/api/health` full release SHA verification + smoke test |
 | P1 | Verify UX on phone/tablet/desktop | Open | Accessible navigation, checkout, empty/error/pending states, performance |
-| P2 | Provider-specific native webhook verification adapter | Blocked: provider contract | Signature tests, secure event mapping, duplicate/replay tests |
+| P2 | Provider-specific native webhook verification adapter | Canonical HMAC verifier and retry handling tested; native PSP adapter blocked by provider contract | Verify native PSP signatures before canonical HMAC normalization; real duplicate/conflict tests against migrated CCT database |
 | P2 | Automated merchant balance reconciliation, backup restore | Open | Recompute from ledger, alert on discrepancy, test restore |
 | P2 | Devnet end-to-end Solana payment tests | Open | Non-mainnet wallet, QR and reference signature replay testing |
 | P2 | Customer/merchant bilingual content and support polish | Open | French Canadian + English copy, genuine support flows |
