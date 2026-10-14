@@ -75,33 +75,35 @@ export const adminLogSolanaSync = createServerFn({ method: "POST" })
       token: z.enum(["CCT", "CCPT"]),
       amount: z.number().positive(),
       toAddress: z.string().min(32).max(64),
-      signature: z.string().optional(),
     }).parse,
   )
   .handler(async ({ data, context }) => {
     const { userId } = context;
+    if (NETWORK() !== "devnet") {
+      throw new Error("Only the Solana devnet pilot is supported");
+    }
     // verify admin
     const { data: isAdmin } = await supabaseAdmin
       .from("user_roles").select("role").eq("user_id", userId).eq("role", "admin").maybeSingle();
     if (!isAdmin) throw new Error("Forbidden");
-    const sig = data.signature || `devnet-sim-${Date.now()}`;
-    const explorer = `https://explorer.solana.com/tx/${sig}?cluster=${NETWORK()}`;
+    // This is only an internal *pending request*. No network transaction
+    // was submitted or verified, so never invent a signature/explorer link.
     const { data: id, error } = await supabaseAdmin.rpc("record_solana_transaction" as any, {
       p_user_id: data.targetUserId,
       p_token: data.token,
-      p_signature: sig,
+      p_signature: null,
       p_type: "sync",
       p_amount: data.amount,
       p_from: process.env.SOLANA_TREASURY_PUBLIC_KEY || null,
       p_to: data.toAddress,
-      p_status: data.signature ? "confirmed" : "pending",
-      p_explorer: explorer,
-      p_metadata: { note: "admin devnet sync placeholder" },
+      p_status: "pending",
+      p_explorer: null,
+      p_metadata: { note: "Pending internal devnet sync request; no chain transaction verified" },
     });
     if (error) throw new Error(error.message);
     await supabaseAdmin.from("admin_audit_logs").insert({
       admin_user_id: userId, action: "solana_sync", target_table: "solana_transactions",
       target_id: id as any, details: { token: data.token, amount: data.amount, to: data.toAddress },
     });
-    return { id, explorer };
+    return { id, status: "pending" as const };
   });
