@@ -100,8 +100,11 @@ record response, endpoint/TLS/DNS checks, deployment ID and job URL in
 or ledger infrastructure; separately run authenticated finance SQL
 preflight and PSP verification before accepting real money.
 
-The build job includes 13 financial source-contract checks and three
-cryptographic webhook signature tests. Those do not substitute for
+The build job includes 17 financial source-contract checks and three
+cryptographic webhook signature tests (as of the latest source changes).
+The source tests have **not** been rerun successfully on the latest SHA:
+recent Actions jobs have received no hosted runner and ended before steps
+started. The last confirmed full green build is run #79. Those do not substitute for
 live SQL integration, provider or compliance approvals.
 
 ## Rollback
@@ -118,3 +121,20 @@ Until GitHub environments, Cloudflare permissions, Supabase access, secrets,
 domain routing and regulatory approvals are verified, **no automatic live
 deployment is claimed**. The build workflow is ready to run once GitHub
 accepts it, but its successful execution must be checked in Actions.
+
+## October 14 runner-availability blocker
+
+Latest sampled GitHub Actions run #104 (`38628509306`) ended in
+**failure before any commands started**: zero steps and empty `runner_name`
+in GitHub's job record. Similar behavior occurred in runs #80 onward,
+while #79 previously succeeded. Resolve Actions runner allocation/quota,
+billing, repository policy or platform incident; do not switch to unverified
+manual pushes or claim a new build passed. Once runners return, re-run
+source/security tests and compile the **actual HEAD**.
+
+The financial SQL safety patches are now **11 new migrations** (ending in
+`20261014200000_lock_unverified_solana_confirmation.sql`). Migrate only
+the verified CCT Supabase project after backup, reconcile historic payouts,
+then run both `scripts/finance-release-preflight.sql` and
+`scripts/finance-ledger-reconciliation.sql`. Cloudflare remains gated
+and live finance launch is not authorized.
