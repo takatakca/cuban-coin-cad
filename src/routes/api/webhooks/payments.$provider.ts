@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { isValidWebhookTimestamp, verifyCanonicalPaymentSignature } from "@/lib/payment-signature";
 
 /**
  * Only our trusted payment adapter may call this endpoint. The adapter MUST
@@ -12,7 +13,6 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
  * Do not rely on a provider_name or payload field as authentication.
  */
 const MAX_BODY_BYTES = 64 * 1024;
-const MAX_CLOCK_SKEW_MS = 5 * 60 * 1000;
 
 function json(data: Record<string, unknown>, status: number): Response {
   return Response.json(data, {
@@ -44,7 +44,7 @@ async function verifySignedBody(request: Request, provider: string): Promise<
   if (!/^\d{10}$/.test(timestamp) || !/^sha256=[0-9a-f]{64}$/i.test(signature)) {
     return { ok: false, response: json({ error: "Invalid webhook signature" }, 401) };
   }
-  if (Math.abs(Date.now() - Number(timestamp) * 1000) > MAX_CLOCK_SKEW_MS) {
+  if (!isValidWebhookTimestamp(timestamp)) {
     return { ok: false, response: json({ error: "Expired webhook signature" }, 401) };
   }
 
@@ -53,22 +53,8 @@ async function verifySignedBody(request: Request, provider: string): Promise<
     return { ok: false, response: json({ error: "Payload too large" }, 413) };
   }
 
-  const encoder = new TextEncoder();
-  const key = await crypto.subtle.importKey(
-    "raw",
-    encoder.encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"],
-  );
-  const digest = await crypto.subtle.sign("HMAC", key, encoder.encode(`${timestamp}.${body}`));
-  const expected = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
-  const provided = signature.slice("sha256=".length).toLowerCase();
-
-  // Compare all 64 hex characters rather than short-circuiting at the first difference.
-  let difference = 0;
-  for (let i = 0; i < 64; i++) difference |= expected.charCodeAt(i) ^ provided.charCodeAt(i);
-  if (difference !== 0) {
+  const authenticated = await verifyCanonicalPaymentSignature(secret, timestamp, body, signature);
+  if (!authenticated) {
     return { ok: false, response: json({ error: "Invalid webhook signature" }, 401) };
   }
   return { ok: true, body };
