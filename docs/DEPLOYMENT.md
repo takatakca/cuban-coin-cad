@@ -48,6 +48,10 @@ For schema changes, always add a new migration via the migration tool.
    payment provider configuration JSON.
 5. `20261014185000_harden_cct_conversion.sql` — server-side
    KYC/risk gates and serialized same-key CCT→CCPT idempotency.
+6. `20261014190000_harden_settlement_reservations.sql` — atomic settlement
+   reserve/release checks; no negative administrative holds, no paid-state
+   review replay, unique external payout references. Review historical
+   payout-reference duplicates before applying.
 
 **Do not skip migration 4:** without it the previous SECURITY DEFINER
 `ingest_payment_webhook` is potentially callable directly through Supabase
@@ -57,7 +61,7 @@ permission denied; check project authorization and current migration state
 before executing any DDL.
 
 Do not run live deposits or enable webhook auto-confirm while any migration
-is missing. Independently test malicious role, token, rate and duplicate
+is missing. Independently test malicious role, token, rate, refund, settlement and duplicate
 replay attempts with the database's actual access policies.
 
 ## 4. RLS verification (post-deploy)
