@@ -15,7 +15,7 @@ result has been verified. Avoid duplicating work in open pull requests.
 | P0 | Get payment provider/financial compliance sign-off | Blocked: external | Counsel, regulatory classification, PSP and Canada–Cuba sanctions clearances |
 | P1 | Verify CI build and financial-security regression tests | Source CI success, ongoing with each push | Run `38613772616` succeeded for financial regression step + build; verify final HEAD run as well |
 | P1 | Add server-verified MFA/step-up bound to transaction | Open | OTP/MFA challenge and server-side verification; never trust a checkbox |
-| P1 | Harden conversion RPC concurrency and risk/identity gates | Open | Parallel calls with same/new keys, large amounts, KYC tests |
+| P1 | Harden conversion RPC concurrency and risk/identity gates | Code committed, database unverified | Apply `20261014185000_harden_cct_conversion.sql`; test same-key parallel calls, changed amount, KYC and risk gates |
 | P1 | Secure audit exports, provider config and server log PII | Open | RLS policies, least privilege, retention and secrets audit |
 | P1 | TAKATAK identity integration | Blocked: tenant/source contract | Add authorized `cct` source in master API with scoped permissions; verify entitlements |
 | P1 | Identify current public site infrastructure/DNS and deployed commit | Blocked: external verification | Live DNS, TLS, origin, runtime, `/health` and release stamp |
@@ -38,5 +38,6 @@ Never store service-role or partner signing secrets in `VITE_*` variables.
 Inspect the latest GitHub Actions build/security-regression job for `main`.
 If failed, correct the code/tests and push. Next, inspect the June 2026
 money-moving SQL and strengthen the remaining refund/conversion guards without
-changing the public financial launch state. The Supabase migration rollout
+changing the public financial launch state. The conversion hardening code is
+now committed; verify its SQL deployment and run adversarial tests. The Supabase migration rollout
 cannot proceed until authorized project access is available.
