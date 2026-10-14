@@ -1,3 +1,113 @@
+# Agent handoff — 2026-10-14 continuation (current authoritative state)
+
+> This section supersedes older handoffs preserved below. Code work is
+> committed directly to authorized GitHub `main`; it does not imply live
+> deployment, SQL application or a scheduled background agent.
+
+**Repository / branch:** `takatakca/cuban-coin-cad` / `main`
+**Last verified HEAD before this handoff commit:** `cb58af4ae30bcc593debb875ba1ef8d7508e1cf8`
+**No open PRs or issues** were found during this session.
+
+## Last engineering tasks completed (all pushed)
+
+1. `supabase/migrations/20261014194000_financial_client_write_boundary.sql`:
+   stops browser financial order/ledger/wallet/deposit mutations;
+   fixes SECURITY DEFINER `guard_bypass` checking owner `current_user`
+   instead of the signed JWT caller; guards merchant country/status/risk;
+   restricts Twilio `mark_phone_verified` to server service_role.
+2. `supabase/migrations/20261014195000_debit_paid_merchant_settlements.sql`:
+   uses the merchant held balance and owner wallet debit atomically when
+   recording a verified external paid settlement; adds unique
+   `related_settlement_id` journal link and aborts if historical paid
+   settlements have no matching debit evidence.
+3. `supabase/migrations/20261014200000_lock_unverified_solana_confirmation.sql`:
+   revokes manual, unverified Solana confirmation and authenticated
+   wallet-ownership marking; only service_role can call wallet verifier.
+4. `src/lib/solana-pay.functions.ts`: refuses non-devnet network and
+   disabled pilot flag, limits to active devnet mint and approved merchant;
+   removes server function that marked payments paid by pasted signature.
+   `src/lib/solana.functions.ts` now only records explicitly **pending**
+   sync intents; it no longer fabricates on-chain signatures, explorer
+   links or confirmed chain transactions.
+   `src/components/admin/SolanaTab.tsx` removes manual confirm controls
+   and labels pending sync accurately. These UI changes have NOT passed a
+   fresh build because hosted runners are unavailable.
+5. `scripts/finance-ledger-reconciliation.sql`: read-only PostgreSQL
+   control for wallet balance/journal conservation, nonnegative consumer
+   and merchant balances, refund debit-credit pairing, merchant reserves,
+   customer credit provenance and duplicate buyer-debit detection.
+   Expanded `scripts/finance-release-preflight.sql` to reject exposure
+   of privileged finance/OTP/Solana RPCs, unbacked payout journal and
+   direct browser order/ledger edits.
+6. `tests/security-contracts.test.mjs`: expanded to **17** source-level
+   regressions; `tests/payment-signature.test.ts` still contains 3
+   executable HMAC/expiry/tampering tests. None of the latest changes
+   were successfully built or executed in CI; the last green SHA predates
+   this session's code.
+7. Five canonical documents refreshed:
+   `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`,
+   `docs/AGENT_HANDOFF.md`, `docs/DEPLOYMENT.md`,
+   `docs/DECISIONS.md`, plus `docs/GITHUB_DEPLOYMENT.md`,
+   `WORKLOG.md`.
+
+## GitHub Actions verification and operational error
+
+- Main at the start: `f394dd788cec12b21d5c367b76c54482504f19c4`.
+- Run #79 (`38623753226`) on that exact SHA: **SUCCESS**, with
+  security tests and TanStack Start build; guarded Cloudflare pilot SKIPPED.
+- From runs #80 onward, GitHub Actions has reported workflow **failure
+  before an executor started**. Direct inspection of run #104
+  (`38628509306`) showed `runner_name=""`, **0 steps** and
+  total ~2 seconds, including no compilation/test logs. Job logs could
+  not be retrieved. Root cause unknown (Actions allowance/billing/policy,
+  runner allocation or platform error). These are NOT demonstrated source
+  test failures. Do not invent a green build on new SHA.
+- New pushes still trigger the authorized existing Actions workflow;
+  the guarded Cloudflare pilot job is SKIPPED.
+
+## Actual deployment / required external access
+
+- **GitHub main:** code pushed successfully, not production deployed.
+- **CCT Supabase:** migration access unavailable. Project ref derived
+  from the repository's public URL does NOT match any of the five
+  connected Supabase projects. DO NOT touch other TAKATAK data/projects.
+- **SQL:** all **11** October 14 finance/security migration files are
+  committed but neither applied nor integration-tested. Legacy paid
+  settlements require special accounting review before 19:50 migration.
+- **Live pilot and public domain:** no verified Cloudflare release,
+  no confirmed `canadatoken.ca/api/health` SHA, no DNS changes.
+- **Payment flow:** PSP-native webhook adapter and contract not verified;
+  no production cash transactions, mainnet, approved Cuba redemption or
+  unverified Solana payment confirmation authorized.
+- **Compliance:** FINTRAC/regulatory/PSP/sanctions legal approval and
+  TAKATAK master source entitlement contract still necessary.
+- **Secrets:** no key or credential values are stored in this handoff.
+
+## Next exact action for next agent
+
+1. GET `main` SHA, GitHub Actions latest job steps. Investigate absent
+   runner (Actions allowance/billing/policy) and restore a **green full
+   run of the current SHA** with 17+3 tests and build. Do not repeatedly
+   rerun identical infrastructure-failed jobs without a correction.
+2. Verify owner and permissions of the actual CCT Supabase project.
+   Back up, inspect previous migration state, outstanding duplicate
+   refunds/credits/external payouts and reconcile ledger before any SQL.
+3. Apply 11 queued timestamped migrations on ONLY the verified CCT DB,
+   then run both read-only SQL tests, JWT/anon/adversarial negative tests,
+   and devnet replay/payment/signed OTP verification integration checks.
+4. Implement a real trusted devnet chain transaction verifier, replacing
+   disabled manual confirmation only after it validates network,
+   mint, amount, recipient, reference, commitment and idempotence.
+5. Validate approved deployment environment, runtime secret scope, PSP
+   compliance/finance approval, and guarded Cloudflare pilot. Confirm
+   exact SHA returned from the live `/api/health` and financial database
+   before any public domain routing.
+
+The older handoff remains below as audit history; never copy its older
+commit SHA or completed-state claim without checking current GitHub.
+
+---
+
 # Current agent handoff — 2026-10-14 (newest, authoritative)
 
 > This section supersedes the historical handoff notes below. Always inspect
