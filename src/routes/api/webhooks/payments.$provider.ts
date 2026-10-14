@@ -125,6 +125,37 @@ export const Route = createFileRoute("/api/webhooks/payments/$provider")({
         });
 
         if (error) {
+          // Concurrent HTTP retries hit the UNIQUE(provider_name, event ID)
+          // index. A byte-compatible business event has ALREADY been stored:
+          // acknowledge it without granting a second deposit credit.
+          // Other constraint failures (including duplicate credit attempts
+          // under a DIFFERENT event ID) must never be masked as success.
+          if (error.code === "23505") {
+            const { data: existing, error: lookupError } = await supabaseAdmin
+              .from("payment_webhook_events")
+              .select("id,payload")
+              .eq("provider_name", provider)
+              .eq("external_event_id", eventId)
+              .maybeSingle();
+
+            const previous = existing?.payload;
+            const sameFinancialEvent = !lookupError && previous
+              && !Array.isArray(previous) && typeof previous === "object"
+              && previous.event_id === eventId
+              && previous.event_type === "payment.confirmed"
+              && (previous.reference ?? previous.memo) === reference
+              && previous.amount === amount
+              && (previous.payment_id ?? null) === (paymentId ?? null)
+              && (previous.sender_email ?? null) === (payload.sender_email ?? null);
+            if (sameFinancialEvent && existing) {
+              return json({ status: "duplicate", event_id: existing.id }, 200);
+            }
+            if (existing) {
+              // Same provider ID with changed amount/reference/identity.
+              return json({ error: "Conflicting duplicate payment event" }, 409);
+            }
+          }
+
           // Never expose database error text or sensitive account details.
           console.error("[payments] Verified event ingestion failed", { provider, eventId, code: error.code });
           return json({ error: "Unable to process payment event" }, 500);
