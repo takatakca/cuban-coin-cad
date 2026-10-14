@@ -140,3 +140,14 @@ test("deployment liveness endpoint exposes only the release SHA and avoids fake 
   assert.match(endpoint, /"Cache-Control": "no-store/);
   assert.match(workflow, /VITE_CCT_RELEASE_SHA/);
 });
+
+test("browser cannot mint paid orders, mutate ledger or spoof Twilio phone verification", () => {
+  const sql = read("supabase/migrations/20261014194000_financial_client_write_boundary.sql");
+  assert.match(sql, /auth\.role\(\) = 'service_role'/);
+  assert.match(sql, /NEW\.country := OLD\.country/);
+  assert.match(sql, /REVOKE ALL ON FUNCTION public\.mark_phone_verified\(uuid, text\)[\s\S]*?FROM PUBLIC, anon, authenticated/);
+  assert.match(sql, /GRANT EXECUTE ON FUNCTION public\.mark_phone_verified\(uuid, text\)[\s\S]*?TO service_role/);
+  assert.match(sql, /REVOKE INSERT, UPDATE, DELETE[\s\S]*?public\.orders, public\.order_items,[\s\S]*?public\.wallets, public\.wallet_balances, public\.token_transactions[\s\S]*?FROM PUBLIC, anon, authenticated/);
+  assert.match(sql, /REVOKE UPDATE, DELETE ON TABLE public\.fiat_deposits[\s\S]*?FROM PUBLIC, anon, authenticated/);
+  assert.doesNotMatch(sql, /IF current_user not in \('authenticated','anon'\)/);
+});
