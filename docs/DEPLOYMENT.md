@@ -46,6 +46,8 @@ For schema changes, always add a new migration via the migration tool.
 4. `20261014184000_secure_payment_ingest_permissions.sql` — disallow direct
    client invocation of the privileged webhook RPC and public access to
    payment provider configuration JSON.
+5. `20261014185000_harden_cct_conversion.sql` — server-side
+   KYC/risk gates and serialized same-key CCT→CCPT idempotency.
 
 **Do not skip migration 4:** without it the previous SECURITY DEFINER
 `ingest_payment_webhook` is potentially callable directly through Supabase
