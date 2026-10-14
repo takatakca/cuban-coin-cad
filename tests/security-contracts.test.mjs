@@ -104,3 +104,15 @@ test("concurrent refund requests are serialized and backed by a real purchase", 
   assert.match(sql, /Original payment ledger requires review/);
   assert.match(sql, /REVOKE ALL ON FUNCTION public\.request_refund/);
 });
+
+test("read-only finance acceptance gate checks live ACL, quote, replay and no-go settings", () => {
+  const sql = read("scripts/finance-release-preflight.sql");
+  assert.match(sql, /BEGIN TRANSACTION READ ONLY/);
+  assert.match(sql, /has_function_privilege\('anon',v_ingest,'EXECUTE'\)/);
+  assert.match(sql, /has_column_privilege\('authenticated','public\.payment_providers','config','SELECT'\)/);
+  assert.match(sql, /has_column_privilege\('authenticated','public\.refunds','amount','UPDATE'\)/);
+  assert.match(sql, /trg_cct_deposit_quote/);
+  assert.match(sql, /uq_cct_ledger_one_credit_per_deposit/);
+  assert.match(sql, /uq_cct_one_active_refund_per_order/);
+  assert.match(sql, /v_auto IS DISTINCT FROM 'false'::jsonb/);
+});
