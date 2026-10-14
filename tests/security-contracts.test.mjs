@@ -151,3 +151,17 @@ test("browser cannot mint paid orders, mutate ledger or spoof Twilio phone verif
   assert.match(sql, /REVOKE UPDATE, DELETE ON TABLE public\.fiat_deposits[\s\S]*?FROM PUBLIC, anon, authenticated/);
   assert.doesNotMatch(sql, /IF current_user not in \('authenticated','anon'\)/);
 });
+
+test("read-only financial reconciliation rejects unbacked balances and merchant reserves", () => {
+  const sql = read("scripts/finance-ledger-reconciliation.sql");
+  assert.match(sql, /BEGIN TRANSACTION READ ONLY/);
+  assert.match(sql, /public\.wallet_balances wb[\s\S]*?LEFT JOIN journal j/);
+  assert.match(sql, /wb\.balance IS DISTINCT FROM COALESCE\(j\.expected, 0\)/);
+  assert.match(sql, /balance < 0/);
+  assert.match(sql, /available_balance < 0 OR held_balance < 0 OR pending_balance < 0/);
+  assert.match(sql, /tx_type='refund_credit'/);
+  assert.match(sql, /tx_type='refund_debit'/);
+  assert.match(sql, /purchase_credit' AND related_deposit_id IS NULL/);
+  assert.match(sql, /mb\.held_balance < r\.required_hold/);
+  assert.match(sql, /ROLLBACK/);
+});
