@@ -22,7 +22,8 @@ Build off-server (GitHub Actions, or a developer workstation):
 ```sh
 bun install --frozen-lockfile
 node --test tests/security-contracts.test.mjs
-bun run build
+bun test tests/payment-signature.test.ts
+VITE_CCT_RELEASE_SHA=$(git rev-parse HEAD) bun run build
 ```
 
 The MochaHost shared account must not run the build. GitHub pushes are not
@@ -88,7 +89,7 @@ It is an additional gate, not the substitute for real authenticated/anon
 Supabase Data API tests, concurrent payment attempts, accounting checks or
 financial/legal sign-off. Do not run against an unrelated TAKATAK database.
 
-## 5. RLS verification (post-deploy)
+## 4A. RLS verification (post-deploy)
 
 Run as a freshly-signed-in non-admin user and confirm:
 
@@ -152,3 +153,20 @@ tests", plus the SQL/RLS checks in `docs/TASK_QUEUE.md`. Verify the
 actual Worker URL, public domain routing, and deployed commit SHA before
 claiming release success. Record results in `incident_reports` if anything
 fails. The GitHub pilot remains deliberately gated until approved.
+
+## Live version and liveness verification
+
+After an **authorized** pilot deployment, query the actual Worker host:
+
+```sh
+curl -fsS -H 'Cache-Control: no-cache' https://YOUR-APPROVED-PILOT-HOST/api/health
+```
+
+The response returns `service: canada-coin-token`, `status: ok`, and
+`release` (the `VITE_CCT_RELEASE_SHA` embedded in the build). Compare that
+full SHA with the intended GitHub commit and inspect TLS/DNS/Cloudflare logs
+before accepting the deployment. The response explicitly reports
+`financial_database: not_checked` and `payment_providers: not_checked`;
+those separate financial readiness gates require verified CCT Supabase
+access, the read-only SQL preflight and real authenticated test transactions.
+An unverified SHA is NOT proof of a successful rollout.
