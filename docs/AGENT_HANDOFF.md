@@ -34,6 +34,10 @@ Hardened financial authorization in GitHub source:
   overcredit, paid-state replay and reused external payout references.
   This is committed but **not applied**. Financial ledger reconciliation
   remains an independent required task.
+- New refund migration `20261014191000_harden_refund_accounting.sql`
+  limits direct user/merchant refund writes and prevents unbacked credits
+  after validating the original order/token and merchant liquidity.
+  Ninth static security regression included; migration **not applied**.
 - Kept previous October 2026 replay/quote migrations and signed server
   webhook handler intact.
 - Created `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`,
@@ -89,6 +93,10 @@ repair code/tests; commit to `main` without force-push.
   same settlement migration hardened further against paid-state replay
 - `02e3b9ddc9d3da899e8efd8bd87bce9d696ba39a`:
   `tests/security-contracts.test.mjs` (8th settlement regression test)
+- `96c7da31415183e4bd5ad978738d4568fc0f34ca`:
+  `supabase/migrations/20261014191000_harden_refund_accounting.sql`
+- `b4c549309f6949eaaee144157d06d4fe4c87ecc4`:
+  `tests/security-contracts.test.mjs` (9th refund regression test)
 - Later documentation commits: `PROJECT_STATUS.md`,
   `TASK_QUEUE.md`, `DECISIONS.md`, `DEPLOYMENT.md`, `AGENTS.md`,
   and this handoff. Recheck current `main` SHA.
@@ -113,7 +121,7 @@ Do not declare production ready, alter public DNS or switch on
 1. Authorized access to the correct Supabase project with permission to
    inspect schema, migration history, security advisors and apply vetted
    migrations. First inspect for duplicate ledger entries; preserve audit
-   records. Apply the six new migrations in timestamp order, then verify
+   records. Apply the seven new migrations in timestamp order, then verify
    unauthenticated RPC/config denial and authenticated checkout edge cases.
 2. Cloudflare account scope and GitHub environment `cct-pilot` secrets;
    both opt-in deployment approval variables and appropriate compliance
@@ -133,7 +141,7 @@ Do not declare production ready, alter public DNS or switch on
 3. Then inspect refund/settlement and accounting race conditions and add tests
    without enabling real-money flows.
 4. If authorized Supabase access becomes available, inspect migration
-   history, validate backup, apply the six queued finance migrations,
+   history, validate backup, apply the seven queued finance migrations,
    and test RLS, replay rejection, quote tampering, CA/CU routing,
    elevated-risk rejection and settlement accounting.
 5. Update `WORKLOG.md`, `docs/PROJECT_STATUS.md`,
