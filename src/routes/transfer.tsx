@@ -107,11 +107,14 @@ function Transfer() {
   const product = useMemo(() => products.find((p) => p.id === productId) ?? null, [products, productId]);
   const numericAmount = Number(amount) || 0;
   const payAmount = intent === "pay" ? Number(product?.price_cct ?? 0) : numericAmount;
+  // Merchant country determines the token; unknown destinations are not eligible.
+  const paymentToken = product?.merchants?.country === "CU" ? "CCPT" : product?.merchants?.country === "CA" ? "CCT" : null;
 
   async function runRiskCheck() {
     setRisk(null);
     setStepUpAck(false);
-    const token = intent === "pay" ? "CCPT" : "CCT";
+    const token = intent === "pay" ? paymentToken : "CCT";
+    if (!token) return toast.error("This merchant payment currency is not supported.");
     const { data, error } = await supabase.rpc("assess_transaction_risk", {
       p_transaction_type: intent ?? "unknown",
       p_amount: payAmount,
@@ -142,7 +145,12 @@ function Transfer() {
       if (numericAmount <= 0) return toast.error("Enter an amount greater than zero.");
       if (numericAmount > balances.CCT) return toast.error("That's more than your available CCT balance.");
     }
-    if (intent === "pay" && !product) return toast.error("Choose what you're paying for.");
+    if (intent === "pay") {
+      if (!product) return toast.error("Choose what you're paying for.");
+      if (!paymentToken) return toast.error("This merchant payment currency is not supported.");
+      if (!Number.isFinite(payAmount) || payAmount <= 0) return toast.error("This listing has no valid price.");
+      if (payAmount > balances[paymentToken]) return toast.error(`You don't have enough ${paymentToken} to pay this merchant.`);
+    }
     setStep(4);
     void runRiskCheck();
   }
@@ -175,18 +183,18 @@ function Transfer() {
         });
         if (error) throw error;
         setReceipt({ title: "Conversion completed", amount: numericAmount, token: "CCT → CCPT", ref: shortRef(key, "CNV") });
-      } else if (intent === "pay" && product) {
+      } else if (intent === "pay" && product && paymentToken) {
         const { data, error } = await supabase.rpc("purchase_product", {
           p_product_id: product.id,
           p_quantity: 1,
-          p_token: "CCPT",
+          p_token: paymentToken,
         } as never);
         if (error) throw error;
         const orderId = typeof data === "string" ? data : undefined;
         setReceipt({
           title: "Payment submitted",
           amount: Number(product.price_cct),
-          token: "CCPT",
+          token: paymentToken,
           ref: shortRef(orderId, "ORD"),
           activityId: orderId ? `order_${orderId}` : undefined,
         });
@@ -199,7 +207,7 @@ function Transfer() {
     }
   }
 
-  const summaryToken = intent === "convert" ? "CCT" : "CCPT";
+  const summaryToken = intent === "convert" ? "CCT" : paymentToken ?? "CCT";
   const available = summaryToken === "CCT" ? balances.CCT : balances.CCPT;
   const riskCopy = risk ? riskLanguage(risk.decision) : null;
 
@@ -330,13 +338,17 @@ function Transfer() {
                                 </span>
                               </span>
                               <span className="cc-num shrink-0 text-sm font-semibold">
-                                {formatToken(p.price_cct, "CCPT")}
+                                {formatToken(p.price_cct, p.merchants?.country === "CU" ? "CCPT" : "CCT")}
                               </span>
                             </button>
                           ))}
                         </div>
                       )}
-                      <p className="mt-3 text-xs text-muted-foreground">Available {formatToken(balances.CCPT, "CCPT")}</p>
+                      <p className="mt-3 text-xs text-muted-foreground">
+                         {paymentToken
+                           ? `Available ${formatToken(balances[paymentToken], paymentToken)}`
+                           : "Select a merchant to view your available payment balance."}
+                       </p>
                     </>
                   ) : (
                     <div className="text-sm">
@@ -362,8 +374,8 @@ function Transfer() {
                   busy={busy}
                   confirmLabel={intent === "convert" ? "Confirm conversion" : "Confirm payment"}
                   details={{
-                    youSend: { amount: payAmount, token: intent === "convert" ? "CCT" : "CCPT" },
-                    theyReceive: { amount: payAmount, token: "CCPT" },
+                    youSend: { amount: payAmount, token: intent === "convert" ? "CCT" : paymentToken ?? "CCT" },
+                    theyReceive: { amount: payAmount, token: intent === "convert" ? "CCPT" : paymentToken ?? "CCT" },
                     counterparty: intent === "pay" ? product?.merchants?.business_name : undefined,
                     counterpartyVerified: intent === "pay",
                     reference: shortRef(productId ?? user?.id, intent === "convert" ? "CNV" : "PAY"),
