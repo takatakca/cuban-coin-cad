@@ -113,6 +113,27 @@ BEGIN
     RAISE EXCEPTION 'Payout reference or active refund uniqueness guard missing';
   END IF;
 
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_indexes
+    WHERE schemaname='public' AND tablename='token_transactions'
+      AND indexname='uq_cct_one_wallet_debit_per_settlement'
+  ) THEN
+    RAISE EXCEPTION 'One-debit-per-paid-merchant-settlement guard missing';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.settlement_requests s
+    WHERE s.status='paid'
+      AND NOT EXISTS (
+        SELECT 1 FROM public.token_transactions t
+        WHERE t.related_settlement_id=s.id
+          AND t.token=s.token_symbol AND t.amount=-s.approved_amount
+          AND t.tx_type='adjustment'
+      )
+  ) THEN
+    RAISE EXCEPTION 'Paid merchant settlement has no exact external-payout wallet debit';
+  END IF;
+
   SELECT value INTO v_auto FROM public.app_settings
     WHERE key='auto_confirm_matched_deposits';
   IF v_auto IS DISTINCT FROM 'false'::jsonb THEN
