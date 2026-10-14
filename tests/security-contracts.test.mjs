@@ -57,3 +57,13 @@ test("transaction UI refuses unverified step-up and routes Canadian payments to 
   assert.match(transfer, /risk\.decision !== "allow"/);
   assert.match(review, /const blocked = risk\?\.decision !== "allow"/);
 });
+
+test("conversion requires KYC and serializes same idempotency key", () => {
+  const sql = read("supabase/migrations/20261014185000_harden_cct_conversion.sql");
+  assert.match(sql, /pg_advisory_xact_lock/);
+  assert.match(sql, /Idempotency key already used for another amount/);
+  assert.match(sql, /v_kyc\.status <> 'approved'/);
+  assert.match(sql, /public\.assess_transaction_risk\(/);
+  assert.match(sql, /v_decision IS DISTINCT FROM 'allow'/);
+  assert.match(sql, /REVOKE ALL ON FUNCTION public\.convert_cct_to_ccpt\(numeric, text\) FROM PUBLIC, anon/);
+});
