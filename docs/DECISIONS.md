@@ -1,0 +1,68 @@
+# Canada Coin Token — Architecture decision record
+
+Decision dates: 2026-10-14. These are source-level product decisions,
+not evidence of financial-provider approvals or live infrastructure changes.
+
+## ADR-001 — GitHub source of truth
+
+Continue existing `takatakca/cuban-coin-cad` from `main`. Do not
+overwrite from an unsynchronized Lovable preview. Existing customer/merchant
+screens remain separate from the GROUPE TAKATAK dashboard.
+
+## ADR-002 — Closed-loop credit before public crypto
+
+The pilot is a merchant-restricted internal CCT/CCPT ledger, not a public
+exchange. Canada merchant purchases use CCT; authorized Cuban merchant
+purchases use CCPT. No public liquidity, speculative listing, mainnet launch,
+Canada cash-out or unapproved Cuba redemption without legal and operational
+approval. Solana remains devnet-only during the pilot.
+
+## ADR-003 — Database decides money and permissions
+
+Browser input is untrusted. The checkout RPC decides token from the approved
+merchant's country and enforces verified KYC, risk decision, permitted country,
+validated price and sufficient balance in a single PostgreSQL transaction.
+Direct API calls must have the same checks as the UI. Admin-only roles are
+validated via server/RLS, not from user-editable JWT metadata.
+
+## ADR-004 — Payment provider signature boundary
+
+Native payment-provider events must first pass native signature verification
+in an authorized backend adapter. Only that adapter may send an HMAC-SHA256
+canonical event to the CCT server route. CCT verifies the exact raw JSON,
+timestamp and server secret before calling the privileged ingestion RPC.
+PostgreSQL limits that SECURITY DEFINER ingestion RPC to `service_role` and
+enforces unique provider event IDs and unique deposit credits.
+
+**Security rollout caveat:** these SQL restrictions are in source control
+only until authorized migrations are applied. Default auto-confirm remains OFF.
+
+## ADR-005 — Sensitive configuration is not a public table field
+
+Browser users can query the provider's published `provider_name` and
+`status` but not `config`, which may contain a signing secret. Shared
+server secrets belong in runtime secret stores. No GitHub files should contain
+private signing keys.
+
+## ADR-006 — Deployment is gated and verifiable
+
+The existing server targets Cloudflare Workers/TanStack Start, not a static
+SPA on cPanel. CI builds off-server, using the committed lockfile. A pilot
+Worker deployment is disabled unless explicit GitHub environment flags and
+credentials are configured. `canadatoken.ca` DNS is never automatically
+changed by the pilot job. Production deployment requires demonstrable build,
+runtime, financial controls and independent public endpoint checks.
+
+## ADR-007 — TAKATAK integration by scoped contract only
+
+TAKATAK is the central identity authority, but product data and navigation
+stay separated. Integrate via approved source-application APIs, signed
+requests and explicit product entitlements. Until the `cct` source/client
+is authorized by master API governance, do not invent cross-application
+customer identities or connect directly to the master database.
+
+## ADR-008 — Verified MFA, not checkbox acknowledgement
+
+An elevated-risk transaction must fail closed unless a real server-verified
+step-up flow exists and is cryptographically/session-bound to the pending
+transaction. A checkbox alone is never authentication.
