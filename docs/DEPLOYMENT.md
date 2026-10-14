@@ -209,3 +209,33 @@ Do not apply the finance migration or deploy the pilot just because the
 last *older* run is green. CCT-specific Supabase access is not presently
 available through the connected organization, and no live website release
 SHA was verifiable from `canadatoken.ca/api/health`.
+
+---
+
+## Latest unapplied migration corrections and CI owner check
+
+The following **existing, unapplied** files have additional safeguards.
+They are not new migration numbers; the total remains 11:
+
+- `20261014183000_harden_marketplace_checkout.sql`: abort on missing
+  merchant wallet; no unbacked merchant available balance.
+- `20261014184000_secure_payment_ingest_permissions.sql`: remove
+  legacy SELECT-column grants before granting status/name only.
+- `20261014185000_harden_cct_conversion.sql`: serialize all conversions
+  per user, not merely per idempotency key, to enforce daily limits.
+- `20261014190000_harden_settlement_reservations.sql`: prohibit Canadian
+  bank-transfer cash-out.
+- `scripts/finance-ledger-reconciliation.sql`: require balanced marketplace
+  debit/credit journal pair per order and token.
+
+CI execution is still **blocked before the runner starts**; source changes
+have not received a recent production build. Run #117
+(`38629867221`) failed with zero steps and empty runner assignment.
+The GitHub account owner should examine billing/payment validity,
+Actions quotas/budgets and Actions policy; GitHub's official billing
+guide: https://docs.github.com/en/billing/concepts/product-billing/github-actions.
+No additional automatic retry of identical infrastructure failures is a
+substitute for correcting the owner account's billing/runner issue.
+After resolution, rerun the complete security test and build workflow for
+the latest `main` SHA. Then and ONLY after verified SQL permissions,
+backups, reconciliation, PSP/regulatory approvals, attempt the gated pilot.
