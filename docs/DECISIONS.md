@@ -75,3 +75,16 @@ same key cannot be reused for a different amount. The credit conversion
 configuration must explicitly enable the operation, and a configured
 maximum daily conversion is required. This is committed source logic only
 until authorized database migration and tests are complete.
+
+## ADR-010 — Settlement reserves cannot be spent twice
+
+Customer-to-merchant receipt and manual merchant payout settlement are
+different operations. Requested settlement amounts move atomically from
+available to held, with a row lock and sufficient-balance predicate.
+Negative holds/releases are forbidden. Partial approval releases only the
+unapproved difference, so rejection can return only the still-reserved
+approved amount. Paid/rejected/approved settlements may not be rewound
+into a review state. Payout completion requires a real external reference
+and full held reservation; references must be unique. Manual releases
+cannot touch funds reserved by pending approved settlement requests.
+These guards are committed migrations awaiting authorized database rollout.
