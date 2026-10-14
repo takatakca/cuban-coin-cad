@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { supabase } from "@/integrations/supabase/client";
 import { useServerFn } from "@tanstack/react-start";
 import { adminLogSolanaSync } from "@/lib/solana.functions";
-import { adminConfirmSolanaPayment, adminMarkSolanaPayment } from "@/lib/solana-pay.functions";
+import { adminMarkSolanaPayment } from "@/lib/solana-pay.functions";
 import { toast } from "sonner";
 import { AlertTriangle, ExternalLink } from "lucide-react";
 
@@ -18,11 +18,9 @@ export function SolanaTab() {
   const [txs, setTxs] = useState<any[]>([]);
   const [payments, setPayments] = useState<any[]>([]);
   const [paymentFilter, setPaymentFilter] = useState<string>("all");
-  const [sigInputs, setSigInputs] = useState<Record<string, string>>({});
   const [form, setForm] = useState({ token: "CCT", mint: "", decimals: 9, authority: "", metadata: "", status: "active" });
   const [sync, setSync] = useState({ user: "", token: "CCT", amount: 0, to: "" });
   const syncFn = useServerFn(adminLogSolanaSync);
-  const confirmPayFn = useServerFn(adminConfirmSolanaPayment);
   const markPayFn = useServerFn(adminMarkSolanaPayment);
 
   async function load() {
@@ -39,15 +37,6 @@ export function SolanaTab() {
   }
   useEffect(() => { load(); }, []);
 
-  async function confirmPayment(id: string) {
-    const sig = (sigInputs[id] ?? "").trim();
-    if (!sig) return toast.error("Enter a transaction signature");
-    try {
-      await confirmPayFn({ data: { requestId: id, signature: sig, overrideExpiry: true } });
-      toast.success("Payment confirmed");
-      load();
-    } catch (e: any) { toast.error(e.message); }
-  }
   async function markPayment(id: string, status: "failed" | "expired") {
     try {
       await markPayFn({ data: { requestId: id, status } });
@@ -82,9 +71,8 @@ export function SolanaTab() {
   async function logSync() {
     if (!sync.user || !sync.to || !sync.amount) return toast.error("Fill all fields");
     try {
-      const r = await syncFn({ data: { targetUserId: sync.user, token: sync.token as any, amount: Number(sync.amount), toAddress: sync.to } });
-      toast.success("Devnet sync recorded");
-      window.open(r.explorer, "_blank");
+      await syncFn({ data: { targetUserId: sync.user, token: sync.token as any, amount: Number(sync.amount), toAddress: sync.to } });
+      toast.success("Pending devnet sync request recorded. No on-chain transfer has been verified.");
       setSync({ user: "", token: "CCT", amount: 0, to: "" });
       load();
     } catch (e: any) { toast.error(e.message); }
@@ -159,6 +147,7 @@ export function SolanaTab() {
             </SelectContent>
           </Select>
         </div>
+        <p className="text-xs text-muted-foreground mb-3">Manual confirmation is disabled until a real devnet on-chain verifier is integrated. A request is not proof of payment.</p>
         <div className="space-y-3 text-sm">
           {payments.length === 0 && <div className="text-muted-foreground">No payment requests.</div>}
           {payments.filter((p) => paymentFilter === "all" || p.status === paymentFilter).map((p) => (
@@ -184,12 +173,6 @@ export function SolanaTab() {
               )}
               {p.status !== "confirmed" && (
                 <div className="flex gap-2 pt-2">
-                  <Input
-                    placeholder="Transaction signature"
-                    value={sigInputs[p.id] ?? ""}
-                    onChange={(e) => setSigInputs({ ...sigInputs, [p.id]: e.target.value })}
-                  />
-                  <Button size="sm" onClick={() => confirmPayment(p.id)}>Confirm</Button>
                   <Button size="sm" variant="outline" onClick={() => markPayment(p.id, "failed")}>Fail</Button>
                   <Button size="sm" variant="outline" onClick={() => markPayment(p.id, "expired")}>Expire</Button>
                 </div>
@@ -218,8 +201,8 @@ export function SolanaTab() {
       </Card>
 
       <Card className="p-6 space-y-3">
-        <h3 className="font-semibold">Devnet sync placeholder (admin)</h3>
-        <p className="text-sm text-muted-foreground">Records a `sync` transaction in solana_transactions. Does not touch the internal ledger.</p>
+        <h3 className="font-semibold">Record pending devnet sync (admin)</h3>
+        <p className="text-sm text-muted-foreground">Creates an internal pending sync record only; no transfer is broadcast, no blockchain signature is fabricated, and the internal ledger is unchanged.</p>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <div className="col-span-2"><Label>User ID</Label><Input value={sync.user} onChange={(e) => setSync({ ...sync, user: e.target.value })} placeholder="uuid" /></div>
           <div><Label>Token</Label>
@@ -231,7 +214,7 @@ export function SolanaTab() {
           <div><Label>Amount</Label><Input type="number" value={sync.amount} onChange={(e) => setSync({ ...sync, amount: Number(e.target.value) })} /></div>
           <div className="col-span-2"><Label>To address (Phantom)</Label><Input value={sync.to} onChange={(e) => setSync({ ...sync, to: e.target.value })} /></div>
         </div>
-        <Button onClick={logSync}>Record devnet sync</Button>
+        <Button onClick={logSync}>Record pending sync</Button>
       </Card>
 
       <Card className="p-6">
