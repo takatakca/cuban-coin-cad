@@ -8,7 +8,7 @@ This guide prepares an internal pilot, not a public financial launch.
 
 ## 1. Pre-flight
 
-- [ ] All Phase 1–10 migrations applied (see `supabase/migrations/`).
+- [ ] Existing migrations AND October 2026 finance-security migrations applied in timestamp order (see `supabase/migrations/`).
 - [ ] `docs/ENVIRONMENT_SETUP.md` variables present in the target
       environment.
 - [ ] `docs/PRODUCTION_READINESS.md` checklist completed.
@@ -21,6 +21,7 @@ Build off-server (GitHub Actions, or a developer workstation):
 
 ```sh
 bun install --frozen-lockfile
+node --test tests/security-contracts.test.mjs
 bun run build
 ```
 
@@ -33,6 +34,29 @@ followed by health checks can establish that. See `GITHUB_DEPLOYMENT.md`.
 Migrations under `supabase/migrations/` are timestamp-ordered. Apply in
 order; never edit a migration that has already been applied to production.
 For schema changes, always add a new migration via the migration tool.
+
+**Critical new migration sequence, committed but not confirmed applied:**
+
+1. `20261014180000_payment_webhook_replay_protection.sql` — duplicate
+   event and deposit-credit uniqueness. Reconcile existing duplicates first.
+2. `20261014181000_enforce_deposit_quote.sql` — server database validation
+   of customer fiat/CCT quotes.
+3. `20261014183000_harden_marketplace_checkout.sql` — merchant-country token
+   enforcement, KYC/risk and role restrictions inside checkout RPC.
+4. `20261014184000_secure_payment_ingest_permissions.sql` — disallow direct
+   client invocation of the privileged webhook RPC and public access to
+   payment provider configuration JSON.
+
+**Do not skip migration 4:** without it the previous SECURITY DEFINER
+`ingest_payment_webhook` is potentially callable directly through Supabase
+Data API, outside the signed server route. An Actions build does not apply
+SQL migrations. The linked Supabase management session previously returned
+permission denied; check project authorization and current migration state
+before executing any DDL.
+
+Do not run live deposits or enable webhook auto-confirm while any migration
+is missing. Independently test malicious role, token, rate and duplicate
+replay attempts with the database's actual access policies.
 
 ## 4. RLS verification (post-deploy)
 
@@ -94,4 +118,7 @@ pilot starts.
 ## 10. Post-deploy smoke test
 
 Run the acceptance tests in `docs/RC1_REPORT.md` section "Acceptance
-tests". Record results in `incident_reports` if anything fails.
+tests", plus the SQL/RLS checks in `docs/TASK_QUEUE.md`. Verify the
+actual Worker URL, public domain routing, and deployed commit SHA before
+claiming release success. Record results in `incident_reports` if anything
+fails. The GitHub pilot remains deliberately gated until approved.
