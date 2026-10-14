@@ -166,3 +166,36 @@ Actions jobs #80–#83 finished unsuccessfully with no runner and no steps;
 no application/test command was executed and logs were unavailable. Diagnose
 GitHub Actions runner/billing/permissions before changing code based on
 unsubstantiated build errors. Current SHA needs a fresh green end-to-end CI.
+
+---
+
+## ADR-019 — Browser financial table writes are not authority
+
+Postgres RLS and GRANT checks must both deny direct user mutation of
+financial orders, wallet balances, ledger entries and settled deposit state.
+The former SECURITY DEFINER `guard_bypass()` used `current_user`, which
+evaluates as its owner. New `auth.role()`/role-aware checks and restricted
+Twilio server grants are committed, pending actual database acceptance tests.
+
+## ADR-020 — External merchant settlements are ledger debits
+
+An approved external payout marked paid must atomically reduce
+merchant held reserves, reduce the owner's token wallet balance and append a
+single uniquely linked journal debit. An unaudited previous paid settlement
+without debit proof is a migration blocker; there must never be a silent
+historical balance adjustment to make the release pass.
+
+## ADR-021 — Never simulate a Solana confirmation
+
+Mainnet and payment confirmation remain disabled. A user-provided signature
+cannot mark an order paid until backend RPC verification checks devnet chain,
+mint, amount, recipient, reference and finality. Administrative pending
+sync records contain no invented signature/explorer link and do not imply
+a transfer was broadcast. Sensitive wallet verification is service-role only.
+
+## ADR-022 — CI runner outage is a separate blocker
+
+Actions #79 confirmed the previous code built. Recent new runs recorded failure
+without any runner allocated, with empty job steps and no logs. This is not
+evidence of a failed security test or build on the latest SHA. Fix external
+runner availability/policy, and require a fresh successful build before pilot.
