@@ -26,8 +26,8 @@ After `WORKLOG.md`, read `docs/AGENT_HANDOFF.md` and
 `docs/DECISIONS.md`.
 
 An agent must not mistake a passing build for a production deployment.
-This financial product cannot accept live payment webhooks until the four
-October 2026 security migrations, provider-native signature verification
+This financial product cannot accept live payments or payouts until all
+October 2026 financial-security migrations, provider-native signature verification
 and required regulatory/PSP approvals are confirmed. Do not circumvent
 RLS, allow unauthenticated privileged RPCs, expose provider config/secrets,
 enable mainnet/public trading, or bypass the TAKATAK master identity
