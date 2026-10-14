@@ -1,3 +1,101 @@
+# CCT agent handoff — latest 2026-10-14 source audit
+
+**Repository:** `takatakca/cuban-coin-cad`, authorized publication branch `main`.
+**Verified HEAD before this handoff edit:** `2c059487fb1e270e11e82fbc66e560325aa8f223`.
+The handoff and final WORKLOG edits advance the commit; read the current
+`main` SHA before making the next change.
+
+## Last task completed / modified code
+
+1. Fixed unapplied checkout migration
+   `supabase/migrations/20261014183000_harden_marketplace_checkout.sql`:
+   missing merchant wallet now aborts the entire transaction, preventing a
+   customer debit without an offsetting merchant token journal credit.
+2. Fixed unapplied conversion migration
+   `supabase/migrations/20261014185000_harden_cct_conversion.sql`:
+   transaction-scoped per-user advisory locking now serializes different
+   idempotency keys before daily conversion limits and balances are read.
+3. Fixed unapplied settlement migration
+   `supabase/migrations/20261014190000_harden_settlement_reservations.sql`:
+   Canadian bank-transfer cash-out is rejected; only authorized closed-loop
+   `internal_credit` is eligible during the pilot.
+4. Fixed unapplied financial provider migration
+   `supabase/migrations/20261014184000_secure_payment_ingest_permissions.sql`:
+   explicitly revoke the historic provider SELECT column grants
+   (`id,provider_name,status,created_at,updated_at`) before granting
+   only `provider_name,status`.
+5. Updated `scripts/finance-release-preflight.sql` to detect unwanted
+   older provider metadata ACLs. Updated
+   `scripts/finance-ledger-reconciliation.sql` to fail when a buyer spend
+   lacks exactly one equal, same-token merchant receipt or a merchant
+   receipt lacks its matching debit. Updated
+   `tests/security-contracts.test.mjs` with regression assertions.
+6. Updated `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`,
+   `docs/DECISIONS.md`, `docs/DEPLOYMENT.md`,
+   this `docs/AGENT_HANDOFF.md`, and `WORKLOG.md` to preserve this
+   continuation. No prior released migration or live data was overwritten.
+
+## Verification actually performed
+
+- GitHub commits/branch and open PRs/issues read; no open PRs/issues at
+  the start of this session.
+- GitHub API retrieved the exact three SQL migration sources and checked
+  six relevant properties (fail-closed missing seller wallet, ledger credit,
+  serialized per-user conversion limit, cap calculation, CA no-cashout and
+  pilot settlement off): **all six source-presence checks passed**.
+  These are NOT live transaction tests.
+- Source-contract assertions updated, but CI cannot execute. Workflow
+  #121 (`38630022312`), at the pre-handoff HEAD, returned **failure**
+  with `runner_name=""` and **zero job steps**. No test/build started.
+  The last green Actions build is workflow #79
+  (`38623753226`) at prior SHA `f394dd788cec12b21d5c367b76c54482504f19c4`.
+- Rechecked connected Supabase project listing: 5 accessible projects;
+  the CCT URL ref in repository config matches **none**.
+- Public `canadatoken.ca` and `/api/health` were not accessible to the
+  current external lookup, so live origin/deployed SHA remain unverified.
+- GitHub Actions billing documentation was reviewed; account payment,
+  allowance, runner availability or repository Actions policy may be
+  involved. The exact billing cause has NOT been verified.
+
+## Actual production / external blockers
+
+**Code pushed to main; latest build unverified; no finance migrations
+deployed or executed.** The eleven existing October 2026 security
+migration files remain pending; the source changes above edit only
+previously **unapplied** migration files. The CCT Supabase project must be
+made accessible and identity verified before any schema write. No access
+or credentials for a verified Cloudflare pilot or `canadatoken.ca`
+deployment were established. FINTRAC/regulatory, PSP-native webhook
+signature adapter, sanctions and TAKATAK entitlement contract remain
+independent release gates. Do not activate cash-outs, public trading,
+mainnet, automatic deposit confirmation, or manual Solana paid state.
+
+## Currently in progress / exact next action
+
+1. Owner of `takatakca` checks
+   `https://github.com/settings/billing` (relevant billed account),
+   payment method, Actions usage/budget and runner allocation. If necessary
+   contact GitHub Support with run #121 and its no-runner evidence.
+   Once corrected, run the existing `main` workflow and verify its
+   `node --test`, `bun test` and `bun run build` steps.
+2. Authorized finance admin finds/proves the CCT Supabase project identity,
+   backs up data, compares migration history/schema, and reviews historical
+   duplicate credits and merchant payouts.
+3. Apply the eleven queued SQL migrations in order ONLY to that verified
+   CCT database, run `scripts/finance-release-preflight.sql`,
+   `scripts/finance-ledger-reconciliation.sql`, and JWT/anon negative
+   tests including missing merchant wallet and different-key daily limit
+   concurrency. Stop if any discrepancy exists.
+4. Complete required strong auth/PSP/real Solana devnet verification,
+   regulatory signoff and isolated pilot. Confirm actual Worker URL,
+   `/api/health` full deployed SHA, SSL/DNS and end-to-end financial
+   integrity before public rollout.
+5. Update all five canonical docs and `WORKLOG.md` with actual outcomes.
+   Do not claim asynchronous work or a future auto-resume without an
+   externally configured, explicitly authorized orchestrator.
+
+---
+
 # Agent handoff — 2026-10-14 continuation (current authoritative state)
 
 > This section supersedes older handoffs preserved below. Code work is
