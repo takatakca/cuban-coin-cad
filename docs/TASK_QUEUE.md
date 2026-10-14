@@ -13,7 +13,7 @@ result has been verified. Avoid duplicating work in open pull requests.
 | P0 | Review settlement/refund/balance double-entry invariants | Open | Independent accounting reconciliation and adversarial tests before accepting funds |
 | P0 | Connect authorized Supabase project | Blocked: permission denied | Read migrations and advisors; backup; apply approved migrations; run RLS/SQL checks |
 | P0 | Get payment provider/financial compliance sign-off | Blocked: external | Counsel, regulatory classification, PSP and Canada–Cuba sanctions clearances |
-| P1 | Verify CI build and financial-security regression tests | In progress via GitHub Actions | Final `main` run concludes success; inspect failed logs and fix any regression |
+| P1 | Verify CI build and financial-security regression tests | Source CI success, ongoing with each push | Run `38613772616` succeeded for financial regression step + build; verify final HEAD run as well |
 | P1 | Add server-verified MFA/step-up bound to transaction | Open | OTP/MFA challenge and server-side verification; never trust a checkbox |
 | P1 | Harden conversion RPC concurrency and risk/identity gates | Open | Parallel calls with same/new keys, large amounts, KYC tests |
 | P1 | Secure audit exports, provider config and server log PII | Open | RLS policies, least privilege, retention and secrets audit |
