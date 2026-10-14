@@ -1,0 +1,59 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf8");
+
+test("webhook authenticates raw body before service-role RPC", () => {
+  const route = read("src/routes/api/webhooks/payments.$provider.ts");
+  const signature = route.indexOf("const verified = await verifySignedBody(request, provider)");
+  const ingest = route.indexOf('.rpc("ingest_payment_webhook"');
+  assert.ok(signature !== -1 && ingest > signature, "Signature must precede privileged ingestion");
+  assert.match(route, /HMAC/);
+  assert.match(route, /MAX_CLOCK_SKEW_MS\s*=\s*5\s*\*\s*60\s*\*\s*1000/);
+  assert.match(route, /PAYMENT_WEBHOOK_SECRET_/);
+  assert.match(route, /payload\.event_type\s*!==\s*"payment\.confirmed"/);
+});
+
+test("payment RPC can only be called by service role", () => {
+  const sql = read("supabase/migrations/20261014184000_secure_payment_ingest_permissions.sql");
+  assert.match(sql, /REVOKE ALL ON FUNCTION public\.ingest_payment_webhook\([\s\S]*?FROM PUBLIC, anon, authenticated;/i);
+  assert.match(sql, /GRANT EXECUTE ON FUNCTION public\.ingest_payment_webhook\([\s\S]*?TO service_role;/i);
+  assert.match(sql, /REVOKE SELECT ON TABLE public\.payment_providers FROM PUBLIC, anon, authenticated;/i);
+  assert.match(sql, /GRANT SELECT \(provider_name, status\) ON public\.payment_providers TO anon, authenticated;/i);
+});
+
+test("one deposit cannot be credited twice through the ledger", () => {
+  const sql = read("supabase/migrations/20261014180000_payment_webhook_replay_protection.sql");
+  assert.match(sql, /CREATE UNIQUE INDEX IF NOT EXISTS uq_cct_webhook_provider_event/i);
+  assert.match(sql, /CREATE UNIQUE INDEX IF NOT EXISTS uq_cct_ledger_one_credit_per_deposit/i);
+  assert.match(sql, /related_deposit_id IS NOT NULL AND tx_type = 'purchase_credit'/);
+  assert.match(sql, /'auto_confirm_matched_deposits'/);
+});
+
+test("the database validates customer deposit quotes", () => {
+  const sql = read("supabase/migrations/20261014181000_enforce_deposit_quote.sql");
+  assert.match(sql, /round\(NEW\.fiat_amount \* v_rate, 4\) <> NEW\.token_amount/);
+  assert.match(sql, /NEW\.status <> 'awaiting_payment'/);
+  assert.match(sql, /CREATE TRIGGER trg_cct_deposit_quote/i);
+});
+
+test("database chooses merchant currency and performs a trusted risk assessment", () => {
+  const sql = read("supabase/migrations/20261014183000_harden_marketplace_checkout.sql");
+  assert.match(sql, /WHEN 'CU' THEN[\s\S]*?v_token := 'CCPT'/);
+  assert.match(sql, /WHEN 'CA' THEN[\s\S]*?v_token := 'CCT'/);
+  assert.match(sql, /p_token IS DISTINCT FROM v_token/);
+  assert.match(sql, /public\.assess_transaction_risk\(/);
+  assert.match(sql, /v_decision IS DISTINCT FROM 'allow'/);
+  assert.match(sql, /DROP FUNCTION IF EXISTS public\.purchase_product\(uuid, integer\)/);
+  assert.match(sql, /REVOKE ALL ON FUNCTION public\.purchase_product\([\s\S]*?FROM PUBLIC, anon;/);
+});
+
+test("transaction UI refuses unverified step-up and routes Canadian payments to CCT", () => {
+  const transfer = read("src/routes/transfer.tsx");
+  const review = read("src/components/TransactionReview.tsx");
+  assert.match(transfer, /country === "CA" \? "CCT"/);
+  assert.match(transfer, /country === "CU" \? "CCPT"/);
+  assert.match(transfer, /risk\.decision !== "allow"/);
+  assert.match(review, /const blocked = risk\?\.decision !== "allow"/);
+});
