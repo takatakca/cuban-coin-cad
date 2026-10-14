@@ -18,6 +18,7 @@ DECLARE
   v_purchase regprocedure;
   v_conversion regprocedure;
   v_settlement regprocedure;
+  v_phone_verified regprocedure;
   v_auto jsonb;
   v_pilot_settlements jsonb;
 BEGIN
@@ -26,9 +27,10 @@ BEGIN
   v_conversion := to_regprocedure('public.convert_cct_to_ccpt(numeric,text)');
   v_settlement := to_regprocedure('public.request_settlement(uuid,public.token_symbol,numeric,public.settlement_destination,jsonb)');
   v_refund := to_regprocedure('public.request_refund(uuid,numeric,text)');
+  v_phone_verified := to_regprocedure('public.mark_phone_verified(uuid,text)');
 
   IF v_ingest IS NULL OR v_purchase IS NULL OR v_conversion IS NULL
-     OR v_refund IS NULL OR v_settlement IS NULL THEN
+     OR v_refund IS NULL OR v_settlement IS NULL OR v_phone_verified IS NULL THEN
     RAISE EXCEPTION 'CCT finance RPC signature missing — inspect applied migration history';
   END IF;
 
@@ -52,6 +54,20 @@ BEGIN
   IF NOT has_column_privilege('authenticated','public.payment_providers','provider_name','SELECT')
      OR NOT has_column_privilege('authenticated','public.payment_providers','status','SELECT') THEN
     RAISE EXCEPTION 'Browser provider status query is broken';
+  END IF;
+
+  IF has_function_privilege('anon',v_phone_verified,'EXECUTE')
+     OR has_function_privilege('authenticated',v_phone_verified,'EXECUTE')
+     OR NOT has_function_privilege('service_role',v_phone_verified,'EXECUTE') THEN
+    RAISE EXCEPTION 'Untrusted users can bypass Twilio phone verification';
+  END IF;
+
+  IF has_table_privilege('authenticated','public.orders','INSERT')
+    OR has_table_privilege('authenticated','public.order_items','INSERT')
+    OR has_table_privilege('authenticated','public.wallet_balances','UPDATE')
+    OR has_table_privilege('authenticated','public.token_transactions','INSERT')
+    OR has_table_privilege('authenticated','public.fiat_deposits','UPDATE') THEN
+    RAISE EXCEPTION 'Untrusted users can forge orders, balances, deposits or ledger entries';
   END IF;
 
   IF has_table_privilege('authenticated','public.refunds','INSERT')
@@ -125,6 +141,6 @@ $$;
 
 SELECT
   'CCT finance SQL read-only acceptance' AS control,
-  'PASS: required RPC permissions, sensitive columns, indexes, trigger, no-go flags and replay counts' AS result;
+  'PASS: RPC and phone verification ACLs, client financial write denial, quote/index/no-go and replay controls' AS result;
 
 ROLLBACK;
