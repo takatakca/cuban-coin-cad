@@ -1,0 +1,64 @@
+# Canada Coin Token — Project status
+
+_Last audited: 2026-10-14 (GitHub main; live financial database and domain not verified)._
+
+## Identity and boundaries
+
+- Repository: `takatakca/cuban-coin-cad`; publication branch: `main`.
+- Product: Canada Coin Token (CCT) and Cuba Coin Peso Token (CCPT), an
+  **approved-merchant closed-loop** Canada↔Cuba credit platform, not a
+  public token exchange or speculative investment product.
+- Stack: React 19 / TanStack Start / Vite, Cloudflare Workers-oriented server,
+  Supabase/PostgreSQL, Solana **devnet** support. GitHub is source of truth.
+- TAKATAK master identity is a separate shared service; the CCT application
+  must not bypass source-application registration or tenant entitlements.
+
+## Source code inspected
+
+Existing components include user registration, phone verification, KYC,
+customer wallets, internal ledger, fiat deposit requests, checkout and order
+history, merchant catalog/storefront, settlement requests, risk assessments,
+compliance console, refunds/disputes, Solana devnet and QR payment flows.
+Their end-to-end production behavior **has not been verified**.
+
+Completed in GitHub on 2026-10-14:
+
+- Strict signed canonical payment webhook gate; 5-minute replay timestamp
+  window, active-provider check, no raw PSP webhook support without a
+  native-signature-verifying adapter.
+- CCT-for-Canada and CCPT-for-Cuba client checkout routing, insufficient
+  balance/invalid price checks.
+- SQL migrations for event/ledger replay uniqueness, trusted quote validation,
+  privileged payment RPC execution restrictions, provider config secrecy, and
+  server-side checkout merchant/KYC/risk enforcement.
+- Fail-closed step-up risk UI; cryptographically random deposit references and
+  conversion retry idempotency key.
+- GitHub Actions off-server build, approval-gated Cloudflare pilot job (off by
+  default), automated financial security source regression tests.
+- Deployment/handoff documentation preserved in GitHub.
+
+## Verified facts vs outstanding checks
+
+- GitHub push/write permission: **verified**.
+- CI run `38611174942` at previous main: **successful build**.
+- CI run `38613558908` after the checkout RPC migration: **successful build**.
+- Security regression CI on newest commits: check GitHub Actions for the
+  final run status; do not extrapolate from earlier build success.
+- Supabase management SQL/migrations: **permission denied** in the linked
+  account during previous session. New SQL is **committed, not deployed**.
+- Payment vendor integration, native webhook adapter and merchant payouts:
+  **not approved / not verified**.
+- Public domain `canadatoken.ca`: origin and deployed Git SHA **unverified**.
+- Cloudflare pilot: deliberately skipped unless both approval variables
+  are enabled and credentials configured.
+- Production mainnet, public trading and automated Cuba cash-out: **disabled
+  as release policy; live database toggle state not independently verified**.
+- Legal FINTRAC/MSB/PSP, Canada–Cuba sanctions and qualified counsel sign-off:
+  **required before real-money operations**.
+
+## Completion assessment
+
+**Development continuing; not 100% complete, not production deployed.**
+Detailed prioritized work lives in `docs/TASK_QUEUE.md`; the exact resume
+point lives in `docs/AGENT_HANDOFF.md`. Do not advertise simulated or
+unverified balances/availability as live facts.
