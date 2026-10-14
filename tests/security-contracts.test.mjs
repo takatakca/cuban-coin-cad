@@ -94,3 +94,13 @@ test("refund approvals reject forged status, token and unbacked credits", () => 
   assert.match(sql, /AND balance >= v_r\.amount/);
   assert.match(sql, /v_order\.status NOT IN \('paid','fulfilled'\)/);
 });
+
+test("concurrent refund requests are serialized and backed by a real purchase", () => {
+  const sql = read("supabase/migrations/20261014192000_harden_refund_request_idempotency.sql");
+  assert.match(sql, /CREATE UNIQUE INDEX IF NOT EXISTS uq_cct_one_active_refund_per_order/);
+  assert.match(sql, /FOR UPDATE/);
+  assert.match(sql, /v_order\.status NOT IN \('paid','fulfilled'\)/);
+  assert.match(sql, /AND tx_type = 'marketplace_spend'/);
+  assert.match(sql, /Original payment ledger requires review/);
+  assert.match(sql, /REVOKE ALL ON FUNCTION public\.request_refund/);
+});
