@@ -93,3 +93,35 @@ Completed in GitHub on 2026-10-14:
 Detailed prioritized work lives in `docs/TASK_QUEUE.md`; the exact resume
 point lives in `docs/AGENT_HANDOFF.md`. Do not advertise simulated or
 unverified balances/availability as live facts.
+
+---
+
+## Continuation audit (14 October 2026, after Actions #79)
+
+**Code pushed, DB not migrated, production not deployed.** Additional source changes:
+
+- `20261014194000_financial_client_write_boundary.sql`: repairs the
+  SECURITY DEFINER guard bypass, prevents client mutation of financial
+  orders, deposit status, wallets and ledger, and makes Twilio's privileged
+  phone verification service-only.
+- `20261014195000_debit_paid_merchant_settlements.sql`: requires an exact
+  merchant-wallet debit and unique journal event when an external settlement
+  is recorded paid; blocks deployment until any historic missing payout debit
+  is reconciled.
+- `20261014200000_lock_unverified_solana_confirmation.sql` plus Solana
+  frontend/backend: devnet-only; manually entered signatures cannot be
+  presented as verified payments; wallet verification is service-only;
+  administrative sync records are explicitly pending, not fake on-chain tx.
+- Read-only `scripts/finance-ledger-reconciliation.sql`: verifies wallet
+  balance/journal conservation, negative balances, paired refund events,
+  provenance and sufficient held merchant payout reserves.
+- Additional source-security contract assertions in
+  `tests/security-contracts.test.mjs` (latest suite requires a new CI run).
+
+GitHub Actions #79 passed all 13 prior static checks, 3 real HMAC tests
+and production build. Every sampled subsequent run #80–#98 failed before
+job steps began, with no runner assigned and no usable logs; **current HEAD
+is not CI-verified**. Diagnose Actions runner/billing/policy rather than
+claiming a source test failure or green build. Connected Supabase projects
+still do not match the CCT project URL. None of these new SQL migrations
+or reconciliation commands have run against the actual financial database.
