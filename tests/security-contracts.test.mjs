@@ -11,9 +11,9 @@ test("webhook authenticates raw body before service-role RPC", () => {
   assert.ok(signature !== -1 && ingest > signature, "Signature must precede privileged ingestion");
   assert.match(route, /HMAC/);
   const verifier = read("src/lib/payment-signature.ts");
-  assert.match(verifier, /WEBHOOK_MAX_CLOCK_SKEW_MS\\s*=\\s*5\\s*\\*\\s*60\\s*\\*\\s*1000/);
-  assert.match(route, /verifyCanonicalPaymentSignature\\(secret, timestamp, body, signature\\)/);
-  assert.match(route, /isValidWebhookTimestamp\\(timestamp\\)/);
+  assert.match(verifier, /WEBHOOK_MAX_CLOCK_SKEW_MS\s*=\s*5\s*\*\s*60\s*\*\s*1000/);
+  assert.match(route, /verifyCanonicalPaymentSignature\(secret, timestamp, body, signature\)/);
+  assert.match(route, /isValidWebhookTimestamp\(timestamp\)/);
   assert.match(route, /PAYMENT_WEBHOOK_SECRET_/);
   assert.match(route, /payload\.event_type\s*!==\s*"payment\.confirmed"/);
 });
