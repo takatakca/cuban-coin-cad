@@ -50,6 +50,7 @@ async function getMintForToken(token: "CCT" | "CCPT"): Promise<string | null> {
     .from("solana_token_mints" as any)
     .select("mint_address")
     .eq("token_symbol", token)
+    .eq("network", "devnet")
     .eq("status", "active")
     .maybeSingle();
   return (data as any)?.mint_address ?? null;
@@ -60,6 +61,20 @@ export const createSolanaPayRequest = createServerFn({ method: "POST" })
   .inputValidator(z.object({ orderId: z.string().uuid() }).parse)
   .handler(async ({ data, context }) => {
     const { userId } = context;
+    // This product is a closed-loop pilot: never construct a real mainnet
+    // payment request from environment misconfiguration or a browser toggle.
+    const network = NETWORK();
+    if (network !== "devnet") {
+      throw new Error("Solana mainnet payments are disabled");
+    }
+    const { data: pilotFlag, error: pilotFlagError } = await supabaseAdmin
+      .from("platform_settings")
+      .select("value")
+      .eq("key", "pilot_solana_pay_enabled")
+      .maybeSingle();
+    if (pilotFlagError || pilotFlag?.value !== true) {
+      throw new Error("Solana pilot payments are disabled");
+    }
     // Load order
     const { data: order, error: oErr } = await supabaseAdmin
       .from("orders")
@@ -73,10 +88,17 @@ export const createSolanaPayRequest = createServerFn({ method: "POST" })
     // Merchant: country + solana wallet
     const { data: merchant } = await supabaseAdmin
       .from("merchants")
-      .select("country, cuba_redemption_allowed, solana_wallet_address, solana_wallet_verified")
+      .select("country, status, risk_level, cuba_redemption_allowed, solana_wallet_address, solana_wallet_verified")
       .eq("id", order.merchant_id)
       .maybeSingle();
     if (!merchant) throw new Error("Merchant not found");
+    if (merchant.status !== "approved" || merchant.risk_level === "high"
+      || merchant.risk_level === "blocked") {
+      throw new Error("Merchant compliance approval is required");
+    }
+    if (merchant.country !== "CA" && merchant.country !== "CU") {
+      throw new Error("Unsupported merchant country");
+    }
 
     const token: "CCT" | "CCPT" = merchant.country === "CU" ? "CCPT" : "CCT";
     if (token === "CCPT" && !merchant.cuba_redemption_allowed) {
@@ -118,7 +140,7 @@ export const createSolanaPayRequest = createServerFn({ method: "POST" })
         mint_address: mint,
         reference_key: reference,
         solana_pay_url: url,
-        network: NETWORK(),
+        network,
       })
       .select("id")
       .single();
@@ -127,7 +149,7 @@ export const createSolanaPayRequest = createServerFn({ method: "POST" })
       id: (ins as any).id,
       url,
       reference,
-      network: NETWORK(),
+      network,
       token,
       amount: order.total_cct,
       recipient: recipientStr,
