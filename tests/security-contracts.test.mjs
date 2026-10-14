@@ -81,3 +81,16 @@ test("settlement reservations cannot mint balance through negative holds or over
   assert.match(sql, /Settlement cannot be reviewed from status/);
   assert.match(sql, /uq_cct_settlement_payment_reference/);
 });
+
+test("refund approvals reject forged status, token and unbacked credits", () => {
+  const sql = read("supabase/migrations/20261014191000_harden_refund_accounting.sql");
+  assert.match(sql, /REVOKE INSERT, UPDATE ON public\.refunds FROM PUBLIC, anon, authenticated/);
+  assert.match(sql, /GRANT UPDATE \(merchant_notes\) ON public\.refunds TO authenticated/);
+  assert.match(sql, /v_order\.customer_user_id <> v_r\.user_id/);
+  assert.match(sql, /v_original_token <> v_r\.token_symbol/);
+  assert.match(sql, /v_available IS NULL OR v_available < v_r\.amount/);
+  assert.match(sql, /v_merchant_balance IS NULL OR v_merchant_balance < v_r\.amount/);
+  assert.match(sql, /AND available_balance >= v_r\.amount/);
+  assert.match(sql, /AND balance >= v_r\.amount/);
+  assert.match(sql, /v_order\.status NOT IN \('paid','fulfilled'\)/);
+});
