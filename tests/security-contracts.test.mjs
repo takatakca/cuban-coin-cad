@@ -24,6 +24,7 @@ test("payment RPC can only be called by service role", () => {
   assert.match(sql, /GRANT EXECUTE ON FUNCTION public\.ingest_payment_webhook\([\s\S]*?TO service_role;/i);
   assert.match(sql, /REVOKE SELECT ON TABLE public\.payment_providers FROM PUBLIC, anon, authenticated;/i);
   assert.match(sql, /GRANT SELECT \(provider_name, status\) ON public\.payment_providers TO anon, authenticated;/i);
+  assert.match(sql, /REVOKE SELECT \(id, provider_name, status, created_at, updated_at\)[\s\S]*?FROM PUBLIC, anon, authenticated;/i);
 });
 
 test("one deposit cannot be credited twice through the ledger", () => {
