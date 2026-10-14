@@ -88,3 +88,15 @@ into a review state. Payout completion requires a real external reference
 and full held reservation; references must be unique. Manual releases
 cannot touch funds reserved by pending approved settlement requests.
 These guards are committed migrations awaiting authorized database rollout.
+
+## ADR-011 — Refunds must be funded and tamper-resistant
+
+A customer/merchant may not directly INSERT a fabricated paid refund or
+UPDATE its amount, beneficiary or status. Merchants can only update their
+notes subject to RLS. An admin's refund RPC verifies original order
+ownership, paid/fulfilled status, original debit token and adequate
+merchant available balance **and** wallet credit before it atomically
+transfers any funds. If liquidity is insufficient, approval fails closed
+and remains a manual finance/compliance resolution, not a negative or
+unbacked credit. These rules require a database migration and adversarial
+role/ledger tests before being represented as live protections.
