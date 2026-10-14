@@ -34,7 +34,7 @@ Completed in GitHub on 2026-10-14:
   conversion with serialized same-key retries; settlement reservation
   arithmetic safeguards, paid-state transition guards, and external payout
   reference uniqueness, plus server-side refund authorization and
-  merchant-funds checks.
+  merchant-funds checks and concurrency-serialized customer refund requests.
 - Fail-closed step-up risk UI; cryptographically random deposit references and
   conversion retry idempotency key.
 - GitHub Actions off-server build, approval-gated Cloudflare pilot job (off by
@@ -44,6 +44,10 @@ Completed in GitHub on 2026-10-14:
 ## Verified facts vs outstanding checks
 
 - GitHub push/write permission: **verified**.
+- CI run `38615741985` at prior main: **successful security suite and build**
+  (nine then-existing tests); guarded Cloudflare pilot **skipped**.
+- New source changes add refund request idempotency and the executable
+  read-only finance acceptance script; newest CI run requires verification.
 - CI run `38611174942` at previous main: **successful build**.
 - CI run `38613558908` after the checkout RPC migration: **successful build**.
 - Security regression tests + build: GitHub Actions run `38613772616`
@@ -51,8 +55,9 @@ Completed in GitHub on 2026-10-14:
   `Compile TanStack Start / Cloudflare Worker` success); gated pilot skipped.
   This verifies that commit's source, not live PostgreSQL permissions or
   a deployed production release.
-- Supabase management SQL/migrations: **permission denied** in the linked
-  account during previous session. New SQL is **committed, not deployed**.
+- Connected Supabase organization lists other TAKATAK projects but no
+  confirmed CCT project. Prior CCT project-level management attempts returned
+  **permission denied**. SQL migrations are **committed, not deployed**.
 - Payment vendor integration, native webhook adapter and merchant payouts:
   **not approved / not verified**.
 - Public domain `canadatoken.ca`: origin and deployed Git SHA **unverified**.
