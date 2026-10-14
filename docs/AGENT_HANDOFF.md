@@ -50,9 +50,10 @@ repair code/tests; commit to `main` without force-push.
   run `38611174942` **success**.
 - GitHub Actions build after checkout migration:
   run `38613558908` **success**.
-- Security-source test was added to workflow after those builds.
-  The last full run with that step is not yet confirmed passed in this
-  document. Consult GitHub Actions, not a guessed result.
+- Security-source regression tests and build **passed** in Actions run
+  `38613772616` for commit `c6aba5bcdce557a3afe319588095048ae8f68671`.
+  Pilot deployment job was correctly **skipped**. Check the newest HEAD
+  Actions run separately before claiming current build is verified.
 - Supabase project SQL/migration management previously returned
   `You do not have permission to perform this action`; migration
   application could **not** be verified.
@@ -76,7 +77,8 @@ repair code/tests; commit to `main` without force-push.
 ## Actual deployment status
 
 **Code: pushed to GitHub main.**
-**Off-server build:** historical runs successful; new security CI test pending verification.
+**Off-server build:** security-regression + build successful for run
+`38613772616`; newest HEAD run pending independent verification.
 **Cloudflare pilot:** gating variables intentionally off / not confirmed
 enabled; the deployment job has been skipped.
 **Supabase migrations:** source files committed, **not applied or verified**.
