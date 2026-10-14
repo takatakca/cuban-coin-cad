@@ -177,3 +177,21 @@ test("external paid settlement atomically debits the merchant token wallet", () 
   assert.match(sql, /-v_amt, 'adjustment', v_s.id/);
   assert.match(sql, /IF NOT FOUND OR v_s.status <> 'approved'/);
 });
+
+test("Solana devnet payment cannot be forged or confirmed from an arbitrary signature", () => {
+  const sql = read("supabase/migrations/20261014200000_lock_unverified_solana_confirmation.sql");
+  const pay = read("src/lib/solana-pay.functions.ts");
+  const solana = read("src/lib/solana.functions.ts");
+  const ui = read("src/components/admin/SolanaTab.tsx");
+  assert.match(sql, /REVOKE ALL ON FUNCTION public\.mark_solana_wallet_verified\(uuid,text\)/);
+  assert.match(sql, /REVOKE ALL ON FUNCTION public\.admin_confirm_solana_payment\(uuid,text,boolean\)/);
+  assert.match(sql, /FROM PUBLIC, anon, authenticated, service_role/);
+  assert.match(pay, /network !== "devnet"/);
+  assert.match(pay, /pilot_solana_pay_enabled/);
+  assert.match(pay, /\.eq\("network", "devnet"\)/);
+  assert.doesNotMatch(pay, /export const adminConfirmSolanaPayment/);
+  assert.doesNotMatch(solana, /devnet-sim-/);
+  assert.match(solana, /p_status: "pending"/);
+  assert.match(solana, /p_signature: null/);
+  assert.doesNotMatch(ui, /confirmPayment\(p\.id\)/);
+});
