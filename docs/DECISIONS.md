@@ -117,3 +117,23 @@ The script tests role EXECUTE/column ACLs, finance uniqueness indexes,
 deposit quote trigger, safe auto-confirm/pilot flags and duplicate credits.
 It never transfers money. Live role/JWT and adversarial financial tests
 remain mandatory before enabling any payment or payout.
+
+## ADR-014 — Canonical signature logic must pass runtime tamper tests
+
+The raw-body HMAC and five-minute timestamp checks live in
+`src/lib/payment-signature.ts` and are consumed by the existing trusted
+webhook ingress. Three Bun tests verify real WebCrypto signatures, tampered
+JSON, mismatched signing secrets and bounded clock skew. Source-contract
+checks ensure signature verification still precedes the service-role RPC.
+A signed duplicate with the same financial identity may be acknowledged
+without a second credit; an event ID reused with different amount or
+reference is a conflict, not a payment confirmation. PostgreSQL uniqueness
+still provides the final concurrency boundary.
+
+## ADR-015 — An HTTP health check is not a financial readiness check
+
+`GET /api/health` reports basic process liveness and the commit SHA injected
+at build time from GitHub. It must not claim real database, PSP, ledger or
+payout health without independently performed controls. Pilot release
+acceptance requires a matching full deployed SHA plus PostgreSQL permission
+and ledger tests and required compliance approvals.
