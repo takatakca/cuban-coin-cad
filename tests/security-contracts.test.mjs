@@ -78,4 +78,6 @@ test("settlement reservations cannot mint balance through negative holds or over
   assert.match(sql, /AND held_balance >= v_amt/);
   assert.match(sql, /v_held - p_amount < v_reserved/);
   assert.match(sql, /Pilot merchant settlements are disabled/);
+  assert.match(sql, /Settlement cannot be reviewed from status/);
+  assert.match(sql, /uq_cct_settlement_payment_reference/);
 });
