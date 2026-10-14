@@ -199,3 +199,44 @@ Actions #79 confirmed the previous code built. Recent new runs recorded failure
 without any runner allocated, with empty job steps and no logs. This is not
 evidence of a failed security test or build on the latest SHA. Fix external
 runner availability/policy, and require a fresh successful build before pilot.
+
+---
+
+## ADR-023 — Marketplace settlement requires a merchant wallet journal
+
+The checkout RPC must not issue an order, debit a buyer or increment a
+merchant's available balance unless the approved merchant owner has a
+wallet and receives the corresponding token/amount journal entry.
+A missing merchant wallet is a transaction-stopping error, not a valid
+scenario for skipping the credit. Validate this with integration tests
+after authorized migrations.
+
+## ADR-024 — Daily conversion limit is per user, not per retry key
+
+Idempotency-key locking prevents duplicate same-key conversions but does
+not protect a daily limit across concurrent different keys. The conversion
+RPC uses a transaction-scoped per-user advisory lock before reading the
+daily aggregate and booking balances. Different keys for one user must
+serialize; no elevated-risk conversion proceeds on UI-only verification.
+
+## ADR-025 — Canadian merchant cash-out is disabled
+
+A merchant in Canada may use only closed-loop `internal_credit` as a
+settlement destination while the pilot is not authorized for cash-out.
+The previously accepted `bank_transfer` destination was removed from
+the unapplied settlement migration. Do not reintroduce cash-out merely
+because a UI exposes a bank transfer option.
+
+## ADR-026 — Revoking table SELECT does not revoke older column grants
+
+Existing Supabase history explicitly granted provider `id` and timestamp
+columns to authenticated users. The new restriction revokes those specific
+column grants before granting only `provider_name` and `status`, and
+the read-only live SQL preflight detects leftover grants.
+
+## ADR-027 — A balanced checkout has two immutable journal sides
+
+Finance reconciliation now requires exactly one marketplace buyer debit
+and exactly one offsetting merchant seller credit per order/token.
+A nonmatching amount, duplicate or missing merchant receipt is a
+financial-release blocker, not merely a UI issue.
