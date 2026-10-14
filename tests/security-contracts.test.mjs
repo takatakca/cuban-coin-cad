@@ -119,3 +119,14 @@ test("read-only finance acceptance gate checks live ACL, quote, replay and no-go
   assert.match(sql, /uq_cct_one_active_refund_per_order/);
   assert.match(sql, /v_auto IS DISTINCT FROM 'false'::jsonb/);
 });
+
+test("verified retry acknowledges only matching financial data after unique constraint", () => {
+  const route = read("src/routes/api/webhooks/payments.$provider.ts");
+  assert.match(route, /error\.code === "23505"/);
+  assert.match(route, /\.eq\("external_event_id", eventId\)/);
+  assert.match(route, /previous\.event_id === eventId/);
+  assert.match(route, /previous\.amount === amount/);
+  assert.match(route, /\(previous\.reference \?\? previous\.memo\) === reference/);
+  assert.match(route, /status: "duplicate", event_id: existing\.id/);
+  assert.match(route, /Conflicting duplicate payment event/);
+});
