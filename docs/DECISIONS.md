@@ -66,3 +66,12 @@ customer identities or connect directly to the master database.
 An elevated-risk transaction must fail closed unless a real server-verified
 step-up flow exists and is cryptographically/session-bound to the pending
 transaction. A checkbox alone is never authentication.
+
+## ADR-009 — Conversion key is transaction identity
+
+The CCT→CCPT RPC validates KYC and risk in PostgreSQL, not only in the
+browser. Concurrent requests with the same user/key are serialized. The
+same key cannot be reused for a different amount. The credit conversion
+configuration must explicitly enable the operation, and a configured
+maximum daily conversion is required. This is committed source logic only
+until authorized database migration and tests are complete.
