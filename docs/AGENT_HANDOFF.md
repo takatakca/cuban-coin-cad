@@ -25,6 +25,10 @@ Hardened financial authorization in GitHub source:
   to the browser.
 - Added `tests/security-contracts.test.mjs` and the corresponding CI
   financial-security regression step to `.github/workflows/cct-ci.yml`.
+- New conversion migration `20261014185000_harden_cct_conversion.sql`
+  guards KYC, trusted risk checks, same-key concurrent retries and active
+  conversion settings. Seven source-regression checks now cover core financial
+  boundaries. Migration is committed, NOT applied to the real database.
 - Kept previous October 2026 replay/quote migrations and signed server
   webhook handler intact.
 - Created `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`,
@@ -70,6 +74,10 @@ repair code/tests; commit to `main` without force-push.
   `tests/security-contracts.test.mjs`
 - `c6aba5bcdce557a3afe319588095048ae8f68671`:
   `.github/workflows/cct-ci.yml`
+- `adda64f8b5d47fdf6dcdd59daa7d581aec9601e9`:
+  `supabase/migrations/20261014185000_harden_cct_conversion.sql`
+- `af725cb73f9e0fec3582f8ab9ac22c99d352fd40`:
+  `tests/security-contracts.test.mjs` (7th regression test)
 - Later documentation commits: `PROJECT_STATUS.md`,
   `TASK_QUEUE.md`, `DECISIONS.md`, `DEPLOYMENT.md`, `AGENTS.md`,
   and this handoff. Recheck current `main` SHA.
@@ -94,7 +102,7 @@ Do not declare production ready, alter public DNS or switch on
 1. Authorized access to the correct Supabase project with permission to
    inspect schema, migration history, security advisors and apply vetted
    migrations. First inspect for duplicate ledger entries; preserve audit
-   records. Apply the four new migrations in timestamp order, then verify
+   records. Apply the five new migrations in timestamp order, then verify
    unauthenticated RPC/config denial and authenticated checkout edge cases.
 2. Cloudflare account scope and GitHub environment `cct-pilot` secrets;
    both opt-in deployment approval variables and appropriate compliance
@@ -111,10 +119,10 @@ Do not declare production ready, alter public DNS or switch on
 1. GET GitHub `main` HEAD and newest Actions build run, inspect jobs/logs.
 2. If security-contract tests fail, fix and commit directly to authorized
    `main` after checking other agent changes.
-3. Then inspect refund/settlement/conversion race conditions and add tests
+3. Then inspect refund/settlement and accounting race conditions and add tests
    without enabling real-money flows.
 4. If authorized Supabase access becomes available, inspect migration
-   history, validate backup, apply the four queued finance migrations,
+   history, validate backup, apply the five queued finance migrations,
    and test RLS, replay rejection, quote tampering, CA/CU routing,
    elevated-risk rejection and settlement accounting.
 5. Update `WORKLOG.md`, `docs/PROJECT_STATUS.md`,
