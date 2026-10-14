@@ -25,6 +25,8 @@ jobs:
         run: bun install --frozen-lockfile
       - name: Financial security regression checks
         run: node --test tests/security-contracts.test.mjs
+      - name: Execute canonical webhook signature tests
+        run: bun test tests/payment-signature.test.ts
       - name: Compile TanStack Start / Cloudflare Worker
         run: bun run build
 
