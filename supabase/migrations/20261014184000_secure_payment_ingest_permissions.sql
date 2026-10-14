@@ -20,6 +20,12 @@ GRANT EXECUTE ON FUNCTION public.ingest_payment_webhook(
 
 -- Avoid leaking provider config to browser clients via SELECT *.
 REVOKE SELECT ON TABLE public.payment_providers FROM PUBLIC, anon, authenticated;
+-- The July 2026 migration ALSO granted specific column privileges to
+-- authenticated. Revoking the table-level privilege does not remove those
+-- pre-existing column grants, so revoke them explicitly before regranting
+-- the minimal public projection.
+REVOKE SELECT (id, provider_name, status, created_at, updated_at)
+  ON public.payment_providers FROM PUBLIC, anon, authenticated;
 GRANT SELECT (provider_name, status) ON public.payment_providers TO anon, authenticated;
 
 -- Verify with a non-admin/anon JWT after applying:
