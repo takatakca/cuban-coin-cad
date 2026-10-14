@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { PageFrame } from "@/components/app/PageFrame";
 import { RequireAuth } from "@/components/RequireAuth";
 import { Card } from "@/components/ui/card";
@@ -77,6 +77,9 @@ function Transfer() {
   const [busy, setBusy] = useState(false);
   const [receipt, setReceipt] = useState<{ title: string; amount: number; token: string; ref: string; activityId?: string } | null>(null);
   const [loading, setLoading] = useState(true);
+  // Keep the SAME key when retrying an uncertain conversion response.
+  // A new amount/new page gets a fresh transaction key.
+  const conversionKeyRef = useRef<{ amount: number; key: string } | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -173,7 +176,10 @@ function Transfer() {
       }
 
       if (intent === "convert") {
-        const key = `conv-${user!.id}-${Math.round(numericAmount * 100)}-${Date.now()}`;
+        const key = conversionKeyRef.current?.amount === numericAmount
+          ? conversionKeyRef.current.key
+          : `conv-${crypto.randomUUID()}`;
+        conversionKeyRef.current = { amount: numericAmount, key };
         const { error } = await supabase.rpc("convert_cct_to_ccpt", {
           p_amount: numericAmount,
           p_idempotency_key: key,
