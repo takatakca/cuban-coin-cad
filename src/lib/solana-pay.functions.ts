@@ -157,26 +157,6 @@ export const createSolanaPayRequest = createServerFn({ method: "POST" })
     };
   });
 
-export const adminConfirmSolanaPayment = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator(
-    z.object({
-      requestId: z.string().uuid(),
-      signature: z.string().min(20).max(120),
-      overrideExpiry: z.boolean().optional(),
-    }).parse,
-  )
-  .handler(async ({ data, context }) => {
-    const { supabase } = context;
-    const { error } = await supabase.rpc("admin_confirm_solana_payment" as any, {
-      p_request_id: data.requestId,
-      p_signature: data.signature,
-      p_override_expiry: data.overrideExpiry ?? false,
-    });
-    if (error) throw new Error(error.message);
-    return { ok: true };
-  });
-
 export const adminMarkSolanaPayment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(
