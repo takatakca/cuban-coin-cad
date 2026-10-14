@@ -31,7 +31,9 @@ Completed in GitHub on 2026-10-14:
 - SQL migrations for event/ledger replay uniqueness, trusted quote validation,
   privileged payment RPC execution restrictions, provider config secrecy, and
   server-side checkout merchant/KYC/risk enforcement, plus KYC/risk-gated
-  conversion with serialized same-key retries.
+  conversion with serialized same-key retries; settlement reservation
+  arithmetic safeguards, paid-state transition guards, and external payout
+  reference uniqueness.
 - Fail-closed step-up risk UI; cryptographically random deposit references and
   conversion retry idempotency key.
 - GitHub Actions off-server build, approval-gated Cloudflare pilot job (off by
