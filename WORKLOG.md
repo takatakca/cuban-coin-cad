@@ -1,4 +1,4 @@
-- 2026-10-14 | ChatGPT GPT-6 | main → no PR | done (GitHub code/security CI) / blocked (database + pilot) | Country/KYC/risk checkout, webhook ACLs, CCT conversion idempotency, guarded merchant settlement holds/paid states, 8 security regression checks and 5 canonical docs | Verify newest Actions run; apply six SQL migrations with authorized Supabase access and financial/legal approvals before pilot
+- 2026-10-14 | ChatGPT GPT-6 | main → no PR | done (GitHub code + prior security CI) / blocked (DB + live release) | Hardened checkout, payment ACLs, currency conversion, settlement accounting, funded refunds; 9 source regressions, 5 canonical project docs | Verify newest workflow; authorized Supabase application of 7 finance migrations; financial/legal/PSP approval before live payments
 - 2026-10-14 | ChatGPT | main → no PR | done (GitHub code) / blocked (external rollout) | Signed payment webhooks, CA/CU token routing, replay/quote SQL migrations, fail-closed risk, safer references and CI build/pilot gate | Apply migrations with authorized Supabase access; verify last CI build; configure hosting/domain and compliance-approved pilot
 # Work log
 
