@@ -29,6 +29,11 @@ Hardened financial authorization in GitHub source:
   guards KYC, trusted risk checks, same-key concurrent retries and active
   conversion settings. Seven source-regression checks now cover core financial
   boundaries. Migration is committed, NOT applied to the real database.
+- New settlement migration `20261014190000_harden_settlement_reservations.sql`
+  guards negative hold/release, overbooking, partial-approval rejection
+  overcredit, paid-state replay and reused external payout references.
+  This is committed but **not applied**. Financial ledger reconciliation
+  remains an independent required task.
 - Kept previous October 2026 replay/quote migrations and signed server
   webhook handler intact.
 - Created `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`,
@@ -78,6 +83,12 @@ repair code/tests; commit to `main` without force-push.
   `supabase/migrations/20261014185000_harden_cct_conversion.sql`
 - `af725cb73f9e0fec3582f8ab9ac22c99d352fd40`:
   `tests/security-contracts.test.mjs` (7th regression test)
+- `c39dea4b6954391de97689a358b6b093b95f940f`:
+  `supabase/migrations/20261014190000_harden_settlement_reservations.sql`
+- `c6d64e86ff0e99d03feae192e08b84eb41110e72`:
+  same settlement migration hardened further against paid-state replay
+- `02e3b9ddc9d3da899e8efd8bd87bce9d696ba39a`:
+  `tests/security-contracts.test.mjs` (8th settlement regression test)
 - Later documentation commits: `PROJECT_STATUS.md`,
   `TASK_QUEUE.md`, `DECISIONS.md`, `DEPLOYMENT.md`, `AGENTS.md`,
   and this handoff. Recheck current `main` SHA.
@@ -102,7 +113,7 @@ Do not declare production ready, alter public DNS or switch on
 1. Authorized access to the correct Supabase project with permission to
    inspect schema, migration history, security advisors and apply vetted
    migrations. First inspect for duplicate ledger entries; preserve audit
-   records. Apply the five new migrations in timestamp order, then verify
+   records. Apply the six new migrations in timestamp order, then verify
    unauthenticated RPC/config denial and authenticated checkout edge cases.
 2. Cloudflare account scope and GitHub environment `cct-pilot` secrets;
    both opt-in deployment approval variables and appropriate compliance
@@ -122,7 +133,7 @@ Do not declare production ready, alter public DNS or switch on
 3. Then inspect refund/settlement and accounting race conditions and add tests
    without enabling real-money flows.
 4. If authorized Supabase access becomes available, inspect migration
-   history, validate backup, apply the five queued finance migrations,
+   history, validate backup, apply the six queued finance migrations,
    and test RLS, replay rejection, quote tampering, CA/CU routing,
    elevated-risk rejection and settlement accounting.
 5. Update `WORKLOG.md`, `docs/PROJECT_STATUS.md`,
