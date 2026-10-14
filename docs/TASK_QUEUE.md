@@ -10,7 +10,7 @@ result has been verified. Avoid duplicating work in open pull requests.
 | P0 | Hide provider config JSON/webhook secrets | Code committed | Verify anon can SELECT only `provider_name,status`; config denied |
 | P0 | Prevent repeated deposit credit and webhook event processing | Code committed | Apply `20261014180000_payment_webhook_replay_protection.sql`; reconcile duplicates first |
 | P0 | Verify Postgres quote against active exchange rates | Code committed | Apply `20261014181000_enforce_deposit_quote.sql`; direct API tamper rejection |
-| P0 | Review settlement/refund/balance double-entry invariants | Settlement SQL hardening committed; refund/reconciliation still open | Apply `20261014190000_harden_settlement_reservations.sql`; test concurrent reserve/hold/release, partial approval/reject and payout replay; then audit refund and merchant wallet accounting |
+| P0 | Review settlement/refund/balance double-entry invariants | Settlement+refund SQL hardening committed; actual accounting reconciliation still open | Apply `20261014190000_harden_settlement_reservations.sql` and `20261014191000_harden_refund_accounting.sql`; verify partial approval/reject, paid replay, merchant liquidity and refund credit exactly once |
 | P0 | Connect authorized Supabase project | Blocked: permission denied | Read migrations and advisors; backup; apply approved migrations; run RLS/SQL checks |
 | P0 | Get payment provider/financial compliance sign-off | Blocked: external | Counsel, regulatory classification, PSP and Canada–Cuba sanctions clearances |
 | P1 | Verify CI build and financial-security regression tests | Source CI success, ongoing with each push | Run `38613772616` succeeded for financial regression step + build; verify final HEAD run as well |
