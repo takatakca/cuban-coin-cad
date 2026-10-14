@@ -51,7 +51,8 @@ const PROVIDER_LABEL: Record<string, { name: string; blurb: string }> = {
 function genRef() {
   const d = new Date();
   const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
-  const rand = Math.random().toString(36).slice(2, 8).toUpperCase();
+  // Cryptographically random reference; avoid predictable Math.random() values.
+  const rand = crypto.randomUUID().replaceAll("-", "").slice(0, 12).toUpperCase();
   return `CCT-${ymd}-${rand}`;
 }
 
