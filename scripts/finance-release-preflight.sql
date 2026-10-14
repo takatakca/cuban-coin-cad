@@ -61,6 +61,12 @@ BEGIN
     RAISE EXCEPTION 'Browser provider status query is broken';
   END IF;
 
+  IF has_column_privilege('authenticated','public.payment_providers','id','SELECT')
+     OR has_column_privilege('authenticated','public.payment_providers','created_at','SELECT')
+     OR has_column_privilege('authenticated','public.payment_providers','updated_at','SELECT') THEN
+    RAISE EXCEPTION 'Legacy provider metadata column privileges are still exposed';
+  END IF;
+
   IF has_function_privilege('anon',v_phone_verified,'EXECUTE')
      OR has_function_privilege('authenticated',v_phone_verified,'EXECUTE')
      OR NOT has_function_privilege('service_role',v_phone_verified,'EXECUTE') THEN
