@@ -33,7 +33,15 @@ BEGIN
     RAISE EXCEPTION 'Invalid idempotency key';
   END IF;
 
-  -- Prevent concurrent requests with the same user+key both executing.
+  -- Protect the DAILY USER LIMIT across different idempotency keys.
+  -- Locking just user+key would allow multiple differently-keyed RPCs
+  -- to read the same pre-conversion daily total concurrently.
+  -- Hold this transaction-scoped user lock through balance/debit + INSERT.
+  PERFORM pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended('cct-convert-user:' || v_user::text, 0)
+  );
+
+  -- Same-key retry is now serialized (alongside different user keys).
   PERFORM pg_catalog.pg_advisory_xact_lock(
     pg_catalog.hashtextextended(v_user::text || ':' || p_idempotency_key, 0)
   );
