@@ -19,6 +19,8 @@ DECLARE
   v_conversion regprocedure;
   v_settlement regprocedure;
   v_phone_verified regprocedure;
+  v_solana_verify regprocedure;
+  v_solana_confirm regprocedure;
   v_auto jsonb;
   v_pilot_settlements jsonb;
 BEGIN
@@ -28,9 +30,12 @@ BEGIN
   v_settlement := to_regprocedure('public.request_settlement(uuid,public.token_symbol,numeric,public.settlement_destination,jsonb)');
   v_refund := to_regprocedure('public.request_refund(uuid,numeric,text)');
   v_phone_verified := to_regprocedure('public.mark_phone_verified(uuid,text)');
+  v_solana_verify := to_regprocedure('public.mark_solana_wallet_verified(uuid,text)');
+  v_solana_confirm := to_regprocedure('public.admin_confirm_solana_payment(uuid,text,boolean)');
 
   IF v_ingest IS NULL OR v_purchase IS NULL OR v_conversion IS NULL
-     OR v_refund IS NULL OR v_settlement IS NULL OR v_phone_verified IS NULL THEN
+     OR v_refund IS NULL OR v_settlement IS NULL OR v_phone_verified IS NULL
+     OR v_solana_verify IS NULL OR v_solana_confirm IS NULL THEN
     RAISE EXCEPTION 'CCT finance RPC signature missing — inspect applied migration history';
   END IF;
 
@@ -60,6 +65,15 @@ BEGIN
      OR has_function_privilege('authenticated',v_phone_verified,'EXECUTE')
      OR NOT has_function_privilege('service_role',v_phone_verified,'EXECUTE') THEN
     RAISE EXCEPTION 'Untrusted users can bypass Twilio phone verification';
+  END IF;
+
+  IF has_function_privilege('anon',v_solana_verify,'EXECUTE')
+     OR has_function_privilege('authenticated',v_solana_verify,'EXECUTE')
+     OR NOT has_function_privilege('service_role',v_solana_verify,'EXECUTE')
+     OR has_function_privilege('anon',v_solana_confirm,'EXECUTE')
+     OR has_function_privilege('authenticated',v_solana_confirm,'EXECUTE')
+     OR has_function_privilege('service_role',v_solana_confirm,'EXECUTE') THEN
+    RAISE EXCEPTION 'Unverified Solana ownership/payment confirmation remains callable';
   END IF;
 
   IF has_table_privilege('authenticated','public.orders','INSERT')
