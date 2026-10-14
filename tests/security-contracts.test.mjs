@@ -168,6 +168,9 @@ test("read-only financial reconciliation rejects unbacked balances and merchant 
   assert.match(sql, /tx_type='refund_debit'/);
   assert.match(sql, /purchase_credit' AND related_deposit_id IS NULL/);
   assert.match(sql, /mb\.held_balance < r\.required_hold/);
+  assert.match(sql, /tx_type IN \('marketplace_spend','merchant_settlement'\)/);
+  assert.match(sql, /count\(\*\) FILTER \(WHERE tx_type='merchant_settlement'\) <> 1/);
+  assert.match(sql, /SUM\(amount\) <> 0/);
   assert.match(sql, /ROLLBACK/);
 });
 
