@@ -66,6 +66,12 @@ For schema changes, always add a new migration via the migration tool.
    browser identity, revoke direct balance/ledger/order/deposit edits,
    protect merchant country/status/risk fields, and restrict Twilio
    `mark_phone_verified` RPC to the service role.
+10. `20261014195000_debit_paid_merchant_settlements.sql` — debit the
+    merchant's token wallet, store one linked ledger entry per external
+    payout, and fail if older paid settlements lack debit evidence.
+11. `20261014200000_lock_unverified_solana_confirmation.sql` — restrict
+    Solana wallet verification and transaction journals to the trusted
+    server; block manual signatures from marking an order paid.
 
 **Do not skip migrations 4 and 9:** without migration 4 the previous SECURITY DEFINER
 `ingest_payment_webhook` is potentially callable directly through Supabase
@@ -133,6 +139,15 @@ this migration. Keep automatic deposit confirmation disabled.
 4. Confirm `profiles.phone_verified = true` after entering the code.
 
 ## 8. Solana devnet setup
+
+**Payment confirmation is disabled until on-chain verification exists.**
+The server refuses a network other than `devnet`, enforces the server-side
+pilot toggle, and never generates a fake transaction signature or explorer
+link. The admin UI no longer marks an order paid based on a pasted signature.
+Pending sync records are NOT on-chain transfers. Re-enable confirmations only
+after genuine Solana RPC validation of network, transaction, amount, mint,
+recipient, reference and commitment, with repeat-event protection.
+
 
 1. Generate a treasury keypair: `solana-keygen new --outfile treasury.json`.
 2. Set `SOLANA_TREASURY_PUBLIC_KEY` to the public key.
