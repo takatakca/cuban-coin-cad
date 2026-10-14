@@ -67,3 +67,15 @@ test("conversion requires KYC and serializes same idempotency key", () => {
   assert.match(sql, /v_decision IS DISTINCT FROM 'allow'/);
   assert.match(sql, /REVOKE ALL ON FUNCTION public\.convert_cct_to_ccpt\(numeric, text\) FROM PUBLIC, anon/);
 });
+
+test("settlement reservations cannot mint balance through negative holds or over-release", () => {
+  const sql = read("supabase/migrations/20261014190000_harden_settlement_reservations.sql");
+  assert.match(sql, /IF p_amount IS NULL OR p_amount <= 0 THEN RAISE EXCEPTION 'Invalid hold amount'/);
+  assert.match(sql, /IF p_amount IS NULL OR p_amount <= 0 THEN RAISE EXCEPTION 'Invalid release amount'/);
+  assert.match(sql, /available_balance >= p_amount/);
+  assert.match(sql, /WHEN v_s\.status = 'approved'[\s\S]*?v_s\.approved_amount/);
+  assert.match(sql, /AND held_balance >= v_release/);
+  assert.match(sql, /AND held_balance >= v_amt/);
+  assert.match(sql, /v_held - p_amount < v_reserved/);
+  assert.match(sql, /Pilot merchant settlements are disabled/);
+});
