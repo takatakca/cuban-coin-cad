@@ -43,3 +43,27 @@ changing the public financial launch state. The conversion hardening code is
 now committed; verify its SQL deployment and run adversarial tests. The Supabase migration rollout
 cannot proceed until authorized project access is available. Run the
 read-only live acceptance script immediately after authorized rollout.
+
+---
+
+## New P0 issues found and source corrections pushed (2026-10-14)
+
+| Priority | Work | Actual status | Next validation |
+| --- | --- | --- | --- |
+| P0 | Prevent browser-paid-order and direct ledger forgeries | Migration 19:40 committed, not applied | Confirm anon/authenticated RPC/table ACLs and malicious direct API mutations are denied |
+| P0 | Restrict Twilio OTP verification and merchant approval guard | Migration 19:40 committed, not applied | Verify verified Twilio server path works, customer RPC access blocked, merchant owner cannot edit country/status/risk |
+| P0 | Debit merchant token balances on external settlement payout | Migration 19:50 committed, not applied | Reconcile legacy paid settlement records; prove one wallet debit/journal per external payout and no reserve shortfall |
+| P0 | Prevent fake paid Solana orders and mainnet operations | Migration 20:00, UI and server changes committed, not applied or rebuilt | Test signed devnet chain verifier before enabling confirmation; confirm admin manual verification remains disabled |
+| P0 | Validate immutable wallet journal conservation | Read-only script committed, not executed | Run `scripts/finance-ledger-reconciliation.sql` on verified CCT DB after migrations, review any mismatch |
+| P1 | Restore GitHub Actions CI | Blocked externally: new runs fail without jobs starting | Check GitHub Actions runner allocation/plan/billing/permissions; obtain green latest SHA run |
+
+The total pending October finance/security migration files is now **11**.
+They must be reviewed and applied in order only after confirming the
+CCT-specific Supabase project and independently taking an audit-safe backup.
+The connected projects shown during audit belong to other TAKATAK verticals
+and must not receive these changes.
+
+**Next executable action for a new agent:** obtain newest GitHub Actions
+runner/job evidence, then verify SQL schema/privileges; prepare real devnet
+verification only against the correct authorized test environment. Do not
+reactivate manually confirmed on-chain payments or live fiat deposits.
