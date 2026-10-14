@@ -56,6 +56,10 @@ For schema changes, always add a new migration via the migration tool.
    INSERT/UPDATE column privileges, enforce original order/token matching,
    require sufficient merchant balances before customer credit, and reject
    duplicate/refunded orders. Preserve ledger evidence.
+8. `20261014192000_harden_refund_request_idempotency.sql` — serialize
+   concurrent refund requests per original order, enforce verified debit
+   token and one active/completed refund per order. Reconcile any existing
+   duplicates before deploying.
 
 **Do not skip migration 4:** without it the previous SECURITY DEFINER
 `ingest_payment_webhook` is potentially callable directly through Supabase
@@ -68,7 +72,23 @@ Do not run live deposits or enable webhook auto-confirm while any migration
 is missing. Independently test malicious role, token, rate, refund, settlement and duplicate
 replay attempts with the database's actual access policies.
 
-## 4. RLS verification (post-deploy)
+## 4. Read-only financial database acceptance (after migration)
+
+Run the version-controlled acceptance SQL **only against the verified CCT
+project** with a read-capable privileged database role. This script does not
+change balances or secrets; it returns a failing exit code on missing
+finance RPC permissions, sensitive-column exposure, wrong pilot flags,
+duplicate credits, indexes or trigger:
+
+```sh
+psql "$CCT_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f scripts/finance-release-preflight.sql
+```
+
+It is an additional gate, not the substitute for real authenticated/anon
+Supabase Data API tests, concurrent payment attempts, accounting checks or
+financial/legal sign-off. Do not run against an unrelated TAKATAK database.
+
+## 5. RLS verification (post-deploy)
 
 Run as a freshly-signed-in non-admin user and confirm:
 
