@@ -59,10 +59,17 @@ still required before launch.
   prevents replay of the same signature against a different request.
 
 ### Webhook processing
-- `/api/webhooks/payments/:provider` verifies the configured signature
-  before calling `ingest_payment_webhook`.
-- Raw payloads are stored in `payment_webhook_events` for forensics.
-- Provider must exist in `payment_providers` with `enabled` status.
+- `/api/webhooks/payments/:provider` now verifies HMAC-SHA256 over the
+  timestamp and raw body, enforces a five-minute clock window and checks
+  strict event fields **before** invoking `ingest_payment_webhook`.
+- The endpoint accepts only events normalized and signed by an approved
+  adapter; it cannot verify a PSP's native signature on its own.
+- The new replay-protection migration creates unique indexes for provider
+  event IDs and deposit credits. **The migration must be applied to the real
+  database before enabling any live payment adapter.**
+- Verified events are stored in `payment_webhook_events`; untrusted payloads
+  never reach the service-role RPC.
+- Provider must exist in `payment_providers` with `active` status.
 
 ## Secrets posture
 
@@ -75,7 +82,7 @@ still required before launch.
 
 | Finding | Severity | Status |
 | --- | --- | --- |
-| Auto-confirm of matched deposits could lead to over-credit | High | Mitigated: disabled by default, capped, KYC required |
+| Auto-confirm of matched deposits could lead to over-credit | High | HTTP signature gate and replay-protection migration committed; database migration application and live verification pending |
 | Solana mainnet toggle | Critical | Mitigated: `is_dangerous` flag + double-confirm prompt |
 | Public trading toggle | Critical | Mitigated: same as above |
 | Admin actions without audit trail | High | Mitigated: every admin RPC writes `admin_audit_logs` |
