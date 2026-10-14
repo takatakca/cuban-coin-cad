@@ -89,7 +89,7 @@ It is an additional gate, not the substitute for real authenticated/anon
 Supabase Data API tests, concurrent payment attempts, accounting checks or
 financial/legal sign-off. Do not run against an unrelated TAKATAK database.
 
-## 4A. RLS verification (post-deploy)
+## 5. RLS verification (post-deploy)
 
 Run as a freshly-signed-in non-admin user and confirm:
 
@@ -101,7 +101,7 @@ Run as a freshly-signed-in non-admin user and confirm:
 As admin, confirm: every operational table is reachable; SECURITY DEFINER
 RPCs require admin role.
 
-## 5. Webhook setup
+## 6. Webhook setup
 
 **No live webhook until the HMAC adapter and replay-protection migration are
 deployed.** `/api/webhooks/payments/:provider` uses a CCT-owned canonical
@@ -117,14 +117,14 @@ upstream signature and send the canonical signed event using
 enforces unique provider event IDs and unique deposit credits. Do not bypass
 this migration. Keep automatic deposit confirmation disabled.
 
-## 6. Twilio setup
+## 7. Twilio setup
 
 1. Create a Verify service in the Twilio console.
 2. Add SID/auth/Verify-SID env vars.
 3. From `/verify-phone` send a code to a real Canadian number.
 4. Confirm `profiles.phone_verified = true` after entering the code.
 
-## 7. Solana devnet setup
+## 8. Solana devnet setup
 
 1. Generate a treasury keypair: `solana-keygen new --outfile treasury.json`.
 2. Set `SOLANA_TREASURY_PUBLIC_KEY` to the public key.
@@ -133,12 +133,12 @@ this migration. Keep automatic deposit confirmation disabled.
    via `spl-token create-token` against devnet).
 5. Verify the Solana tab shows devnet warnings and no mainnet actions.
 
-## 8. Backup process
+## 9. Backup process
 
 See `docs/BACKUP_RECOVERY.md`. Daily backups must be enabled before the
 pilot starts.
 
-## 9. Rollback
+## 10. Rollback
 
 - **Frontend**: revert the faulty GitHub commit, rebuild and redeploy through the verified hosting pipeline.
 - **Backend (data)**: restore the most recent backup. Migrations are
@@ -146,7 +146,7 @@ pilot starts.
   migration instead.
 - **Server functions**: revert the source file, rebuild and deploy the server worker/Node adapter; validate its runtime secrets.
 
-## 10. Post-deploy smoke test
+## 11. Post-deploy smoke test
 
 Run the acceptance tests in `docs/RC1_REPORT.md` section "Acceptance
 tests", plus the SQL/RLS checks in `docs/TASK_QUEUE.md`. Verify the
@@ -154,7 +154,7 @@ actual Worker URL, public domain routing, and deployed commit SHA before
 claiming release success. Record results in `incident_reports` if anything
 fails. The GitHub pilot remains deliberately gated until approved.
 
-## Live version and liveness verification
+## 12. Live version and liveness verification
 
 After an **authorized** pilot deployment, query the actual Worker host:
 
