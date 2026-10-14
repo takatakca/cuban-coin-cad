@@ -79,6 +79,31 @@ explicit permission boundary for secrets.
    compliance controls, payment contracts, and operational acceptance have
    been recorded.
 
+## Verify the running Worker release
+
+The CI build and pilot build stamp `VITE_CCT_RELEASE_SHA` with the exact
+GitHub Actions commit. The TanStack Start server exposes the minimal
+`GET /api/health` endpoint, returning `status`, `service`, `release`,
+and truthful `financial_database: not_checked` /
+`payment_providers: not_checked` fields.
+
+After the gated Cloudflare pilot deploy succeeds, inspect the Workers
+deployment URL from the official job log (do not guess hostnames) and run:
+
+```sh
+curl -fsS -H 'Cache-Control: no-cache' "https://VERIFIED-PILOT-WORKER-URL/api/health"
+```
+
+Compare the `release` value to the intended full commit SHA, then
+record response, endpoint/TLS/DNS checks, deployment ID and job URL in
+`docs/AGENT_HANDOFF.md`. Healthy HTTP does not prove healthy payment
+or ledger infrastructure; separately run authenticated finance SQL
+preflight and PSP verification before accepting real money.
+
+The build job includes 13 financial source-contract checks and three
+cryptographic webhook signature tests. Those do not substitute for
+live SQL integration, provider or compliance approvals.
+
 ## Rollback
 
 Disable `CCT_PILOT_DEPLOY_ENABLED` immediately to stop new automatic
