@@ -52,6 +52,10 @@ For schema changes, always add a new migration via the migration tool.
    reserve/release checks; no negative administrative holds, no paid-state
    review replay, unique external payout references. Review historical
    payout-reference duplicates before applying.
+7. `20261014191000_harden_refund_accounting.sql` — restrict refund
+   INSERT/UPDATE column privileges, enforce original order/token matching,
+   require sufficient merchant balances before customer credit, and reject
+   duplicate/refunded orders. Preserve ledger evidence.
 
 **Do not skip migration 4:** without it the previous SECURITY DEFINER
 `ingest_payment_webhook` is potentially callable directly through Supabase
