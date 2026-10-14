@@ -75,7 +75,6 @@ function Transfer() {
   const [balances, setBalances] = useState<{ CCT: number; CCPT: number }>({ CCT: 0, CCPT: 0 });
   const [risk, setRisk] = useState<RiskOutcome | null>(null);
   const [busy, setBusy] = useState(false);
-  const [stepUpAck, setStepUpAck] = useState(false);
   const [receipt, setReceipt] = useState<{ title: string; amount: number; token: string; ref: string; activityId?: string } | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -112,7 +111,6 @@ function Transfer() {
 
   async function runRiskCheck() {
     setRisk(null);
-    setStepUpAck(false);
     const token = intent === "pay" ? paymentToken : "CCT";
     if (!token) return toast.error("This merchant payment currency is not supported.");
     const { data, error } = await supabase.rpc("assess_transaction_risk", {
@@ -156,9 +154,8 @@ function Transfer() {
   }
 
   async function confirm() {
-    if (!risk || risk.decision === "block" || risk.decision === "manual_review") return;
-    if (risk.decision === "step_up" && !stepUpAck) {
-      toast.error("Please complete the extra confirmation first.");
+    if (!risk || risk.decision !== "allow") {
+      toast.error("This transaction needs further security review before it can proceed.");
       return;
     }
     setBusy(true);
@@ -383,19 +380,6 @@ function Transfer() {
                   }}
                   onBack={() => setStep(3)}
                   onConfirm={confirm}
-                  stepUpSlot={
-                    <label className="flex cursor-pointer items-start gap-3 rounded-xl border bg-card p-3 text-sm">
-                      <input
-                        type="checkbox"
-                        checked={stepUpAck}
-                        onChange={(e) => setStepUpAck(e.target.checked)}
-                        className="mt-0.5 h-4 w-4"
-                      />
-                      <span className="text-muted-foreground">
-                        I confirm I recognise this transaction and want to continue.
-                      </span>
-                    </label>
-                  }
                 />
               )}
 
