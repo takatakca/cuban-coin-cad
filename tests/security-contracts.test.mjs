@@ -165,3 +165,15 @@ test("read-only financial reconciliation rejects unbacked balances and merchant 
   assert.match(sql, /mb\.held_balance < r\.required_hold/);
   assert.match(sql, /ROLLBACK/);
 });
+
+test("external paid settlement atomically debits the merchant token wallet", () => {
+  const sql = read("supabase/migrations/20261014195000_debit_paid_merchant_settlements.sql");
+  assert.match(sql, /ADD COLUMN IF NOT EXISTS related_settlement_id uuid/);
+  assert.match(sql, /CREATE UNIQUE INDEX IF NOT EXISTS uq_cct_one_wallet_debit_per_settlement/);
+  assert.match(sql, /Prior merchant payouts have no wallet debit evidence/);
+  assert.match(sql, /held_balance = held_balance - v_amt/);
+  assert.match(sql, /balance = balance - v_amt/);
+  assert.match(sql, /AND balance >= v_amt/);
+  assert.match(sql, /-v_amt, 'adjustment', v_s.id/);
+  assert.match(sql, /IF NOT FOUND OR v_s.status <> 'approved'/);
+});
