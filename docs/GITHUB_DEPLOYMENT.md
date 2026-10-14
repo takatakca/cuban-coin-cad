@@ -1,0 +1,95 @@
+# GitHub-first deployment — Canada Coin Token
+
+This repository is the source of truth. The historical public website at
+`canadatoken.ca` **must not** be assumed to run this repo: verify its DNS,
+hosting provider, HTTP response and deployment version before changing traffic.
+The live site may present legacy FairTrade Crypto content that is inconsistent
+with this application's closed-loop, restricted merchant MVP.
+
+## Current build target
+
+The code uses **TanStack Start, Vite, and a Cloudflare Workers build plugin**.
+It is **not** a static React SPA. Route handlers such as payment webhooks, OTP,
+wallet signatures and other privileged server functions require a real server
+runtime. Copying `dist/` to a MochaHost public_html folder alone is not a
+valid deployment. Do not build on a resource-constrained MochaHost cPanel
+terminal.
+
+## GitHub Actions included
+
+`.github/workflows/cct-ci.yml` now builds on every push to `main` using
+the committed `bun.lock`. It does **not** transfer money, change DNS, apply
+migrations or publish to production.
+
+A separate Cloudflare **pilot** deployment job is included but safely
+disabled until the repository variables are both `true`:
+
+- `CCT_PILOT_DEPLOY_ENABLED`
+- `CCT_PILOT_COMPLIANCE_APPROVED`
+
+The worker name is `canadatoken-pilot`; no production custom domain or
+DNS route is changed by this job. Configure the GitHub environment `cct-pilot`
+and require reviewers if available. Provide these repository secrets:
+
+- `CLOUDFLARE_API_TOKEN` with narrowly scoped Worker deployment permission
+- `CLOUDFLARE_ACCOUNT_ID`
+- `CCT_VITE_SUPABASE_PUBLISHABLE_KEY` (publishable, not service-role)
+
+And this repository variable:
+
+- `CCT_VITE_SUPABASE_URL`
+
+Server-only runtime variables (such as `SUPABASE_SERVICE_ROLE_KEY`,
+`TWILIO_AUTH_TOKEN`, `PAYMENT_WEBHOOK_SECRET_...`) are configured in the
+*deployment environment*, not in GitHub build output and never as `VITE_*`.
+Use least-privilege secrets and do not commit credentials.
+
+## Alternative: MochaHost / Contabo
+
+Before selecting MochaHost/Contabo, prepare a verified Node.js deployment
+adapter for TanStack Start. This repo currently uses a Cloudflare-oriented
+plugin and entry point (`vite.config.ts`, `src/server.ts`,
+`wrangler.jsonc`). A Node deployment requires adapting the server target
+and validating server routes, session handling, environment bindings,
+SSR/hydration and websocket/network behavior. **Do not claim MochaHost
+compatibility until those checks pass.**
+
+Build artifacts should be generated in GitHub Actions and delivered over
+SSH only after the Node runtime adapter and server configuration are
+validated; use an atomic release folder, health checks, rollback and an
+explicit permission boundary for secrets.
+
+## Launch sequence
+
+1. Validate who currently serves `canadatoken.ca` and where its DNS points.
+2. Confirm the approved production or pilot infrastructure.
+3. Review `docs/PRODUCTION_READINESS.md`, `docs/SECURITY_AUDIT.md`, and
+   `docs/ROLE_AUDIT.md`.
+4. Apply migrations through the authorized database deployment process;
+   the new replay-protection migration must be successfully applied before
+   accepting signed payment notifications.
+5. Keep `mainnet_enabled`, `public_trading_enabled`, and
+   `auto_confirm_matched_deposits` disabled.
+6. Set up an approved payment provider/adapter; never send a native PSP
+   event straight to the canonical CCT webhook endpoint.
+7. Enable the guarded pilot job only after approvals and configuration.
+8. Verify the pilot worker URL and authentication, roles, ledger invariants,
+   and signed webhook behavior. Pilot approval is **not** public launch approval.
+9. Route the public domain only after the legal/regulatory approval,
+   compliance controls, payment contracts, and operational acceptance have
+   been recorded.
+
+## Rollback
+
+Disable `CCT_PILOT_DEPLOY_ENABLED` immediately to stop new automatic
+pilot deployments. Revert the offending GitHub commit, redeploy the last
+known-good Worker version, and inspect financial audit logs. Database
+changes are forward-only; never drop or delete financial audit records as a
+rollback shortcut. Restore through the audited backup/recovery process.
+
+## Outstanding infrastructure
+
+Until GitHub environments, Cloudflare permissions, Supabase access, secrets,
+domain routing and regulatory approvals are verified, **no automatic live
+deployment is claimed**. The build workflow is ready to run once GitHub
+accepts it, but its successful execution must be checked in Actions.
