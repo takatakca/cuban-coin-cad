@@ -287,6 +287,44 @@ BEGIN
 END;
 $$;
 
+-- A later admin review must not reset a paid/approved/rejected settlement
+-- back to in_review; that could allow a second payout through state replay.
+CREATE OR REPLACE FUNCTION public.admin_review_settlement(
+  p_id uuid, p_notes text
+) RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = public
+AS $
+DECLARE
+  v_c uuid := auth.uid();
+  v_s record;
+BEGIN
+  IF NOT public.has_role(v_c, 'admin') THEN RAISE EXCEPTION 'Forbidden'; END IF;
+  SELECT * INTO v_s FROM public.settlement_requests WHERE id = p_id FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Settlement not found'; END IF;
+  IF v_s.status NOT IN ('requested', 'in_review') THEN
+    RAISE EXCEPTION 'Settlement cannot be reviewed from status %', v_s.status;
+  END IF;
+  UPDATE public.settlement_requests
+     SET status = 'in_review', compliance_notes = p_notes,
+         reviewed_by = v_c, reviewed_at = now()
+    WHERE id = p_id;
+
+  INSERT INTO public.notifications(user_id, title, message, type)
+    SELECT m.owner_user_id, 'Settlement in review',
+      'Your settlement is under compliance review.', 'info'
+    FROM public.merchants m WHERE m.id = v_s.merchant_id;
+
+  INSERT INTO public.admin_audit_logs(admin_user_id, action, target_table, target_id, details)
+    VALUES (v_c, 'review_settlement', 'settlement_requests', p_id,
+      jsonb_build_object('notes', p_notes));
+END;
+$;
+
+-- One external payout reference must never mark multiple settlements paid.
+-- If historic duplicates exist, stop and reconcile; never silently delete.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cct_settlement_payment_reference
+  ON public.settlement_requests (payment_reference)
+  WHERE payment_reference IS NOT NULL;
+
 -- Restrict privileged settlement RPC entry points. Business actions require
 -- caller identity + server-side ownership/admin role in each function body.
 REVOKE ALL ON FUNCTION public.request_settlement(
@@ -295,6 +333,7 @@ REVOKE ALL ON FUNCTION public.request_settlement(
 GRANT EXECUTE ON FUNCTION public.request_settlement(
   uuid, public.token_symbol, numeric, public.settlement_destination, jsonb
 ) TO authenticated, service_role;
+REVOKE ALL ON FUNCTION public.admin_review_settlement(uuid, text) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.admin_reject_settlement(uuid, text) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.admin_mark_settlement_paid(uuid, text, text) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.admin_hold_merchant_balance(uuid, public.token_symbol, numeric, text) FROM PUBLIC, anon;
