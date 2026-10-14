@@ -125,3 +125,34 @@ is not CI-verified**. Diagnose Actions runner/billing/policy rather than
 claiming a source test failure or green build. Connected Supabase projects
 still do not match the CCT project URL. None of these new SQL migrations
 or reconciliation commands have run against the actual financial database.
+
+---
+
+## Source audit continuation — 2026-10-14
+
+Additional fixes pushed to `main` after the previous handoff, against the
+**unapplied** October finance migration sources:
+
+- Checkout must fail atomically if the merchant owner has no wallet; it
+  cannot debit the buyer while skipping the seller's journal credit.
+- Conversion takes a transaction-scoped **per-user** advisory lock before
+  calculating the daily limit. Earlier per-(user,key) locking alone could
+  allow differently keyed requests to exceed the user's daily maximum.
+- Canadian merchant settlement requests now allow only closed-loop
+  `internal_credit`, never a `bank_transfer` cash-out.
+- Provider configuration migration revokes previously granted column ACLs
+  (including `id`, `created_at` and `updated_at`) before restoring only
+  `provider_name` and `status`.
+- Read-only ledger reconciliation checks that every internal buyer debit is
+  matched by exactly one same-token, equal-value merchant ledger credit.
+- Regression checks and read-only release preflight were updated accordingly.
+
+The current GitHub Actions environment remains blocked **before job
+execution**: run #117 (`38629867221`) has zero steps and no runner
+assigned. The last verified green Actions build remains #79, on the
+earlier SHA `f394dd788cec12b21d5c367b76c54482504f19c4`. These latest
+changes have source-level checks through the connected GitHub API but
+**have not passed a fresh CI build or live PostgreSQL integration tests**.
+
+No change to production deployment status, real-money acceptance, Solana
+confirmation gates or the requirement for verified CCT Supabase access.
