@@ -44,11 +44,22 @@ Completed in GitHub on 2026-10-14:
 - Read-only live database acceptance query at `scripts/finance-release-preflight.sql`.
 - Minimal `/api/health` route stamped with the build SHA; database/PSP status
   deliberately remains `not_checked` unless independently verified.
+- Ninth finance-security migration closes direct browser writes to orders,
+  wallet balances, ledgers and pending deposits; restricts Twilio phone
+  verification to service_role and fixes a SECURITY DEFINER guard-bypass bug.
+- A second read-only financial audit at `scripts/finance-ledger-reconciliation.sql`
+  checks stored wallet balances against ledger sums, paired refunds and held
+  merchant settlement reserves. Both SQL scripts are committed, not executed.
 - Deployment/handoff documentation preserved in GitHub.
 
 ## Verified facts vs outstanding checks
 
 - GitHub push/write permission: **verified**.
+- Last pre-session `main` Actions run #79 (`38623753226`): **success**.
+- First new Actions runs #80–#83 **failed before any steps ran**: no hosted
+  runner assigned, zero job steps, no usable log. Root cause unverified;
+  could be Actions quota, billing, policy or runner availability, not a
+  confirmed build/test failure. Latest code has no fresh green CI proof.
 - CI run `38623007910` after HMAC modularization: **successful** financial
   tests, crypto verification and production build.
 - CI run `38615741985` at prior main: **successful security suite and build**
