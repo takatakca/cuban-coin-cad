@@ -1,4 +1,96 @@
-# Canada Coin Token — Agent handoff
+# Current agent handoff — 2026-10-14 (newest, authoritative)
+
+> This section supersedes the historical handoff notes below. Always inspect
+> the real `main` HEAD and GitHub Actions at resume time. No autonomous
+> background worker was installed or claimed.
+
+## Repository / last pushed SHA
+- Repository: `takatakca/cuban-coin-cad`; branch `main`.
+- Last verified Git SHA **before this handoff update**: `c1f7506259b822ce8ee207227c6a38938ba0e2b5`.
+  This handoff edit and final worklog commit necessarily advance `main`.
+- Open PRs and issues at the start of the session: none.
+- GitHub Actions run `38615741985`: build/security tests PASS on previous HEAD.
+- GitHub Actions run `38623291950` (#70): **13 source security checks,
+  3 executable HMAC tests and TanStack Start build all PASS**; guarded
+  Cloudflare pilot job SKIPPED. Newer documentation commits must be
+  checked independently.
+
+## Latest task completed — pushed to main
+1. `supabase/migrations/20261014192000_harden_refund_request_idempotency.sql`:
+   lock paid order in refund-request RPC, validate original ledger token,
+   prevent duplicate active refunds using partial unique index. Historic
+   duplicates cause migration failure rather than deleting evidence.
+2. `scripts/finance-release-preflight.sql`: **read-only** live Postgres
+   acceptance that fails on incorrect privileged RPC grants, payment
+   configuration leakage, customer refund write access, replay/duplicate
+   indexes, quote trigger, financial settings or duplicate event/credits.
+   It has NOT run on the CCT database.
+3. `src/lib/payment-signature.ts`: isolated HMAC verification and 5-minute
+   timestamp bound; `src/routes/api/webhooks/payments.$provider.ts` uses
+   the new module and safely acknowledges the same previously ingested
+   event ID without allowing changed amount/reference to re-credit funds.
+   `tests/payment-signature.test.ts` has 3 real WebCrypto tests.
+4. `src/routes/api/health.ts`: public minimal GET /api/health liveness
+   and release SHA, returns **not_checked** for DB/PSP. The CI pipeline
+   stamps `VITE_CCT_RELEASE_SHA` from GitHub SHA for both normal build
+   and gated Cloudflare pilot builds.
+5. `tests/security-contracts.test.mjs`: now 13 static source contract
+   regressions, plus Bun 3 runtime cryptographic tests. CI temporarily
+   failed in runs #63/#64 because of an escaped test regex; the regex
+   was fixed in commit `61674a377f4c54559883a05e2ce901e2daa8249e`.
+   Runs #65/#66/#67/#70 verified successful.
+6. `AGENTS.md` and `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`,
+   `docs/DEPLOYMENT.md`, `docs/GITHUB_DEPLOYMENT.md`,
+   `docs/DECISIONS.md`, this handoff and `WORKLOG.md` updated.
+
+## Currently in progress / next exact action
+1. Inspect latest `main` SHA and final GitHub Actions job. Confirm success
+   of 13 static source checks, 3 cryptographic tests and build; if a job
+   fails, read logs, fix and re-push without bypassing protections.
+2. Authorized admin must make the existing CCT Supabase project visible
+   to the connector. Repository `.env` contains a project URL, but its
+   project ID is **not among the 5 projects visible** to the connected
+   Supabase account. DO NOT apply migrations to any of those unrelated
+   TAKATAK projects.
+3. After verifying CCT identity, compare live SQL schema/migration history
+   and take a backup. Apply **8** October 2026 finance security migrations
+   in timestamp order (18:00, 18:10, 18:30, 18:40, 18:50, 19:00, 19:10,
+   19:20). No migrations were applied by this agent. Investigate any
+   historic duplicate-event/credit/refund/payout data before applying.
+4. Run `psql "$CCT_DATABASE_URL" -X -v ON_ERROR_STOP=1
+   -f scripts/finance-release-preflight.sql` on verified CCT DB only.
+   Run RLS/JWT-negative role tests and concurrent finance ledger tests,
+   confirm audit/refund/settlement accounting and no-go launch flags.
+5. Confirm the target Cloudflare/MochaHost owner, runtime and domain.
+   Obtain verified approval flags, deployment secrets and legal/PSP/sanctions
+   clearances. Deploy gated isolated pilot only after approval, inspect
+   `/api/health` on the actual Worker URL, compare exact full Git SHA,
+   then perform end-to-end smoke tests. Production money flows remain OFF.
+6. Continue safe source work on MFA step-up, native bank/PSP verification
+   adapter and tenant-scoped TAKATAK identity once signed contracts exist.
+
+## Verified actions / errors / deployment truth
+- Verified GitHub API: read `AGENTS.md`, worklog/handoff, SQL migrations,
+  risk function schema, current branch/history, Actions jobs and logs;
+  updated files directly on authorized `main`, never forced a branch.
+- CI executed `node --test tests/security-contracts.test.mjs`,
+  `bun test tests/payment-signature.test.ts`, and `bun run build`
+  successfully in Actions #70. Source-only/static tests do not verify
+  actual database state; 3 runtime tests do exercise HMAC logic.
+- Supabase project LIST succeeded, but the configured CCT project URL
+  did not match any connected project. No authorized CCT SQL session,
+  migration or backups were available.
+- No Cloudflare pilot or public production deploy confirmed; guarded
+  deploy was skipped, not successful. Live canadatoken.ca deployed SHA,
+  DNS origin, PSP native adapter, FINTRAC/regulatory and Cuba settlement
+  approval all remain unverified.
+- No secrets stored in the handoff. Do not print Supabase publishable,
+  service-role, payment HMAC, cloud API or Twilio tokens.
+
+---
+
+# Historical handoff — superseded by current section above
+
 
 **Date:** 2026-10-14
 **Repository:** `takatakca/cuban-coin-cad`
