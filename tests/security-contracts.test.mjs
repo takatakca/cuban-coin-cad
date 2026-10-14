@@ -46,6 +46,8 @@ test("database chooses merchant currency and performs a trusted risk assessment"
   assert.match(sql, /WHEN 'CU' THEN[\s\S]*?v_token := 'CCPT'/);
   assert.match(sql, /WHEN 'CA' THEN[\s\S]*?v_token := 'CCT'/);
   assert.match(sql, /p_token IS DISTINCT FROM v_token/);
+  assert.match(sql, /IF v_mw IS NULL THEN[\s\S]*?Merchant wallet missing; reconcile before checkout/);
+  assert.doesNotMatch(sql, /IF v_mw IS NOT NULL THEN[\s\S]*?merchant_settlement/);
   assert.match(sql, /public\.assess_transaction_risk\(/);
   assert.match(sql, /v_decision IS DISTINCT FROM 'allow'/);
   assert.match(sql, /DROP FUNCTION IF EXISTS public\.purchase_product\(uuid, integer\)/);
@@ -65,6 +67,7 @@ test("conversion requires KYC and serializes same idempotency key", () => {
   const sql = read("supabase/migrations/20261014185000_harden_cct_conversion.sql");
   assert.match(sql, /pg_advisory_xact_lock/);
   assert.match(sql, /Idempotency key already used for another amount/);
+  assert.match(sql, /hashtextextended\('cct-convert-user:' \|\| v_user::text, 0\)/);
   assert.match(sql, /v_kyc\.status <> 'approved'/);
   assert.match(sql, /public\.assess_transaction_risk\(/);
   assert.match(sql, /v_decision IS DISTINCT FROM 'allow'/);
@@ -81,6 +84,7 @@ test("settlement reservations cannot mint balance through negative holds or over
   assert.match(sql, /AND held_balance >= v_amt/);
   assert.match(sql, /v_held - p_amount < v_reserved/);
   assert.match(sql, /Pilot merchant settlements are disabled/);
+  assert.match(sql, /IF p_destination <> 'internal_credit' THEN[\s\S]*?Canadian cash-out is not authorized/);
   assert.match(sql, /Settlement cannot be reviewed from status/);
   assert.match(sql, /uq_cct_settlement_payment_reference/);
 });
