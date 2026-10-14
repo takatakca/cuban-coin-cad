@@ -133,18 +133,23 @@ BEGIN
     FROM public.wallets
     WHERE user_id = v_merchant.owner_user_id;
 
-  IF v_mw IS NOT NULL THEN
-    INSERT INTO public.wallet_balances(wallet_id, token, balance)
-      VALUES (v_mw, v_token, 0)
-      ON CONFLICT (wallet_id, token) DO NOTHING;
-
-    UPDATE public.wallet_balances
-       SET balance = balance + v_total, updated_at = now()
-       WHERE wallet_id = v_mw AND token = v_token;
-
-    INSERT INTO public.token_transactions(wallet_id, token, amount, tx_type, related_order_id, memo)
-      VALUES (v_mw, v_token, v_total, 'merchant_settlement', v_order_id, v_product.title);
+  -- Fail the ENTIRE atomic payment rather than minting merchant available
+  -- funds when the merchant owner has no wallet. Silently skipping the
+  -- seller journal entry would leave buyer debited without seller credit.
+  IF v_mw IS NULL THEN
+    RAISE EXCEPTION 'Merchant wallet missing; reconcile before checkout';
   END IF;
+
+  INSERT INTO public.wallet_balances(wallet_id, token, balance)
+    VALUES (v_mw, v_token, 0)
+    ON CONFLICT (wallet_id, token) DO NOTHING;
+
+  UPDATE public.wallet_balances
+     SET balance = balance + v_total, updated_at = now()
+   WHERE wallet_id = v_mw AND token = v_token;
+
+  INSERT INTO public.token_transactions(wallet_id, token, amount, tx_type, related_order_id, memo)
+    VALUES (v_mw, v_token, v_total, 'merchant_settlement', v_order_id, v_product.title);
 
   PERFORM public._ensure_merchant_balance(v_merchant.id, v_token);
   UPDATE public.merchant_balances
