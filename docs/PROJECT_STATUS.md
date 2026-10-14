@@ -38,16 +38,24 @@ Completed in GitHub on 2026-10-14:
 - Fail-closed step-up risk UI; cryptographically random deposit references and
   conversion retry idempotency key.
 - GitHub Actions off-server build, approval-gated Cloudflare pilot job (off by
-  default), automated financial security source regression tests.
+  default), 13 automated financial source regressions and 3 executable HMAC
+  signature/expiry/tamper tests.
+- Original-order refund-request serialization and partial unique index.
+- Read-only live database acceptance query at `scripts/finance-release-preflight.sql`.
+- Minimal `/api/health` route stamped with the build SHA; database/PSP status
+  deliberately remains `not_checked` unless independently verified.
 - Deployment/handoff documentation preserved in GitHub.
 
 ## Verified facts vs outstanding checks
 
 - GitHub push/write permission: **verified**.
+- CI run `38623007910` after HMAC modularization: **successful** financial
+  tests, crypto verification and production build.
 - CI run `38615741985` at prior main: **successful security suite and build**
   (nine then-existing tests); guarded Cloudflare pilot **skipped**.
-- New source changes add refund request idempotency and the executable
-  read-only finance acceptance script; newest CI run requires verification.
+- New source changes add refund request idempotency, the executable
+  read-only finance acceptance script and SHA-stamped liveness endpoint;
+  check newest CI execution after final GitHub commits.
 - CI run `38611174942` at previous main: **successful build**.
 - CI run `38613558908` after the checkout RPC migration: **successful build**.
 - Security regression tests + build: GitHub Actions run `38613772616`
