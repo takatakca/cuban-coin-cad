@@ -42,8 +42,11 @@ Completed in GitHub on 2026-10-14:
 - GitHub push/write permission: **verified**.
 - CI run `38611174942` at previous main: **successful build**.
 - CI run `38613558908` after the checkout RPC migration: **successful build**.
-- Security regression CI on newest commits: check GitHub Actions for the
-  final run status; do not extrapolate from earlier build success.
+- Security regression tests + build: GitHub Actions run `38613772616`
+  **success** (step `Financial security regression checks` success,
+  `Compile TanStack Start / Cloudflare Worker` success); gated pilot skipped.
+  This verifies that commit's source, not live PostgreSQL permissions or
+  a deployed production release.
 - Supabase management SQL/migrations: **permission denied** in the linked
   account during previous session. New SQL is **committed, not deployed**.
 - Payment vendor integration, native webhook adapter and merchant payouts:
