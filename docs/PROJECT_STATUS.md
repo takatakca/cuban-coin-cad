@@ -178,3 +178,21 @@ confirmation gates or the requirement for verified CCT Supabase access.
 - Deployment/DB state **unchanged**: 11 migrations unapplied on an
   unverified/inaccessible CCT-specific Supabase database; no Cloudflare
   pilot; real-money activation and network payment confirmation blocked.
+
+---
+
+## Pilot release verification continuation (2026-10-15)
+
+The gated Cloudflare-only deployment workflow now requires a
+`CCT_PILOT_URL` variable, strictly validates the HTTPS
+`*.workers.dev` **origin** (no user info, path, query or fragment),
+retrieves `/api/health` after publishing, and fails the deployment job
+unless the returned service, liveness, and full `release` SHA match
+the executing GitHub commit. It explicitly checks that financial
+database status remains `not_checked`; HTTP liveness is not proof
+of financial readiness.
+
+The source contract suite was expanded accordingly. This post-deployment
+check has **not executed**: GitHub Actions runner allocation remains
+broken and the Cloudflare job has not been authorized/launched.
+No public DNS or production Worker was changed.
