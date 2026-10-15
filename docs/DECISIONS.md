@@ -305,3 +305,19 @@ trusted audit data. Errors reading/writing the audit or attempt counters
 block verification. Phone profile verification alone is not evidence
 of a transaction-specific MFA/step-up challenge, which remains blocked
 pending dedicated server verification.
+
+---
+
+## ADR-034 — Wallet ownership must never be asserted by editing a link row
+
+A client may request a random nonce and cryptographically sign it but
+may not directly INSERT/UPDATE the `verified` property on a
+`solana_wallet_links` row. The old owner-only RLS did not protect
+sensitive columns. Authentication is necessary but insufficient:
+PostgreSQL GRANT permissions must deny these direct writes.
+
+The trusted service-role verifier must present the **exact signed nonce**
+to a single-use PostgreSQL RPC, which verifies the user's address/nonce
+mapping and issuance age and consumes the nonce atomically. A signature
+checked against a challenge that was meanwhile rotated must fail.
+Wallet proof cannot be treated as proof of any on-chain payment.
