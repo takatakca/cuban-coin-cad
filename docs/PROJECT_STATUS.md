@@ -226,3 +226,30 @@ were expanded for the new privilege gates. These changes are **not live**:
 the authorized CCT Supabase project is still not accessible and GitHub
 Actions jobs are failing before receiving an executor. They have not
 received a successful CI build or a database negative-test run.
+
+---
+
+## 2026-10-15 — Solana wallet ownership authority and nonce replay hardening
+
+A further migration, `20261015201000_solana_wallet_nonce_binding.sql`,
+was committed. There are now **13 October finance/security migrations**
+(**34 SQL migrations overall**), and none of the October security rollout
+has been verified in the actual CCT database.
+
+The original wallet-link RLS let authenticated owners INSERT/UPDATE their
+own `solana_wallet_links` rows without column-level restrictions, so an
+untrusted browser could have attempted to submit `verified=true` directly.
+The new migration removes browser write rights, preserves the existing
+trusted nonce issuance RPC, and retires the nonce-unbound wallet verifier.
+
+The new service-role-only `mark_solana_wallet_verified(uuid,text,text)`
+requires the EXACT previously signed nonce, nonexpired issuance, and
+consumes it atomically. The server checks nonce age and Ed25519 key/signature
+byte lengths before invoking the new RPC. Database preflight, regression
+tests, and docs reflect this trust boundary. Source presence checks passed;
+**no live Supabase/JWT verification or complete build has run.**
+
+GitHub Actions run #169 (`38799485803`) still had zero job steps and
+no assigned runner; Cloudflare pilot was skipped. Code pushed does NOT mean
+financial safeguards are active. The dedicated transaction-bound MFA,
+PSP adapter and ledger/runtime acceptance remain separate blockers.
