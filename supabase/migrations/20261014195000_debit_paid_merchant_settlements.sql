@@ -42,6 +42,20 @@ DECLARE
   v_amt numeric;
 BEGIN
   IF NOT public.has_role(v_c,'admin') THEN RAISE EXCEPTION 'Forbidden'; END IF;
+
+  -- Admin authentication alone never authorizes a financial settlement.
+  -- Existing approved legacy requests could otherwise be marked paid even
+  -- after a pilot was disabled. Both release switches must be explicitly ON.
+  IF NOT EXISTS (
+    SELECT 1 FROM public.platform_settings
+    WHERE key = 'pilot_mode_enabled' AND value = 'true'::jsonb
+  ) OR NOT EXISTS (
+    SELECT 1 FROM public.platform_settings
+    WHERE key = 'pilot_settlements_enabled' AND value = 'true'::jsonb
+  ) THEN
+    RAISE EXCEPTION 'Pilot merchant settlements are disabled';
+  END IF;
+
   IF p_reference IS NULL OR length(trim(p_reference)) < 6 THEN
     RAISE EXCEPTION 'Verified external payment reference required';
   END IF;
