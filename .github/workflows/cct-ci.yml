@@ -23,8 +23,8 @@ jobs:
           bun-version: latest
       - name: Install locked dependencies
         run: bun install --frozen-lockfile
-      - name: Financial security regression checks
-        run: node --test tests/security-contracts.test.mjs
+      - name: Financial security and PostgreSQL migration syntax checks
+        run: node --test tests/security-contracts.test.mjs tests/sql-migration-syntax.test.mjs
       - name: Execute canonical webhook signature tests
         run: bun test tests/payment-signature.test.ts
       - name: Compile TanStack Start / Cloudflare Worker
