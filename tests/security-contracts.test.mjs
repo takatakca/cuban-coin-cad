@@ -226,3 +226,31 @@ test("Cloudflare pilot validates live commit SHA only on an isolated Worker URL"
   assert.match(workflow, /data\.get\("release"\) != os\.environ\["EXPECTED_SHA"\]/);
   assert.match(workflow, /financial_database"\) != "not_checked"/);
 });
+
+test("browser users cannot forge fraud/compliance incidents or notify other accounts", () => {
+  const sql = read("supabase/migrations/20261015200000_secure_fraud_and_notification_rpcs.sql");
+  assert.match(sql, /REVOKE ALL ON FUNCTION public\.record_fraud_event\([\s\S]*?FROM PUBLIC, anon, authenticated/);
+  assert.match(sql, /GRANT EXECUTE ON FUNCTION public\.record_fraud_event\([\s\S]*?TO service_role/);
+  assert.match(sql, /v_caller = p_user_id/);
+  assert.match(sql, /Cannot notify another user/);
+  assert.match(sql, /REVOKE ALL ON FUNCTION public\.create_notification\([\s\S]*?FROM PUBLIC, anon/);
+});
+
+test("Twilio verification is bound to the account's own recent phone request", () => {
+  const ts = read("src/lib/twilio.functions.ts");
+  assert.match(ts, /\.eq\("user_id", userId\)/);
+  assert.match(ts, /\.eq\("event_type", "otp_request"\)/);
+  assert.match(ts, /\.contains\("metadata", \{ phone: data\.phone \}\)/);
+  assert.match(ts, /challengeError \|\| sends === null \|\| sends === 0/);
+  assert.match(ts, /\.eq\("event_type", "otp_verify_failed"\)/);
+  assert.match(ts, /if \(failures >= 5\)/);
+  assert.match(ts, /if \(error\) \{[\s\S]*?Security audit is unavailable/);
+  assert.match(ts, /limitError \|\| count === null/);
+});
+
+test("database release preflight verifies fraud RPC grants", () => {
+  const sql = read("scripts/finance-release-preflight.sql");
+  assert.match(sql, /v_record_fraud := to_regprocedure/);
+  assert.match(sql, /has_function_privilege\('authenticated',v_record_fraud,'EXECUTE'\)/);
+  assert.match(sql, /has_function_privilege\('service_role',v_record_fraud,'EXECUTE'\)/);
+});
