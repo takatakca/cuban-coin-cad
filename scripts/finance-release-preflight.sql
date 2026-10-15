@@ -19,6 +19,8 @@ DECLARE
   v_conversion regprocedure;
   v_settlement regprocedure;
   v_phone_verified regprocedure;
+  v_record_fraud regprocedure;
+  v_notification regprocedure;
   v_solana_verify regprocedure;
   v_solana_confirm regprocedure;
   v_auto jsonb;
@@ -30,12 +32,15 @@ BEGIN
   v_settlement := to_regprocedure('public.request_settlement(uuid,public.token_symbol,numeric,public.settlement_destination,jsonb)');
   v_refund := to_regprocedure('public.request_refund(uuid,numeric,text)');
   v_phone_verified := to_regprocedure('public.mark_phone_verified(uuid,text)');
+  v_record_fraud := to_regprocedure('public.record_fraud_event(uuid,text,public.fraud_severity,text,text,jsonb)');
+  v_notification := to_regprocedure('public.create_notification(uuid,text,text,public.notification_type)');
   v_solana_verify := to_regprocedure('public.mark_solana_wallet_verified(uuid,text)');
   v_solana_confirm := to_regprocedure('public.admin_confirm_solana_payment(uuid,text,boolean)');
 
   IF v_ingest IS NULL OR v_purchase IS NULL OR v_conversion IS NULL
      OR v_refund IS NULL OR v_settlement IS NULL OR v_phone_verified IS NULL
-     OR v_solana_verify IS NULL OR v_solana_confirm IS NULL THEN
+     OR v_solana_verify IS NULL OR v_solana_confirm IS NULL
+     OR v_record_fraud IS NULL OR v_notification IS NULL THEN
     RAISE EXCEPTION 'CCT finance RPC signature missing — inspect applied migration history';
   END IF;
 
@@ -65,6 +70,14 @@ BEGIN
      OR has_column_privilege('authenticated','public.payment_providers','created_at','SELECT')
      OR has_column_privilege('authenticated','public.payment_providers','updated_at','SELECT') THEN
     RAISE EXCEPTION 'Legacy provider metadata column privileges are still exposed';
+  END IF;
+
+  IF has_function_privilege('anon',v_record_fraud,'EXECUTE')
+     OR has_function_privilege('authenticated',v_record_fraud,'EXECUTE')
+     OR NOT has_function_privilege('service_role',v_record_fraud,'EXECUTE')
+     OR has_function_privilege('anon',v_notification,'EXECUTE')
+     OR NOT has_function_privilege('authenticated',v_notification,'EXECUTE') THEN
+    RAISE EXCEPTION 'Untrusted browser role can forge fraud events or notifications';
   END IF;
 
   IF has_function_privilege('anon',v_phone_verified,'EXECUTE')
