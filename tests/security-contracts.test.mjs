@@ -85,6 +85,8 @@ test("settlement reservations cannot mint balance through negative holds or over
   assert.match(sql, /AND held_balance >= v_amt/);
   assert.match(sql, /v_held - p_amount < v_reserved/);
   assert.match(sql, /Pilot merchant settlements are disabled/);
+  assert.match(sql, /v_pilot_enabled IS DISTINCT FROM true/);
+  assert.match(sql, /v_pilot_settlements_enabled IS DISTINCT FROM true/);
   assert.match(sql, /IF p_destination <> 'internal_credit' THEN[\s\S]*?Canadian cash-out is not authorized/);
   assert.match(sql, /Settlement cannot be reviewed from status/);
   assert.match(sql, /uq_cct_settlement_payment_reference/);
@@ -184,6 +186,8 @@ test("external paid settlement atomically debits the merchant token wallet", () 
   assert.match(sql, /AND balance >= v_amt/);
   assert.match(sql, /-v_amt, 'adjustment', v_s.id/);
   assert.match(sql, /IF NOT FOUND OR v_s.status <> 'approved'/);
+  assert.match(sql, /key = 'pilot_mode_enabled' AND value = 'true'::jsonb/);
+  assert.match(sql, /key = 'pilot_settlements_enabled' AND value = 'true'::jsonb/);
 });
 
 test("Solana devnet payment cannot be forged or confirmed from an arbitrary signature", () => {
