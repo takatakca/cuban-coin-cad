@@ -12,7 +12,7 @@ result has been verified. Avoid duplicating work in open pull requests.
 | P0 | Prevent repeated deposit credit and webhook event processing | Code committed | Apply `20261014180000_payment_webhook_replay_protection.sql`; reconcile duplicates first |
 | P0 | Verify Postgres quote against active exchange rates | Code committed | Apply `20261014181000_enforce_deposit_quote.sql`; direct API tamper rejection |
 | P0 | Review settlement/refund/balance double-entry invariants | Settlement+refund SQL hardened; executable read-only ledger audit committed but not run | Apply vetted settlement/refund migrations; execute `scripts/finance-ledger-reconciliation.sql`; reconcile differences before real funds |
-| P0 | Connect authorized Supabase project | Blocked: no verified CCT project in connected project list | Do not use unrelated TAKATAK projects; authorize verified CCT database, back up, inspect migration state, apply 9 finance migrations in time order, run BOTH read-only finance/ledger SQL scripts |
+| P0 | Connect authorized Supabase project | Blocked: no verified CCT project in connected project list | Do not use unrelated TAKATAK projects; authorize verified CCT database, back up, inspect migration state, apply 11 finance migrations in time order, run BOTH read-only finance/ledger SQL scripts |
 | P0 | Get payment provider/financial compliance sign-off | Blocked: external | Counsel, regulatory classification, PSP and Canada–Cuba sanctions clearances |
 | P1 | Verify CI build and financial-security regression tests | Blocked: new GitHub runs fail before starting a runner; prior #79 success | Diagnose Actions runner availability/quota/billing/policy; #80-#83 had zero steps and no logs; get latest SHA green after remediation |
 | P1 | Add server-verified MFA/step-up bound to transaction | Open | OTP/MFA challenge and server-side verification; never trust a checkbox |
@@ -85,3 +85,18 @@ reactivate manually confirmed on-chain payments or live fiat deposits.
 the authorized CCT Supabase project after backup and schema review.**
 The three original financial deployment gates remain: source CI/build,
 real SQL/RLS reconciliation and regulatory/payment partner authorization.
+
+---
+
+## Continuation 2026-10-15 — SQL correctness and Solana replay
+
+| Priority | Item | Code status | Real acceptance |
+| --- | --- | --- | --- |
+| P0 | SQL migration quoting was invalid in settlement review | Fixed in existing unapplied 19:00 migration; 32-file syntax check added to CI | New SHA must pass Node SQL lint and real PostgreSQL test migration |
+| P0 | Settlement flags could be bypassed if pilot mode was false | Request and paid-state RPCs now require both pilot and settlement settings enabled | Signed-in/adversarial and administrative SQL tests on verified CCT project |
+| P0 | Admin could reset a previously confirmed Solana request to pending | Unapplied 20:00 SQL + server validator + admin UI fixed | Verify no reopen on confirmed/failed/expired and only pending → failed/expired |
+| P1 | Restore GitHub Actions execution | Latest #136 failed with no runner and zero steps | GitHub owner correct runner/billing/policy blocker; complete tests and build on latest SHA |
+
+**No October finance migration has been applied.** The total remains 11
+existing October migrations, not 11 plus new files. Do not enable payments
+or payouts because these source issues were addressed.
