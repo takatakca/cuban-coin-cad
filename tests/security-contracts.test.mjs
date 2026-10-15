@@ -218,7 +218,10 @@ test("Cloudflare pilot validates live commit SHA only on an isolated Worker URL"
   assert.match(workflow, /CCT_PILOT_DEPLOY_ENABLED == 'true'/);
   assert.match(workflow, /CCT_PILOT_COMPLIANCE_APPROVED == 'true'/);
   assert.match(workflow, /CCT_PILOT_URL: /);
-  assert.match(workflow, /https:\/\/\*\.workers\.dev/);
+  assert.match(workflow, /url\.scheme != "https"/);
+  assert.match(workflow, /url\.hostname\.endswith\("\.workers\.dev"\)/);
+  assert.match(workflow, /url\.username or url\.password or url\.port/);
+  assert.match(workflow, /url\.path or url\.query or url\.fragment/);
   assert.match(workflow, /\/api\/health/);
   assert.match(workflow, /data\.get\("release"\) != os\.environ\["EXPECTED_SHA"\]/);
   assert.match(workflow, /financial_database"\) != "not_checked"/);
