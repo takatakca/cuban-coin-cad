@@ -233,6 +233,9 @@ test("browser users cannot forge fraud/compliance incidents or notify other acco
   assert.match(sql, /GRANT EXECUTE ON FUNCTION public\.record_fraud_event\([\s\S]*?TO service_role/);
   assert.match(sql, /v_caller = p_user_id/);
   assert.match(sql, /Cannot notify another user/);
+  assert.match(sql, /Client cannot create authoritative notifications/);
+  assert.match(sql, /btrim\(p_title\) <> 'Transfer instructions ready'/);
+  assert.match(sql, /p_type IS DISTINCT FROM 'info'/);
   assert.match(sql, /REVOKE ALL ON FUNCTION public\.create_notification\([\s\S]*?FROM PUBLIC, anon/);
 });
 
