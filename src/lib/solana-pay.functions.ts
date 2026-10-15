@@ -162,7 +162,7 @@ export const adminMarkSolanaPayment = createServerFn({ method: "POST" })
   .inputValidator(
     z.object({
       requestId: z.string().uuid(),
-      status: z.enum(["failed", "expired", "pending"]),
+      status: z.enum(["failed", "expired"]),
       notes: z.string().max(500).optional(),
     }).parse,
   )
