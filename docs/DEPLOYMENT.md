@@ -324,3 +324,35 @@ Latest GitHub Actions runner failures occur before test/build; the
 Oct 15 changes are not CI-proven, SQL-tested or deployed. Financial
 processing must remain disabled until these controls and legal/PSP
 requirements are verified.
+
+---
+
+## October 15: wallet nonce security (13th October migration)
+
+After `20261015200000_secure_fraud_and_notification_rpcs.sql`, run
+`20261015201000_solana_wallet_nonce_binding.sql` **only on the verified,
+authorized existing CCT Supabase project**, after backup and schema review.
+
+The new migration revokes untrusted direct writes on
+`solana_wallet_links`, prevents callers from setting `verified=true`,
+closes the old `mark_solana_wallet_verified(uuid,text)` RPC **including
+service_role**, and grants `mark_solana_wallet_verified(uuid,text,text)`
+only to the service role. The third argument must be the exact signed
+nonce still associated with the user and wallet, issued in the last
+10 minutes; PostgreSQL consumes it with an atomic conditional UPDATE.
+Old signature replay and nonce rotation between verification and commit
+must fail.
+
+Mandatory JWT/DB acceptance:
+- Direct authenticated UPDATE/INSERT of wallet link verified/nonce: deny.
+- Correct fresh signature and same user/address: exactly one success.
+- Same signed nonce replay, stale challenge, rotated nonce, wrong user
+  or wrong address: deny; no success notification on failure.
+- Unauthorized old two-argument RPC: deny for anon/authenticated/service.
+- The server's trusted 3-argument service-role RPC: grant verified.
+- Both finance preflight and ledger reconciliation: pass after applying
+  all **13** October migrations.
+
+The Node source assertions are not a substitute for these tests. No CCT
+database was altered during this session, and no Cloudflare/production
+deployment or signed Solana PAYMENT confirmation was performed.
