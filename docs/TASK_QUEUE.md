@@ -114,3 +114,18 @@ or payouts because these source issues were addressed.
 No new SQL migrations have been applied or approved by this change.
 Keep the 11 queued finance migrations and two read-only acceptance
 scripts as separate, mandatory database release gates.
+
+---
+
+## Security issue continuation — 2026-10-15
+
+| Priority | Task | Actual status | Required acceptance |
+| --- | --- | --- | --- |
+| P0 | Prevent users forging fraud/compliance incidents for other accounts | New 20:00 Oct 15 SQL migration committed; not applied | Authenticated and anonymous EXECUTE on `record_fraud_event` denied; trusted backend finance/RPC fraud logging remains operational |
+| P0 | Stop cross-account notifications and fabricated success alerts | Server-authority and self-only info RPC restrictions committed; not applied | Verify self "Transfer instructions ready" works, notification to other account / fake success message is denied |
+| P0 | Ensure Twilio verified phone belongs to account that requested code | Server route committed; not runtime-tested | Send OTP and verify same (user,phone); reject other user, other phone, old send, rate-limit/audit DB outage, excess failed attempts |
+| P0 | Reconcile migration counts | **12** October SQL files pending, **33** migrations in repository | Backup actual existing CCT database, review all 12 in order, verify no prior application, and apply only with authorization |
+
+The new user/phone OTP binding does not satisfy the separate requirement
+for server-verified, **transaction-bound** MFA/step-up. Do not lift a
+financial block based only on a verified phone profile flag.
