@@ -100,3 +100,17 @@ real SQL/RLS reconciliation and regulatory/payment partner authorization.
 **No October finance migration has been applied.** The total remains 11
 existing October migrations, not 11 plus new files. Do not enable payments
 or payouts because these source issues were addressed.
+
+---
+
+## Automated pilot SHA verification — 2026-10-15
+
+| Priority | Item | Actual status | Next acceptance |
+| --- | --- | --- | --- |
+| P1 | Verify the exact version on a deployed Worker | CI code committed, never executed | Owner supplies the actual isolated `CCT_PILOT_URL`, approves pilot when finance gates pass; deploy job confirms response SHA equals `github.sha` |
+| P1 | Prevent a pilot health-check URL from targeting production | HTTPS `*.workers.dev` origin validation added | Run approved deploy against verified Cloudflare Worker with no path/userinfo/query |
+| P0 | Restore GitHub runner | Still blocked | Obtain passing full build and runtime proof before any Cloudflare publish |
+
+No new SQL migrations have been applied or approved by this change.
+Keep the 11 queued finance migrations and two read-only acceptance
+scripts as separate, mandatory database release gates.
