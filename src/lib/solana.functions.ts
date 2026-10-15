@@ -41,6 +41,11 @@ export const verifyWalletSignature = createServerFn({ method: "POST" })
     if (linkErr || !link) throw new Error("Wallet link not found. Request a nonce first.");
     const nonce = (link as any).nonce as string | null;
     if (!nonce) throw new Error("No active nonce. Request verification again.");
+    const issuedAt = Date.parse(String((link as any).nonce_issued_at ?? ""));
+    const age = Date.now() - issuedAt;
+    if (!Number.isFinite(age) || age < -60 * 1000 || age > 10 * 60 * 1000) {
+      throw new Error("Wallet verification challenge expired. Request a new nonce.");
+    }
     const expected = `Canada Coin Token verification: ${nonce}`;
     if (data.message !== expected) throw new Error("Message mismatch.");
 
@@ -52,6 +57,9 @@ export const verifyWalletSignature = createServerFn({ method: "POST" })
     } catch {
       throw new Error("Invalid base58 encoding.");
     }
+    if (pub.length !== 32 || sig.length !== 64) {
+      throw new Error("Invalid wallet public key or signature length.");
+    }
     const ok = nacl.sign.detached.verify(new TextEncoder().encode(data.message), sig, pub);
     if (!ok) {
       await supabaseAdmin.rpc("record_fraud_event" as any, {
@@ -60,8 +68,11 @@ export const verifyWalletSignature = createServerFn({ method: "POST" })
       });
       throw new Error("Signature verification failed.");
     }
+    // The database atomically consumes *this exact verified nonce*.
+    // A fresh challenge issued between read and write must invalidate
+    // the old signature rather than accidentally verify the new nonce.
     const { error: vErr } = await supabaseAdmin.rpc("mark_solana_wallet_verified" as any, {
-      p_user_id: userId, p_address: data.address,
+      p_user_id: userId, p_address: data.address, p_nonce: nonce,
     });
     if (vErr) throw new Error(vErr.message);
     return { ok: true, network: NETWORK() };
