@@ -266,3 +266,19 @@ not be reset to `pending` via an admin-facing RPC. Only a request in
 the true `pending` state may transition to failed/expired manually.
 Confirming real network payment remains explicitly disabled until a
 trusted chain verifier with idempotency is implemented.
+
+---
+
+## ADR-031 — A deployed artifact must prove its exact release identity
+
+An Actions deploy command completing does not prove that the intended
+Worker version is served. A gated Cloudflare pilot job must fetch the
+real isolated HTTPS `*.workers.dev` origin, compare the `/api/health`
+release SHA to the workflow commit, and fail if they differ or liveness
+is missing. The configured host may not include user credentials, a
+path, a query or a fragment, and it may never be the public
+`canadatoken.ca` production host.
+
+Runtime health intentionally reports DB/PSP as unverified; it is not
+a substitute for PostgreSQL ledger checks, PSP signature verification
+or a financial compliance release decision.
