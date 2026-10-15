@@ -1,16 +1,17 @@
 # Environment Setup — Canada Coin Token
 
 This document lists every environment variable required to run the platform
-and how to source each one. Set them in the Lovable Cloud project (server)
-and Vite (client) environments respectively.
+and how to source each one. Set runtime values in the explicitly approved Cloudflare Worker deployment
+and browser-safe values at Vite build time. This project no longer assumes
+a Lovable Cloud deployment. Confirm the actual hosting target first.
 
 ## Server (runtime)
 
 | Variable | Purpose | Source |
 | --- | --- | --- |
-| `SUPABASE_URL` | Server-side Supabase URL | Lovable Cloud (auto) |
-| `SUPABASE_PUBLISHABLE_KEY` | Used by auth-middleware RLS client | Lovable Cloud (auto) |
-| `SUPABASE_SERVICE_ROLE_KEY` | Admin client; bypasses RLS | Lovable Cloud (auto) |
+| `SUPABASE_URL` | Server-side Supabase URL | Approved existing CCT Supabase project; Worker runtime |
+| `SUPABASE_PUBLISHABLE_KEY` | Used by auth-middleware RLS client | Approved existing CCT Supabase project; Worker runtime |
+| `SUPABASE_SERVICE_ROLE_KEY` | Admin client; bypasses RLS | Approved existing CCT project; Cloudflare **runtime secret only** |
 | `TWILIO_ACCOUNT_SID` | Twilio account | Twilio console |
 | `TWILIO_AUTH_TOKEN` | Twilio auth | Twilio console |
 | `TWILIO_VERIFY_SERVICE_SID` | OTP verify service | Twilio Verify |
@@ -96,3 +97,21 @@ Start/Vite build. A MochaHost Node deployment requires a separately verified
 Node-compatible server adapter and hosting configuration; uploading browser
 files alone would break authenticated server functions. See
 `docs/GITHUB_DEPLOYMENT.md`.
+
+---
+
+## GitHub pilot deployment configuration
+
+Only after documented pilot approval, set the repository
+variables `CCT_PILOT_DEPLOY_ENABLED=true` and
+`CCT_PILOT_COMPLIANCE_APPROVED=true`.
+Also provide the already-documented `CCT_VITE_SUPABASE_URL` and the
+new mandatory `CCT_PILOT_URL` as the precise isolated
+`https://...workers.dev` Worker URL (no trailing slash).
+Configure `CCT_VITE_SUPABASE_PUBLISHABLE_KEY` as a GitHub secret and
+Cloudflare deployment credentials as scoped secrets; never copy the
+Supabase service-role key into a `VITE_` variable.
+
+The workflow compares the post-deployment `/api/health` release SHA
+against the exact GitHub commit. A passing HTTP/commit check is only
+liveness, never proof of PSP, Supabase ledger or financial compliance.
