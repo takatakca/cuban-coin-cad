@@ -38,6 +38,8 @@ and require reviewers if available. Provide these repository secrets:
 And this repository variable:
 
 - `CCT_VITE_SUPABASE_URL`
+- `CCT_PILOT_URL` — exact HTTPS `*.workers.dev` hostname for the isolated
+  `canadatoken-pilot` Worker; used for required post-deploy SHA verification.
 
 Server-only runtime variables (such as `SUPABASE_SERVICE_ROLE_KEY`,
 `TWILIO_AUTH_TOKEN`, `PAYMENT_WEBHOOK_SECRET_...`) are configured in the
@@ -138,3 +140,23 @@ the verified CCT Supabase project after backup, reconcile historic payouts,
 then run both `scripts/finance-release-preflight.sql` and
 `scripts/finance-ledger-reconciliation.sql`. Cloudflare remains gated
 and live finance launch is not authorized.
+
+---
+
+### Automated Cloudflare pilot proof
+
+The guarded deployment job now requires `CCT_PILOT_URL`. After Wrangler
+publishes the isolated Worker, GitHub Actions fetches
+`$CCT_PILOT_URL/api/health` and **fails** if the service identity, HTTP
+liveness, or full `release` SHA does not match the current
+`github.sha`. The URL must have the shape
+`https://<verified-worker>.<account>.workers.dev` with no
+path/trailing slash; production `canadatoken.ca` is refused. Finance
+database status remains `not_checked` rather than implying a financial
+readiness result. Obtain the precise Worker URL from Cloudflare; do not
+invent a hostname. This is not permission to enable the deployment
+approval flags, real-money processing or routing the public domain.
+
+The post-deploy verification step has not been run: GitHub Actions
+hosted runners have not started for current commits and the pilot job
+remains explicitly skipped.
