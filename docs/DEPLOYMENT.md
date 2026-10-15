@@ -21,7 +21,7 @@ Build off-server (GitHub Actions, or a developer workstation):
 
 ```sh
 bun install --frozen-lockfile
-node --test tests/security-contracts.test.mjs
+node --test tests/security-contracts.test.mjs tests/sql-migration-syntax.test.mjs
 bun test tests/payment-signature.test.ts
 VITE_CCT_RELEASE_SHA=$(git rev-parse HEAD) bun run build
 ```
@@ -239,3 +239,31 @@ substitute for correcting the owner account's billing/runner issue.
 After resolution, rerun the complete security test and build workflow for
 the latest `main` SHA. Then and ONLY after verified SQL permissions,
 backups, reconciliation, PSP/regulatory approvals, attempt the gated pilot.
+
+---
+
+## 2026-10-15: PostgreSQL delimiter and settlement status gates
+
+The still-unapplied `20261014190000_harden_settlement_reservations.sql`
+contained `AS $` and `$;` for `admin_review_settlement`; these are not
+valid PL/pgSQL dollar-quote delimiters. Both are corrected to `$$`.
+The new `tests/sql-migration-syntax.test.mjs` checks all migration
+files during the GitHub Actions build. Source inspection of all **32**
+current migrations confirmed no remaining bare delimiters and an even
+number of literal `$$` delimiters. This is a lint gate, **not** a substitute
+for applying SQL to an approved PostgreSQL test database.
+
+Merchant settlement request AND paid-state recording now fail closed unless
+both `pilot_mode_enabled` and `pilot_settlements_enabled` are explicitly
+true. Disabling pilot operations must not silently permit payouts.
+
+The unapplied `20261014200000_lock_unverified_solana_confirmation.sql`
+also prevents an administrator from resetting a confirmed/failed/expired
+Solana payment to pending; only a still-pending request may be marked
+failed/expired. The server validator and UI now enforce the same states.
+No Solana confirmation is enabled and no actual network verifier exists.
+
+The latest Actions job checked (`#136`, run `38793027648`) failed
+**before any steps**, with no runner allocated. A successful full build
+of this release is NOT verified; pilot remains skipped. The linked CCT
+database remains inaccessible for applying/testing migrations.
