@@ -129,3 +129,19 @@ scripts as separate, mandatory database release gates.
 The new user/phone OTP binding does not satisfy the separate requirement
 for server-verified, **transaction-bound** MFA/step-up. Do not lift a
 financial block based only on a verified phone profile flag.
+
+---
+
+## 2026-10-15 — Wallet nonce ownership security
+
+| Priority | Work | Actual completion | Mandatory live verification |
+| --- | --- | --- | --- |
+| P0 | Prevent clients from marking their own Solana wallet links as verified | New 20:10 Oct 15 migration committed, **not applied** | Authenticated direct INSERT or UPDATE `verified=true` is denied |
+| P0 | Prevent replay/rotation of a signed Solana wallet nonce | New 3-argument service-role RPC and server validator committed | Correct signed nonce accepted once; expired, used, rotated or concurrent nonce rejected |
+| P0 | Retire old Solana wallet verification overload | Legacy (uuid,text) EXECUTE revoked, service role included | Old RPC is uncallable; new (uuid,text,text) is service-role-only |
+| P0 | Apply complete CCT security migration set | **13 October migration files now committed**, no authorized CCT DB access | Prove existing project identity, inspect schema and apply migrations chronologically after backup; run both read-only finance acceptance scripts |
+| P1 | Restore GitHub Actions | Run #169 failed with zero steps/no runner | Fix Actions allocation/billing/policy; obtain green latest `main` build |
+
+The Solana wallet nonce proves ownership of a public key only. It is
+not evidence that any blockchain payment occurred, and does not grant
+permission to enable Solana payment confirmation or mainnet.
