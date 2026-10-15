@@ -282,3 +282,26 @@ path, a query or a fragment, and it may never be the public
 Runtime health intentionally reports DB/PSP as unverified; it is not
 a substitute for PostgreSQL ledger checks, PSP signature verification
 or a financial compliance release decision.
+
+---
+
+## ADR-032 — Compliance event authority cannot belong to the browser
+
+A privileged `record_fraud_event` RPC can attach high/critical risk
+flags to a supplied user. It is never a direct authenticated/anonymous
+API feature; revoke default PUBLIC execution and require the trusted
+server role or SQL definer ownership. Browser-generated notifications
+must be limited to the existing low-trust self instruction message;
+an arbitrary browser may not notify other users or fabricate
+transaction-authoritative success/danger messages.
+
+## ADR-033 — Twilio OTP must be bound to an initiated user/phone challenge
+
+A successful verification check against a phone number is insufficient
+to prove that the signed-in account initiated that challenge. The server
+must see a successful OTP request event for the exact (user, E.164 phone)
+pair within the recent window, and must enforce rate limits using
+trusted audit data. Errors reading/writing the audit or attempt counters
+block verification. Phone profile verification alone is not evidence
+of a transaction-specific MFA/step-up challenge, which remains blocked
+pending dedicated server verification.
