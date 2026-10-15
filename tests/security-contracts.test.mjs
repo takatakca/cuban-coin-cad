@@ -257,3 +257,22 @@ test("database release preflight verifies fraud RPC grants", () => {
   assert.match(sql, /has_function_privilege\('authenticated',v_record_fraud,'EXECUTE'\)/);
   assert.match(sql, /has_function_privilege\('service_role',v_record_fraud,'EXECUTE'\)/);
 });
+
+test("Solana wallet ownership proof is bound to a fresh single-use server nonce", () => {
+  const sql = read("supabase/migrations/20261015201000_solana_wallet_nonce_binding.sql");
+  const server = read("src/lib/solana.functions.ts");
+  const preflight = read("scripts/finance-release-preflight.sql");
+  assert.match(sql, /REVOKE INSERT, UPDATE, DELETE ON TABLE public\.solana_wallet_links/);
+  assert.match(sql, /REVOKE ALL ON FUNCTION public\.mark_solana_wallet_verified\(uuid,text\)/);
+  assert.match(sql, /p_nonce text/);
+  assert.match(sql, /AND nonce = p_nonce/);
+  assert.match(sql, /nonce_issued_at >= now\(\) - interval '10 minutes'/);
+  assert.match(sql, /nonce = NULL, nonce_issued_at = NULL/);
+  assert.match(sql, /IF v_id IS NULL THEN/);
+  assert.match(sql, /GRANT EXECUTE ON FUNCTION public\.mark_solana_wallet_verified\(uuid,text,text\)/);
+  assert.match(server, /age > 10 \* 60 \* 1000/);
+  assert.match(server, /pub\.length !== 32 \|\| sig\.length !== 64/);
+  assert.match(server, /p_nonce: nonce/);
+  assert.match(preflight, /has_table_privilege\('authenticated','public\.solana_wallet_links','UPDATE'\)/);
+  assert.match(preflight, /v_solana_verify_legacy/);
+});
