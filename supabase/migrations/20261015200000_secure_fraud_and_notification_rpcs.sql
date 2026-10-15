@@ -49,6 +49,20 @@ BEGIN
     RAISE EXCEPTION 'Cannot notify another user' USING ERRCODE = '42501';
   END IF;
 
+  -- Browser-generated notices are never authoritative status messages.
+  -- /buy only needs the non-financial "instructions ready" self-notice.
+  -- Success, danger and payout/credit confirmation notices must originate
+  -- from trusted server/finance routines rather than arbitrary browser RPCs.
+  IF auth.role() IS DISTINCT FROM 'service_role'
+     AND NOT COALESCE(public.has_role(v_caller, 'admin'::public.app_role), false)
+     AND (
+       p_type IS DISTINCT FROM 'info'::public.notification_type
+       OR btrim(p_title) <> 'Transfer instructions ready'
+     ) THEN
+    RAISE EXCEPTION 'Client cannot create authoritative notifications'
+      USING ERRCODE = '42501';
+  END IF;
+
   INSERT INTO public.notifications(user_id, title, message, type)
     VALUES (p_user_id, btrim(p_title), p_message,
             COALESCE(p_type, 'info'::public.notification_type))
