@@ -240,3 +240,29 @@ Finance reconciliation now requires exactly one marketplace buyer debit
 and exactly one offsetting merchant seller credit per order/token.
 A nonmatching amount, duplicate or missing merchant receipt is a
 financial-release blocker, not merely a UI issue.
+
+---
+
+## ADR-028 — SQL migrations must pass a structural delimiter lint
+
+A malformed dollar quote in a PL/pgSQL function can block the entire
+ordered finance migration rollout. The source workflow now runs a basic
+SQL quote syntax test across all migration files in addition to existing
+security checks. It is intentionally described as a delimiter lint, not
+full SQL parsing, schema testing, or proof that SQL is deployed.
+
+## ADR-029 — Settlement approvals are fail-closed, including admin payout
+
+The pilot and settlement approval flags must **both** be explicitly enabled
+to request or mark a settlement paid. An absent/disabled pilot flag cannot
+bypass a payout limit. Approved legacy settlements must not be marked paid
+when the pilot is off, and no external money may move without independent
+regulatory/PSP authorizations.
+
+## ADR-030 — Terminal Solana state cannot be reopened administratively
+
+A previously confirmed, failed, expired, or detected Solana request may
+not be reset to `pending` via an admin-facing RPC. Only a request in
+the true `pending` state may transition to failed/expired manually.
+Confirming real network payment remains explicitly disabled until a
+trusted chain verifier with idempotency is implemented.
