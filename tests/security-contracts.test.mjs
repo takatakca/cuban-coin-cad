@@ -212,3 +212,14 @@ test("Solana devnet payment cannot be forged or confirmed from an arbitrary sign
   assert.match(pay, /status: z\.enum\(\["failed", "expired"\]\)/);
   assert.match(ui, /p\.status === "pending"/);
 });
+
+test("Cloudflare pilot validates live commit SHA only on an isolated Worker URL", () => {
+  const workflow = read(".github/workflows/cct-ci.yml");
+  assert.match(workflow, /CCT_PILOT_DEPLOY_ENABLED == 'true'/);
+  assert.match(workflow, /CCT_PILOT_COMPLIANCE_APPROVED == 'true'/);
+  assert.match(workflow, /CCT_PILOT_URL: /);
+  assert.match(workflow, /https:\/\/\*\.workers\.dev/);
+  assert.match(workflow, /\/api\/health/);
+  assert.match(workflow, /data\.get\("release"\) != os\.environ\["EXPECTED_SHA"\]/);
+  assert.match(workflow, /financial_database"\) != "not_checked"/);
+});
