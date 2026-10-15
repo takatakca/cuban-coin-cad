@@ -1,3 +1,112 @@
+# Authoritative handoff — 2026-10-15 (fraud, OTP, wallet nonce)
+
+> This section is newer than the historical handoffs preserved below.
+> Recheck GitHub `main` before every action. No agent scheduler or external
+> orchestrator was configured in this session.
+
+**Repository:** `takatakca/cuban-coin-cad`, branch `main`.
+**Last verified Git SHA before this handoff update:** `8bb951be8b42b24f95b3fc88b60ea95584ae89ca`.
+Handoff and worklog edits will advance HEAD. Open PR/issue search: none.
+
+## Last successful tasks / actual files changed
+
+- NEW `supabase/migrations/20261015200000_secure_fraud_and_notification_rpcs.sql`.
+  The May 2026 `record_fraud_event` SECURITY DEFINER RPC accepted arbitrary
+  user IDs and had default PUBLIC EXECUTE; server-only/service-role permission
+  now prevents browser-forged victim compliance flags. `create_notification`
+  now allows only authorized service/admin notices and restricted self
+  "Transfer instructions ready" informational notices. No arbitrary
+  cross-user or fabricated payment-success notification.
+- `src/lib/twilio.functions.ts`: audited OTP send must belong to the exact
+  (authenticated user, E.164 phone) pair and be less than 10 minutes old
+  before verification; audit read/write errors fail closed; five failed
+  attempts in the time window block further checks. This is not
+  transaction-bound MFA.
+- NEW `supabase/migrations/20261015201000_solana_wallet_nonce_binding.sql`.
+  Earlier wallet-link RLS let users INSERT/UPDATE their own `verified`
+  columns. New grants prohibit browser writes. The old
+  `mark_solana_wallet_verified(uuid,text)` RPC is revoked for all exposed
+  roles, including service_role. New service-only
+  `mark_solana_wallet_verified(uuid,text,text)` requires the precise
+  signed, unexpired nonce, updates/consumes it atomically and refuses
+  stale, rotated, concurrent or reused challenges.
+- `src/lib/solana.functions.ts`: verify signer public key and signature
+  byte lengths (32/64), 10-minute issued nonce freshness and pass the exact
+  verified nonce into the privileged new RPC. Wallet ownership proof does
+  NOT confirm a blockchain transaction.
+- `scripts/finance-release-preflight.sql`: added fraud/event RPC grants,
+  legacy wallet verifier rejection, untrusted wallet-link INSERT/UPDATE
+  denial and new 3-argument verification role checks.
+- `tests/security-contracts.test.mjs`: now **22** source contract checks;
+  `tests/sql-migration-syntax.test.mjs` has **2** SQL delimiter checks;
+  `tests/payment-signature.test.ts` retains **3** real HMAC tests.
+  These tests have NOT run on the latest SHA, and are not substitutes for
+  PostgreSQL authenticated JWT/role checks.
+- Canonical docs updated: `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`,
+  `docs/DEPLOYMENT.md`, `docs/DECISIONS.md` and this handoff;
+  `WORKLOG.md` finalized at the end.
+
+## Verification and deployment reality
+
+- Queried current GitHub `main`/commits, agent log, handoff, workflows,
+  open PRs/issues, legacy SQL definitions and current RPC source.
+- Thirteen targeted **source assertions passed** for fraud RPC grants,
+  self-only notifications, OTP account+phone binding, failure limits,
+  wallet direct-write denial, old RPC block, signed nonce consumption,
+  10-minute expiry and server invocation. These are presence/source
+  checks, NOT a successful build or DB integration test.
+- Latest sampled Actions run #173 (`38799649144`): failure with no
+  assigned runner and ZERO build/test job steps; guarded pilot skipped.
+  Newest changes cannot be declared CI-passing. Last older green CI
+  remains run #79 (`38623753226`) at
+  `f394dd788cec12b21d5c367b76c54482504f19c4`.
+- Supabase connector lists five accessible projects, but not the project
+  referenced in the CCT repository config. No CCT DB migration, backup,
+  SQL/RLS test, webhook ingestion or ledger check was performed.
+- Public `https://canadatoken.ca/api/health` could not be accessed to
+  confirm a deployed version. No Cloudflare, MochaHost or Contabo deploy
+  is claimed; no real payments, cash-outs, mainnet or Solana transfer
+  confirmations enabled.
+- Now **34** SQL migrations in the repo, including **13** October
+  finance/security migrations, none applied by this agent.
+- Regulatory/FINTRAC, sanctions, payment provider contracts and native
+  signature adapter, TAKATAK authorized `cct` identity entitlement, and
+  transaction-bound server MFA remain required external/product gates.
+  No secrets were exposed or copied.
+
+## Current task / next exact action for successor
+
+1. Read this handoff and WORKLOG; fetch the *newest* `main` HEAD.
+   Get latest Actions run/job details. GitHub account owner must resolve
+   zero-step hosted-runner allocation/billing/policy problem. Only after
+   correction run `node --test tests/security-contracts.test.mjs
+   tests/sql-migration-syntax.test.mjs`, `bun test
+   tests/payment-signature.test.ts` and `bun run build`; correct any
+   genuine code errors revealed. Do not rerun identical no-runner
+   failures indefinitely.
+2. Confirm access to the exact pre-existing **CCT** Supabase project;
+   do not use one of the five other TAKATAK projects and do NOT create
+   a new billable project. Back up and inspect schema, grant history,
+   historical ledgers, settled merchant payouts and auth roles.
+3. Apply the **13** October migrations in timestamp order after
+   finance review. Run `scripts/finance-release-preflight.sql` and
+   `scripts/finance-ledger-reconciliation.sql` in read-only mode,
+   negative authenticated/anon API tests (fraud spoofing, wallet-link
+   forged verified status, phone verification, old RPC), and nonce
+   replay/concurrency tests with real signatures and database state.
+4. Implement remaining provider-native signed adapter, server-bound MFA,
+   TAKATAK identity contract, Solana on-chain devnet payment verifier
+   and compliance approvals; keep the previous no-go gates active.
+5. Only after technical/financial authorization, configure the existing
+   guarded `cct-pilot` deployment, verified isolated
+   `CCT_PILOT_URL`, scoped Cloudflare credentials and environment
+   approvals. CI must compare live `/api/health` SHA with the deployed
+   GitHub SHA, smoke test and record true deployment URL/ID.
+6. Update the five docs and agent worklog with precise evidence and
+   fresh commit SHA before a session ends.
+
+---
+
 # Current handoff — 2026-10-15, live deploy SHA gate
 
 **Repository:** `takatakca/cuban-coin-cad` (authorized `main`).
