@@ -22,6 +22,7 @@ DECLARE
   v_record_fraud regprocedure;
   v_notification regprocedure;
   v_solana_verify regprocedure;
+  v_solana_verify_legacy regprocedure;
   v_solana_confirm regprocedure;
   v_auto jsonb;
   v_pilot_settlements jsonb;
@@ -34,7 +35,8 @@ BEGIN
   v_phone_verified := to_regprocedure('public.mark_phone_verified(uuid,text)');
   v_record_fraud := to_regprocedure('public.record_fraud_event(uuid,text,public.fraud_severity,text,text,jsonb)');
   v_notification := to_regprocedure('public.create_notification(uuid,text,text,public.notification_type)');
-  v_solana_verify := to_regprocedure('public.mark_solana_wallet_verified(uuid,text)');
+  v_solana_verify := to_regprocedure('public.mark_solana_wallet_verified(uuid,text,text)');
+  v_solana_verify_legacy := to_regprocedure('public.mark_solana_wallet_verified(uuid,text)');
   v_solana_confirm := to_regprocedure('public.admin_confirm_solana_payment(uuid,text,boolean)');
 
   IF v_ingest IS NULL OR v_purchase IS NULL OR v_conversion IS NULL
@@ -91,8 +93,16 @@ BEGIN
      OR NOT has_function_privilege('service_role',v_solana_verify,'EXECUTE')
      OR has_function_privilege('anon',v_solana_confirm,'EXECUTE')
      OR has_function_privilege('authenticated',v_solana_confirm,'EXECUTE')
-     OR has_function_privilege('service_role',v_solana_confirm,'EXECUTE') THEN
+     OR has_function_privilege('service_role',v_solana_confirm,'EXECUTE')
+     OR (v_solana_verify_legacy IS NOT NULL
+       AND has_function_privilege('service_role',v_solana_verify_legacy,'EXECUTE')) THEN
     RAISE EXCEPTION 'Unverified Solana ownership/payment confirmation remains callable';
+  END IF;
+
+  IF has_table_privilege('anon','public.solana_wallet_links','INSERT')
+     OR has_table_privilege('authenticated','public.solana_wallet_links','INSERT')
+     OR has_table_privilege('authenticated','public.solana_wallet_links','UPDATE') THEN
+    RAISE EXCEPTION 'Untrusted callers can manufacture verified wallet links';
   END IF;
 
   IF has_table_privilege('authenticated','public.orders','INSERT')
