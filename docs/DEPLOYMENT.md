@@ -267,3 +267,23 @@ The latest Actions job checked (`#136`, run `38793027648`) failed
 **before any steps**, with no runner allocated. A successful full build
 of this release is NOT verified; pilot remains skipped. The linked CCT
 database remains inaccessible for applying/testing migrations.
+
+---
+
+## Cloudflare isolated pilot release SHA validation
+
+A genuinely approved pilot deployment requires an additional GitHub
+Actions repository variable:
+
+`CCT_PILOT_URL=https://VERIFIED-CCT-WORKER.ACCOUNT.workers.dev`
+
+Use the real Worker hostname shown in Cloudflare, not the placeholder.
+The workflow rejects non-HTTPS or non-`workers.dev` hosts and URLs
+containing credentials, paths, queries or fragments. After `wrangler
+deploy`, it queries `/api/health` and requires the returned service
+identity and complete `release` SHA to equal `github.sha` exactly.
+Any mismatch fails the deploy job. The public domain and DNS are
+left untouched. No actual pilot deployment or verification was carried
+out in this session because Actions runners remained unavailable,
+financial migrations were not applied and required approvals do not
+exist in verified connector evidence.
