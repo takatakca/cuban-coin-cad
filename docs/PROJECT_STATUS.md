@@ -156,3 +156,25 @@ changes have source-level checks through the connected GitHub API but
 
 No change to production deployment status, real-money acceptance, Solana
 confirmation gates or the requirement for verified CCT Supabase access.
+
+---
+
+## Continued source audit — 2026-10-15
+
+- Fixed a hard SQL syntax failure in the unapplied 19:00 settlement migration:
+  the PL/pgSQL `admin_review_settlement` body had invalid `AS $`/`$;`
+  delimiters. Both now use `$$`.
+- Added `tests/sql-migration-syntax.test.mjs` to the CI workflow; verified
+  all 32 SQL migration sources for bare dollar-quote errors and balanced
+  `$$` tokens via GitHub repository reads (not an actual database migration).
+- Strengthened the settlement pilot gate: both `pilot_mode_enabled`
+  and `pilot_settlements_enabled` must explicitly be true for new
+  requests and the administrative recording of paid settlements.
+- Hardened legacy admin Solana request status changes: no transition from
+  confirmed, detected, failed or expired back to pending. Admin UI and
+  server input now permit only pending requests to be marked failed/expired.
+- GitHub Actions last observed run `38793027648` (#136) failed before
+  any test/build step, with no assigned runner. No fresh passing build.
+- Deployment/DB state **unchanged**: 11 migrations unapplied on an
+  unverified/inaccessible CCT-specific Supabase database; no Cloudflare
+  pilot; real-money activation and network payment confirmation blocked.
