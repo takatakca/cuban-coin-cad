@@ -294,7 +294,7 @@ $$;
 CREATE OR REPLACE FUNCTION public.admin_review_settlement(
   p_id uuid, p_notes text
 ) RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = public
-AS $
+AS $$
 DECLARE
   v_c uuid := auth.uid();
   v_s record;
@@ -319,7 +319,7 @@ BEGIN
     VALUES (v_c, 'review_settlement', 'settlement_requests', p_id,
       jsonb_build_object('notes', p_notes));
 END;
-$;
+$$;
 
 -- One external payout reference must never mark multiple settlements paid.
 -- If historic duplicates exist, stop and reconcile; never silently delete.
