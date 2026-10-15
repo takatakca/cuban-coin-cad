@@ -33,7 +33,11 @@ BEGIN
     FROM public.platform_settings WHERE key = 'pilot_mode_enabled';
   SELECT (value)::text::boolean INTO v_pilot_settlements_enabled
     FROM public.platform_settings WHERE key = 'pilot_settlements_enabled';
-  IF COALESCE(v_pilot_enabled, true) AND COALESCE(v_pilot_settlements_enabled, false) = false THEN
+  -- Fail closed when either approval toggle is absent or disabled.
+  -- Previously pilot_mode_enabled=false accidentally bypassed the
+  -- settlements-disabled check, exposing requests outside the pilot.
+  IF v_pilot_enabled IS DISTINCT FROM true
+    OR v_pilot_settlements_enabled IS DISTINCT FROM true THEN
     RAISE EXCEPTION 'Pilot merchant settlements are disabled';
   END IF;
 
