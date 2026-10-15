@@ -206,4 +206,9 @@ test("Solana devnet payment cannot be forged or confirmed from an arbitrary sign
   assert.match(solana, /p_status: "pending"/);
   assert.match(solana, /p_signature: null/);
   assert.doesNotMatch(ui, /confirmPayment\(p\.id\)/);
+  assert.match(sql, /CREATE OR REPLACE FUNCTION public\.admin_mark_solana_payment/);
+  assert.match(sql, /v_request\.status <> 'pending'/);
+  assert.match(sql, /p_status NOT IN \('failed','expired'\)/);
+  assert.match(pay, /status: z\.enum\(\["failed", "expired"\]\)/);
+  assert.match(ui, /p\.status === "pending"/);
 });
