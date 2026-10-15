@@ -171,7 +171,7 @@ export function SolanaTab() {
               {p.signature && (
                 <div className="text-xs break-all">sig: <code>{p.signature}</code></div>
               )}
-              {p.status !== "confirmed" && (
+              {p.status === "pending" && (
                 <div className="flex gap-2 pt-2">
                   <Button size="sm" variant="outline" onClick={() => markPayment(p.id, "failed")}>Fail</Button>
                   <Button size="sm" variant="outline" onClick={() => markPayment(p.id, "expired")}>Expire</Button>
