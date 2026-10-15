@@ -1,3 +1,102 @@
+# Current CCT handoff — 2026-10-15
+
+**Repository:** `takatakca/cuban-coin-cad` (private) | **branch:** `main`.
+**HEAD before this handoff commit:** `1c90c4330fde05d4b1e8b3e43158d80c29d3f1d2`.
+Read current `main` SHA again after the handoff/worklog commits. No open
+PRs/issues found at session start. The existing project was preserved.
+
+## Last completed engineering work — pushed to main
+
+1. Repaired a **blocking PL/pgSQL syntax error** in the previously unapplied
+   `supabase/migrations/20261014190000_harden_settlement_reservations.sql`:
+   `admin_review_settlement` contained invalid `AS $` / `$;`
+   delimiters; now uses paired `$$` correctly.
+2. Created `tests/sql-migration-syntax.test.mjs`, which checks malformed
+   bare dollar quotes and unbalanced `$$` tokens in all migrations.
+   Hooked it into `.github/workflows/cct-ci.yml` alongside the existing
+   source security tests and Bun cryptographic tests.
+3. Tightened the **same unapplied 19:00 migration**: new settlement
+   requests require explicit `pilot_mode_enabled=true` **AND**
+   `pilot_settlements_enabled=true`; no implicit bypass when the pilot
+   is turned off.
+4. Tightened the **same unapplied 19:50 migration**:
+   `admin_mark_settlement_paid` also requires both existing platform
+   flags before recording an external payout (including older approved
+   settlement requests).
+5. Updated the **same unapplied 20:00 Solana migration** to redefine
+   `admin_mark_solana_payment`: admin may only mark truly pending
+   requests `failed` or `expired`, never reset prior terminal/detected
+   state to `pending`. Updated
+   `src/lib/solana-pay.functions.ts` validator and
+   `src/components/admin/SolanaTab.tsx` to match.
+6. Expanded `tests/security-contracts.test.mjs` to cover both pilot
+   flags and Solana terminal-state restrictions. Updated
+   `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`,
+   `docs/DEPLOYMENT.md`, `docs/DECISIONS.md`, this file and
+   `WORKLOG.md`.
+
+## Verification actually executed
+
+- Retrieved tree and individually scanned **32** repository SQL migration
+  files via GitHub connector: no malformed bare `AS $` / `$;` lines,
+  and each file has an even number of literal `$$` markers. This
+  is source-level delimiter lint, **not full SQL parsing or execution**.
+- Inspected the fixed settlement function after pushing; valid opener
+  and closer confirmed. Conducted eight independent source checks of
+  pilot gating, Solana status, CI test wiring and SQL quotes: all passed.
+- Reviewed GitHub Actions run #140 (`38793207482`) for the pre-handoff
+  code: failed before any steps started, `runner_name=""` and zero
+  steps, deploy_pilot skipped. **Current code has NOT passed CI build**.
+  The last full green Actions run remains #79 (`38623753226`) on a
+  prior SHA from 2026-10-14. Do not mistake hosted-runner absence for a
+  failed compiler/test assertion or rerun identical failures repeatedly.
+- Rechecked live connected Supabase scope: five projects visible;
+  repository CCT Supabase project ref matches **none**. No database
+  transaction, backup, migration or runtime test was performed.
+- Attempted to inspect `https://canadatoken.ca/` and its
+  `/api/health`: not accessible through available external lookup.
+  No origin, TLS/domain deployment proof or live release SHA acquired.
+
+## Current task / actual deployment state / blockers
+
+**Source changed and pushed; no verified production/pilot deployment.**
+The **11** existing October financial migrations are unapplied, including
+the corrected settlement and Solana logic. Signed native PSP adapter,
+authoritative TAKATAK identity entitlement, regulatory/FINTRAC/PSP and
+Canada–Cuba sanctions clearance remain unverified.
+Mainnet, public trading, cashout and unverified Solana payment confirmation
+must not be activated. No service-role keys, signing secrets or access
+tokens were copied into GitHub documentation.
+
+**External access needed:** GitHub account owner must restore Actions
+runner execution (billing/plan/quotas/ruleset checks; root cause not
+confirmed). Project owner must authorize the exact CCT Supabase project
+without creating a new paid project or using another TAKATAK database.
+Cloudflare pilot deploy requires separate permission, verified config,
+explicit flags and compliance approval.
+
+## Next exact actions
+
+1. Fetch fresh `main` SHA and latest Actions jobs; after the owner fixes
+   runner allocation, verify `node --test tests/security-contracts.test.mjs
+   tests/sql-migration-syntax.test.mjs`, `bun test
+   tests/payment-signature.test.ts`, and `bun run build` on that SHA.
+2. Inspect/backup the **correct** CCT database, prove historical audit
+   invariants, reconcile duplicate credits and paid settlements, apply
+   the 11 timestamped migrations in order (do not modify other products).
+3. Run both read-only SQL acceptance scripts against the migrated CCT
+   project and real anon/authenticated RPC negative tests, competing
+   conversion/settlement requests, and signed webhook replay checks.
+4. Integrate/verify native PSP adapter, server-bound MFA/step-up, real
+   devnet on-chain verifier and TAKATAK source entitlements, subject to
+   proper contracts. Record legal/payment compliance approval.
+5. Only then deploy an approved isolated pilot, compare actual
+   `/api/health` full release SHA to GitHub, verify SSL and customer
+   journeys; update all five canonical docs and the worklog. Do not
+   claim complete until the runtime and finance approval gates pass.
+
+---
+
 # CCT agent handoff — latest 2026-10-14 source audit
 
 **Repository:** `takatakca/cuban-coin-cad`, authorized publication branch `main`.
