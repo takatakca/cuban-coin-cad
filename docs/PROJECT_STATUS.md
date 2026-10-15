@@ -196,3 +196,33 @@ The source contract suite was expanded accordingly. This post-deployment
 check has **not executed**: GitHub Actions runner allocation remains
 broken and the Cloudflare job has not been authorized/launched.
 No public DNS or production Worker was changed.
+
+---
+
+## Security continuation — 2026-10-15: trusted fraud reporting and OTP identity binding
+
+A new **twelfth October finance/security migration** was committed:
+`supabase/migrations/20261015200000_secure_fraud_and_notification_rpcs.sql`.
+
+The original SECURITY DEFINER `record_fraud_event` accepted an arbitrary
+user ID and had no explicit revoke of default PUBLIC EXECUTE; an untrusted
+caller could forge severe fraud events and downstream compliance flags for
+other accounts. The migration revokes anonymous/authenticated access and
+allows only trusted service-role/owner procedures. It also restricts
+`create_notification` to signed-in self-notices (the limited existing
+"Transfer instructions ready" info type), authorized admins and trusted
+service role; no arbitrary cross-user or fake paid/credit success notices.
+
+`src/lib/twilio.functions.ts` now requires a successfully logged OTP send
+for the **same authenticated user and E.164 phone** within the last ten
+minutes before checking a submitted code. Audit/database query errors
+fail closed, and at most five failed verification attempts in the ten-minute
+window are allowed before further attempts are blocked. The audit recording
+helper now surfaces SQL write errors. This is **phone verification**, not
+a substitute for transaction-specific step-up/MFA.
+
+The source regression suite and `scripts/finance-release-preflight.sql`
+were expanded for the new privilege gates. These changes are **not live**:
+the authorized CCT Supabase project is still not accessible and GitHub
+Actions jobs are failing before receiving an executor. They have not
+received a successful CI build or a database negative-test run.
