@@ -287,3 +287,40 @@ left untouched. No actual pilot deployment or verification was carried
 out in this session because Actions runners remained unavailable,
 financial migrations were not applied and required approvals do not
 exist in verified connector evidence.
+
+---
+
+## October 15: privileged fraud RPC / phone verification rollout (migration 12)
+
+After the eleven earlier October finance/security migrations, **also apply**
+`20261015200000_secure_fraud_and_notification_rpcs.sql` against the
+**verified, authorized CCT database** only, after reviewing project history
+and taking a safe backup. Existing GitHub history now contains **12**
+October migrations total.
+
+The latest file revokes default browser access to
+`record_fraud_event(uuid,text,fraud_severity,text,text,jsonb)`. Prior
+SECURITY DEFINER behavior could have allowed arbitrary user-targeted
+compliance events. This revoke must not stop the existing trusted
+service-role/server Twilio/Solana fraud logging and finance RPCs.
+`create_notification` remains available for authenticated self-only
+transfer-instruction info messages, but cannot send to arbitrary users
+or create customer-originated authoritative success/danger alerts.
+
+Required post-migration tests using **real JWT role contexts**:
+
+- Anonymous/authenticated direct fraud RPC: permission denied.
+- Service-role fraud event: successfully recorded and audited.
+- Authenticated notification for another user or a fake "payment paid"
+  success: permission denied; valid self "Transfer instructions ready"
+  info: succeeds.
+- Twilio Verify send+check with exact same user/phone: succeeds; OTP
+  approval without matching recent send, after five failed attempts,
+  or during an audit lookup failure: denied.
+- Confirmation that legacy finance risk logging still works.
+- Both read-only financial release scripts succeed.
+
+Latest GitHub Actions runner failures occur before test/build; the
+Oct 15 changes are not CI-proven, SQL-tested or deployed. Financial
+processing must remain disabled until these controls and legal/PSP
+requirements are verified.
