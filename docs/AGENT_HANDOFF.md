@@ -1,3 +1,23 @@
+## Final continuation — 2026-10-16 (wallet rotation guard ordering)
+
+**GitHub SHA just before this handoff append:** `dd84f5f986e3cf043c1baa93e50d81c8e547b86e`. Re-read
+current `main` after the final worklog update.
+
+The unapplied `20261016150000_remove_untrusted_guard_guc.sql`
+received one more defensive change: its merchant-field trigger now
+invalidates `solana_wallet_verified` and its timestamp **before**
+checking whether the caller is a trusted admin/service role. This
+prevents even an accidental privileged address rotation from carrying
+the previous destination's verification onto a new address. Existing
+privileged changes to unrelated fields remain authorized.
+`tests/security-contracts.test.mjs` now asserts that this wallet
+verification reset precedes the privileged short-circuit.
+Five latest targeted source assertions passed. No PostgreSQL role
+test or complete CI build has run; code remains unverified in the
+actual inaccessible CCT database, and no financial deployment occurred.
+
+---
+
 # Authoritative handoff — 2026-10-16: merchant/profile guard privilege boundary
 
 **Repository:** `takatakca/cuban-coin-cad` | **authorized publication branch:** `main`.
