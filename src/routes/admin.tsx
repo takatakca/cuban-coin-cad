@@ -361,14 +361,6 @@ function DepositsTab({ deposits, reload }: { deposits: any[]; reload: () => void
   }
   useEffect(() => { loadExtras(); }, [deposits.length]);
 
-  async function confirmDep(id: string) {
-    const { error } = await supabase.rpc("confirm_deposit", { p_deposit_id: id });
-    if (error) toast.error(error.message);
-    else {
-      await supabase.rpc("admin_set_deposit_recon", { p_deposit_id: id, p_status: "confirmed", p_bank_confirmation: null as unknown as string, p_notes: null as unknown as string });
-      toast.success("Deposit confirmed"); reload();
-    }
-  }
   async function rejectDep(id: string) {
     const notes = prompt("Reason for rejection?");
     if (!notes) return;
@@ -432,7 +424,6 @@ function DepositsTab({ deposits, reload }: { deposits: any[]; reload: () => void
                     <td className="space-x-1 text-right">
                       {d.status !== "confirmed" && d.status !== "rejected" && (
                         <>
-                          <Button size="sm" onClick={() => confirmDep(d.id)}>Confirm</Button>
                           <Button size="sm" variant="outline" onClick={() => needsReview(d.id)}>Review</Button>
                           <Button size="sm" variant="outline" onClick={() => addBankRef(d.id)}>Bank#</Button>
                           <Button size="sm" variant="destructive" onClick={() => rejectDep(d.id)}>Reject</Button>
