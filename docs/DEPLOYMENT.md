@@ -386,3 +386,18 @@ finance history reconciliation and backup. Running the SQL acceptance
 scripts, successful GitHub CI and regulatory/PSP authorization remain
 mandatory. Never activate mainnet, public trading or an unverified
 credit/settlement button merely to demonstrate a complete dashboard.
+
+---
+
+### Manual event matching remains disabled
+
+The October 15 20:30 migration also revokes
+`admin_match_webhook_event(uuid,uuid)` from all exposed API roles.
+A manually chosen webhook event ID/deposit ID does not prove that the
+bank received the right amount or sender. The previous manual Match
+button no longer exists. Read-only event review remains available.
+Do not restore event matching until a native provider adapter verifies
+the upstream webhook signature and reconciles reference, amount,
+currency, sender, settlement status and replay protection. Verify
+`has_function_privilege` is false for anon, authenticated and
+service_role in `scripts/finance-release-preflight.sql`.
