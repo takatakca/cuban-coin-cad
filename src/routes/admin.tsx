@@ -366,10 +366,7 @@ function DepositsTab({ deposits, reload }: { deposits: any[]; reload: () => void
     if (!notes) return;
     const { error } = await supabase.rpc("admin_set_deposit_recon", { p_deposit_id: id, p_status: "rejected", p_bank_confirmation: null as unknown as string, p_notes: notes });
     if (error) toast.error(error.message);
-    else {
-      await supabase.from("fiat_deposits").update({ status: "rejected", admin_notes: notes }).eq("id", id);
-      toast.success("Deposit rejected"); reload();
-    }
+    else { toast.success("Deposit rejected"); reload(); }
   }
   async function needsReview(id: string) {
     const { error } = await supabase.rpc("admin_set_deposit_recon", { p_deposit_id: id, p_status: "needs_review", p_bank_confirmation: null as unknown as string, p_notes: null as unknown as string });
