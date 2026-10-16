@@ -354,3 +354,23 @@ deposit without comparing amount, sender or signed provider provenance.
 It is removed from exposed SQL API roles and the admin UI until a
 provider-native signature adapter and audited idempotent matching path
 exist. Historical records remain intact.
+
+---
+
+## ADR-038 — Custom PostgreSQL session GUCs cannot grant administrator privileges (2026-10-16)
+
+The `app.guard_bypass` flag previously used by SECURITY DEFINER
+triggers and merchant wallet RPCs was transaction-local application
+state, not a verified SQL role or JWT entitlement. An untrusted
+authenticated caller able to influence that setting must never use
+it to alter merchant country, owner, risk, settlement or protected
+profile fields.
+
+The replacement `guard_bypass()` trusts only the verified
+`service_role` context or an admin recorded in the trusted DB role
+table. A merchant can still rotate an owned Solana destination,
+but a changed address resets wallet verification without a broad
+guard bypass. Ordinary client writes cannot make an address verified.
+The SQL release preflight must explicitly reject any recurrence of
+a custom-GUC bypass. All financial migrations still require
+real PostgreSQL role/JWT tests before deployment.
