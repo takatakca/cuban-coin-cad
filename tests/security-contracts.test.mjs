@@ -307,3 +307,16 @@ test("manual deposit cannot mint credits; safe review/rejection remains function
   assert.match(ui, /Manual deposit confirmation is disabled/);
   assert.match(gate, /has_function_privilege\('service_role',v_confirm_deposit,'EXECUTE'\)/);
 });
+
+test("unverified admin webhook/deposit matching cannot claim a processed event", () => {
+  const sql = read("supabase/migrations/20261015203000_disable_unverified_manual_deposit_credit.sql");
+  const ui = read("src/routes/admin.tsx");
+  const gate = read("scripts/finance-release-preflight.sql");
+  assert.match(sql, /REVOKE ALL ON FUNCTION public\.admin_match_webhook_event\(uuid,uuid\)/);
+  assert.match(sql, /FROM PUBLIC, anon, authenticated, service_role/);
+  assert.doesNotMatch(ui, /\.rpc\("admin_match_webhook_event"/);
+  assert.doesNotMatch(ui, /onClick=\{\(\) => matchEvent\(/);
+  assert.match(ui, /Needs verified provider evidence/);
+  assert.match(gate, /has_function_privilege\('authenticated',v_match_event,'EXECUTE'\)/);
+  assert.match(gate, /has_function_privilege\('service_role',v_match_event,'EXECUTE'\)/);
+});
