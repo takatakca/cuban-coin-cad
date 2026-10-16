@@ -161,3 +161,7 @@ permission to enable Solana payment confirmation or mainnet.
 These safety blocks intentionally prevent fake "paid" states, but do not
 complete a native bank/PSP integration; the latter remains a separate
 compliance/engineering prerequisite.
+
+---
+
+| P0 | Prevent forged manual webhook event/deposit matches | Browser+service RPC revoked in pending 20:30 migration; admin Match UI removed | Prove arbitrary event/deposit IDs cannot mark processed/matched; implement provider-native verified event matcher with immutable provenance later |
