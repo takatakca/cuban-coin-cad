@@ -289,3 +289,21 @@ test("unverified external merchant payout can never be marked paid from API", ()
   assert.match(preflight, /has_function_privilege\('authenticated',v_mark_paid,'EXECUTE'\)/);
   assert.match(preflight, /has_function_privilege\('service_role',v_mark_paid,'EXECUTE'\)/);
 });
+
+test("manual deposit cannot mint credits; safe review/rejection remains functional", () => {
+  const sql = read("supabase/migrations/20261015203000_disable_unverified_manual_deposit_credit.sql");
+  const ui = read("src/routes/admin.tsx");
+  const gate = read("scripts/finance-release-preflight.sql");
+  assert.match(sql, /REVOKE ALL ON FUNCTION public\.confirm_deposit\(uuid\)/);
+  assert.match(sql, /FROM PUBLIC, anon, authenticated, service_role/);
+  assert.match(sql, /CREATE OR REPLACE FUNCTION public\.admin_set_deposit_recon/);
+  assert.match(sql, /p_status NOT IN \('needs_review','rejected'\)/);
+  assert.match(sql, /Unverified deposit confirmation is disabled/);
+  assert.match(sql, /IF p_status IS NOT NULL THEN[\s\S]*?INSERT INTO public\.notifications/);
+  assert.match(sql, /THEN 'rejected'::public\.deposit_status ELSE status END/);
+  assert.doesNotMatch(ui, /\.rpc\("confirm_deposit"/);
+  assert.doesNotMatch(ui, /onClick=\{\(\) => confirmDep\(/);
+  assert.doesNotMatch(ui, /from\("fiat_deposits"\)\.update\(\{ status: "rejected"/);
+  assert.match(ui, /Manual deposit confirmation is disabled/);
+  assert.match(gate, /has_function_privilege\('service_role',v_confirm_deposit,'EXECUTE'\)/);
+});
