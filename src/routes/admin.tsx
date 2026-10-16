@@ -402,6 +402,9 @@ function DepositsTab({ deposits, reload }: { deposits: any[]; reload: () => void
             <Button key={f} size="sm" variant={filter === f ? "default" : "outline"} onClick={() => setFilter(f)} className="capitalize">{f.replace(/_/g, " ")}</Button>
           ))}
         </div>
+        <p className="mb-3 text-sm text-muted-foreground">
+          Manual deposit confirmation is disabled: a bank reference or an admin click does not verify received funds. Review and reconciliation remain available, but customer credits require verified payment evidence.
+        </p>
         {filtered.length === 0 ? <p className="text-muted-foreground">No deposits.</p> : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
