@@ -39,6 +39,12 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
 BEGIN
+  -- Regardless of caller privilege, an address rotation must NEVER carry
+  -- a verification bit from the old Solana destination to the new address.
+  IF NEW.solana_wallet_address IS DISTINCT FROM OLD.solana_wallet_address THEN
+    NEW.solana_wallet_verified := false;
+    NEW.solana_wallet_verified_at := NULL;
+  END IF;
   IF public.guard_bypass() THEN RETURN NEW; END IF;
 
   NEW.id := OLD.id;
@@ -53,10 +59,7 @@ BEGIN
   NEW.risk_level := OLD.risk_level;
   NEW.due_diligence_notes := OLD.due_diligence_notes;
 
-  IF NEW.solana_wallet_address IS DISTINCT FROM OLD.solana_wallet_address THEN
-    NEW.solana_wallet_verified := false;
-    NEW.solana_wallet_verified_at := NULL;
-  ELSE
+  IF NEW.solana_wallet_address IS NOT DISTINCT FROM OLD.solana_wallet_address THEN
     NEW.solana_wallet_verified := OLD.solana_wallet_verified;
     NEW.solana_wallet_verified_at := OLD.solana_wallet_verified_at;
   END IF;
