@@ -19,6 +19,8 @@ DECLARE
   v_conversion regprocedure;
   v_settlement regprocedure;
   v_mark_paid regprocedure;
+  v_confirm_deposit regprocedure;
+  v_deposit_recon regprocedure;
   v_phone_verified regprocedure;
   v_record_fraud regprocedure;
   v_notification regprocedure;
@@ -33,6 +35,8 @@ BEGIN
   v_conversion := to_regprocedure('public.convert_cct_to_ccpt(numeric,text)');
   v_settlement := to_regprocedure('public.request_settlement(uuid,public.token_symbol,numeric,public.settlement_destination,jsonb)');
   v_mark_paid := to_regprocedure('public.admin_mark_settlement_paid(uuid,text,text)');
+  v_confirm_deposit := to_regprocedure('public.confirm_deposit(uuid)');
+  v_deposit_recon := to_regprocedure('public.admin_set_deposit_recon(uuid,public.deposit_recon_status,text,text)');
   v_refund := to_regprocedure('public.request_refund(uuid,numeric,text)');
   v_phone_verified := to_regprocedure('public.mark_phone_verified(uuid,text)');
   v_record_fraud := to_regprocedure('public.record_fraud_event(uuid,text,public.fraud_severity,text,text,jsonb)');
@@ -42,7 +46,8 @@ BEGIN
   v_solana_confirm := to_regprocedure('public.admin_confirm_solana_payment(uuid,text,boolean)');
 
   IF v_ingest IS NULL OR v_purchase IS NULL OR v_conversion IS NULL
-     OR v_refund IS NULL OR v_settlement IS NULL OR v_mark_paid IS NULL OR v_phone_verified IS NULL
+     OR v_refund IS NULL OR v_settlement IS NULL OR v_mark_paid IS NULL
+     OR v_confirm_deposit IS NULL OR v_deposit_recon IS NULL OR v_phone_verified IS NULL
      OR v_solana_verify IS NULL OR v_solana_confirm IS NULL
      OR v_record_fraud IS NULL OR v_notification IS NULL THEN
     RAISE EXCEPTION 'CCT finance RPC signature missing — inspect applied migration history';
@@ -52,6 +57,17 @@ BEGIN
      OR has_function_privilege('authenticated',v_ingest,'EXECUTE')
      OR NOT has_function_privilege('service_role',v_ingest,'EXECUTE') THEN
     RAISE EXCEPTION 'Critical: signed webhook ingestion RPC is accessible to untrusted clients';
+  END IF;
+
+  IF has_function_privilege('anon',v_confirm_deposit,'EXECUTE')
+     OR has_function_privilege('authenticated',v_confirm_deposit,'EXECUTE')
+     OR has_function_privilege('service_role',v_confirm_deposit,'EXECUTE') THEN
+    RAISE EXCEPTION 'Unverified manual bank deposit credit RPC remains accessible';
+  END IF;
+
+  IF has_function_privilege('anon',v_deposit_recon,'EXECUTE')
+     OR NOT has_function_privilege('authenticated',v_deposit_recon,'EXECUTE') THEN
+    RAISE EXCEPTION 'Safe admin deposit review permissions missing';
   END IF;
 
   -- No browser/admin or service-role adapter is permitted to stamp a payout
