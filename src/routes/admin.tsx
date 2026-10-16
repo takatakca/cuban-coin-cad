@@ -378,13 +378,6 @@ function DepositsTab({ deposits, reload }: { deposits: any[]; reload: () => void
     const { error } = await supabase.rpc("admin_set_deposit_recon", { p_deposit_id: id, p_status: null as any, p_bank_confirmation: ref, p_notes: null as unknown as string });
     if (error) toast.error(error.message); else { toast.success("Saved"); reload(); }
   }
-  async function matchEvent(eventId: string) {
-    const depId = prompt("Deposit ID to match this event to?");
-    if (!depId) return;
-    const { error } = await supabase.rpc("admin_match_webhook_event", { p_event_id: eventId, p_deposit_id: depId });
-    if (error) toast.error(error.message); else { toast.success("Matched"); reload(); loadExtras(); }
-  }
-
   const filtered = deposits.filter((d) => {
     if (filter === "all") return true;
     if (filter === "pending") return d.status !== "confirmed" && d.status !== "rejected" && (d.reconciliation_status ?? "unmatched") === "unmatched";
@@ -457,7 +450,7 @@ function DepositsTab({ deposits, reload }: { deposits: any[]; reload: () => void
                     <td><Badge variant="outline" className="capitalize">{e.status}</Badge></td>
                     <td className="text-xs text-muted-foreground">{e.error_message ?? ""}</td>
                     <td className="text-right">
-                      {!e.fiat_deposit_id && <Button size="sm" variant="outline" onClick={() => matchEvent(e.id)}>Match</Button>}
+                      {!e.fiat_deposit_id && <span className="text-xs text-muted-foreground">Needs verified provider evidence</span>}
                     </td>
                   </tr>
                 ))}
