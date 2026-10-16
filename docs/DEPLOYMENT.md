@@ -401,3 +401,36 @@ the upstream webhook signature and reconciles reference, amount,
 currency, sender, settlement status and replay protection. Verify
 `has_function_privilege` is false for anon, authenticated and
 service_role in `scripts/finance-release-preflight.sql`.
+
+---
+
+## 2026-10-16 migration 16 — eliminate unsafe custom-GUC privileges
+
+Append in migration timestamp order AFTER the fifteen previously
+documented October security migrations:
+
+`20261016150000_remove_untrusted_guard_guc.sql`
+
+This replaces `public.guard_bypass()`, the merchant protected-fields
+trigger and the merchant owner Solana address rotation RPC. It **must**
+be applied on the correct existing CCT Supabase project only (not any
+other TAKATAK tenant), after backup and schema review. The previous
+`app.guard_bypass` transaction setting is intentionally ignored.
+Only an actual `service_role` JWT or database-verified admin role may
+bypass protected fields. A merchant owner rotating their Solana
+destination must retain ownership/identity but receive
+`solana_wallet_verified=false` and a NULL verified timestamp.
+
+After applying all **16** October migrations, run
+`scripts/finance-release-preflight.sql` and
+`scripts/finance-ledger-reconciliation.sql`, then actual
+authenticated/admin/service-role DB tests including an attacker-set
+transaction-local `app.guard_bypass='on'`, field mutation attempts,
+Solana wallet address rotation and invalid/nonowner address rejection.
+The preflight verifies that protected functions no longer read the
+custom GUC or set it, that `anon` cannot execute the merchant wallet
+RPC and that `authenticated` can execute it for an owned merchant.
+
+This is a privileged finance schema change: no current-SHA CI build,
+database test, authorization to apply SQL, or live deployment has been
+verified. No financial release status is changed.
