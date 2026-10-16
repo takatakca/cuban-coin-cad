@@ -321,3 +321,25 @@ to a single-use PostgreSQL RPC, which verifies the user's address/nonce
 mapping and issuance age and consumes the nonce atomically. A signature
 checked against a challenge that was meanwhile rotated must fail.
 Wallet proof cannot be treated as proof of any on-chain payment.
+
+---
+
+## ADR-035 — A manually entered payout reference is not proof of payment
+
+Recording a merchant settlement as paid needs a signed/bank-verified
+external settlement event and approved financial permissions. Merely
+typing a reference into `admin_mark_settlement_paid` is unacceptable.
+Close its exposed RPC grants and remove the UI button until an
+independently audited provider integration can establish real payment
+provenance and idempotent ledger debits. Retain historical records.
+
+## ADR-036 — An admin click cannot mint deposit credits
+
+The legacy `confirm_deposit` directly credited a wallet after an admin
+click without provider verification. It must be revoked from exposed
+anon, authenticated and service-role API contexts. Admins may safely
+review, reject and annotate unconfirmed deposits; none of these
+actions can set `confirmed` or `matched` by assertion alone.
+Reference-only reconciliation must not try to write a notification with
+a NULL title or claim success, and rejection must be performed inside a
+privileged audited RPC, not a browser UPDATE forbidden by finance grants.
