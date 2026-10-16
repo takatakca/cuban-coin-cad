@@ -356,3 +356,33 @@ Mandatory JWT/DB acceptance:
 The Node source assertions are not a substitute for these tests. No CCT
 database was altered during this session, and no Cloudflare/production
 deployment or signed Solana PAYMENT confirmation was performed.
+
+---
+
+## October 15 financial settlement evidence gates (migrations 14 and 15)
+
+After all prior verified October migrations, in chronological order:
+
+14. `20261015202000_disable_unverified_external_settlement_paid.sql`:
+    revoke exposed `admin_mark_settlement_paid` EXECUTE for
+    PUBLIC/anon/authenticated/service_role. A 6-character reference
+    alone does not prove that an external settlement was paid.
+15. `20261015203000_disable_unverified_manual_deposit_credit.sql`:
+    revoke exposed `confirm_deposit` EXECUTE for the same API roles.
+    Preserve review, rejection and reference-annotation via a safer
+    `admin_set_deposit_recon`, reject manual `confirmed`/`matched`,
+    and avoid a NULL notification title for reference-only edits.
+
+Required **real SQL / JWT acceptance**: both paid-state RPCs deny callers
+from every exposed API role (including service_role); admin
+`needs_review`, `rejected` and reference-only notes still work;
+reference-only notes do not issue a success notification; no client
+writes deposit `status` directly; signed provider event confirmation
+is not activated absent an approved native PSP verification adapter.
+
+These two migrations bring the current pending October total to **15**.
+Use the *existing exact CCT Supabase project only*, after independent
+finance history reconciliation and backup. Running the SQL acceptance
+scripts, successful GitHub CI and regulatory/PSP authorization remain
+mandatory. Never activate mainnet, public trading or an unverified
+credit/settlement button merely to demonstrate a complete dashboard.
