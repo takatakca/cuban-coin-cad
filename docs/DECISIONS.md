@@ -343,3 +343,14 @@ actions can set `confirmed` or `matched` by assertion alone.
 Reference-only reconciliation must not try to write a notification with
 a NULL title or claim success, and rejection must be performed inside a
 privileged audited RPC, not a browser UPDATE forbidden by finance grants.
+
+---
+
+## ADR-037 — Never mark unverified webhook events matched manually
+
+Admin permissions alone are not financial evidence. The legacy
+`admin_match_webhook_event` could attach an arbitrary event to a
+deposit without comparing amount, sender or signed provider provenance.
+It is removed from exposed SQL API roles and the admin UI until a
+provider-native signature adapter and audited idempotent matching path
+exist. Historical records remain intact.
