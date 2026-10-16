@@ -63,8 +63,8 @@ BEGIN
   -- PostgreSQL custom session GUCs are not a trusted authorization
   -- signal. No authenticated caller, including a nested definer RPC,
   -- may turn app.guard_bypass into an admin approval.
-  IF pg_get_functiondef(v_protected_guard::oid) ~* 'current_setting[[:space:]]*\\('
-     OR pg_get_functiondef(v_merchant_solana_wallet::oid) ~* 'set_config[[:space:]]*\\('
+  IF pg_get_functiondef(v_protected_guard::oid) ~* 'current_setting[[:space:]]*[(]'
+     OR pg_get_functiondef(v_merchant_solana_wallet::oid) ~* 'set_config[[:space:]]*[(]'
      OR has_function_privilege('anon',v_protected_guard,'EXECUTE')
      OR has_function_privilege('authenticated',v_protected_guard,'EXECUTE')
   THEN
