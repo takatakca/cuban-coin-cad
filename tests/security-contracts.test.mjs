@@ -342,6 +342,11 @@ test("financial protected-field guard never trusts a client-settable Postgres GU
   assert.match(merchant, /NEW\.solana_wallet_address IS DISTINCT FROM OLD\.solana_wallet_address/);
   assert.match(merchant, /NEW\.solana_wallet_verified := false/);
   assert.match(merchant, /NEW\.solana_wallet_verified_at := NULL/);
+  assert.ok(
+    merchant.indexOf("IF NEW.solana_wallet_address IS DISTINCT FROM OLD.solana_wallet_address") <
+      merchant.indexOf("IF public.guard_bypass() THEN RETURN NEW; END IF;"),
+    "rotating the address must clear verification even for authorized admins",
+  );
 
   const rpc = sql.split("CREATE OR REPLACE FUNCTION public.merchant_set_solana_wallet(")[1];
   assert.ok(rpc);
