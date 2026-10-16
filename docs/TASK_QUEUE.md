@@ -145,3 +145,19 @@ financial block based only on a verified phone profile flag.
 The Solana wallet nonce proves ownership of a public key only. It is
 not evidence that any blockchain payment occurred, and does not grant
 permission to enable Solana payment confirmation or mainnet.
+
+---
+
+## 2026-10-15 — no unverified bank paid states
+
+| Priority | Item | Current status | Acceptance before financial rollout |
+| --- | --- | --- | --- |
+| P0 | Remove external settlement "Mark paid" without provider proof | New 20:20 SQL revoke + admin UI fix pushed; not applied | Authenticated/admin/service-role call denied; actual provider-paid proof required for future separate verified path |
+| P0 | Prevent admin "Confirm" from minting customer deposit credits | New 20:30 SQL revoke + UI removal pushed; not applied | `confirm_deposit` RPC denied to anon/authenticated/service; no wallet/ledger mutation on manual review |
+| P0 | Keep legitimate bank-reference notes and admin rejection working | 20:30 recon RPC redefined; UI direct UPDATE removed | Bank-reference-only succeeds without a NULL notification; `needs_review` and `rejected` work; manually claimed confirmed/matched denied |
+| P0 | Apply full finance migration set | **15 October SQL files committed, none applied here** | Correct existing CCT project access; backup, review and sequential migration; signed event, role, accounting and rollback tests |
+| P1 | Restore GitHub CI | Zero-step runner failure persists | Get green security syntax/HMAC test and build on latest SHA before pilot |
+
+These safety blocks intentionally prevent fake "paid" states, but do not
+complete a native bank/PSP integration; the latter remains a separate
+compliance/engineering prerequisite.
