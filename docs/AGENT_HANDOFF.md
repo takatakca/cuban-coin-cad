@@ -1,3 +1,115 @@
+# Current authoritative handoff — 2026-10-15, bank evidence integrity
+
+> This is the newest handoff. Older entries below are historical. Read the
+> actual GitHub branch HEAD before continuing, since final handoff/worklog
+> commits necessarily change the SHA.
+
+**Repository:** `takatakca/cuban-coin-cad`, authorized `main`.
+**Last verified pushed code/doc SHA before this handoff:** `17b99f07c96d8266f574abcf39648448c07b6ae2`.
+No open PRs/issues at session start. The existing product was preserved.
+
+## Tasks completed and files modified — all pushed to GitHub
+
+1. **External merchant settlement:** new October migration
+   `20261015202000_disable_unverified_external_settlement_paid.sql` denies
+   exposed PUBLIC/anon/authenticated/service_role EXECUTE on
+   `admin_mark_settlement_paid(uuid,text,text)`, which previously accepted
+   a typed reference without independent PSP/bank verification.
+   `src/components/admin/SettlementsTab.tsx` no longer shows a
+   fake "Mark paid" action; it explains that verified provider evidence
+   is required.
+2. **Customer bank deposit credits:** new October migration
+   `20261015203000_disable_unverified_manual_deposit_credit.sql` denies
+   the same exposed roles from calling `confirm_deposit(uuid)`, which
+   previously minted wallet credits on a manual admin click.
+   `src/routes/admin.tsx` has no "Confirm" button.
+3. **Safe deposit reconciliation/rejection:** the 20:30 migration also
+   replaces `admin_set_deposit_recon`: authenticated admin may record
+   `needs_review`/`rejected` or add bank reference/notes; may NOT
+   assert `confirmed`/`matched`. `rejected` updates deposit status
+   inside the trusted audited RPC (instead of a revoked browser UPDATE).
+   Bank-reference-only updates do not try to INSERT a notification with
+   a NULL required title. Audit logs do not repeat the bank reference.
+4. **Manual webhook matching:** the prior
+   `admin_match_webhook_event(uuid,uuid)` let an admin associate any
+   provider event and deposit as processed/matched with no amount, sender
+   or reference verification. The new 20:30 migration revokes exposed
+   EXECUTE, and `src/routes/admin.tsx` removes "Match" action in
+   favor of "Needs verified provider evidence".
+5. `scripts/finance-release-preflight.sql` now fails if any of these
+   three unsafe paid/matching RPCs remain accessible to exposed API roles;
+   safe admin reconciliation permissions remain checked.
+6. `tests/security-contracts.test.mjs` expanded to **25** code-source
+   regressions; prior `tests/sql-migration-syntax.test.mjs` has 2 lint
+   tests and `tests/payment-signature.test.ts` 3 real HMAC tests.
+7. All five canonical docs updated:
+   `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`,
+   `docs/AGENT_HANDOFF.md`, `docs/DEPLOYMENT.md`,
+   `docs/DECISIONS.md`, plus `WORKLOG.md`.
+
+## Verified actual outcomes (not claims of deployment)
+
+- Retrieved `main`, workflow history, current and prior code,
+  `AGENTS.md`, handoff, worklog, open PRs/issues. No new PRs/issues
+  were found.
+- Source inspection verified **11** conditions covering all three
+  blocked RPCs, status-guarded reconciliation, working admin reject,
+  removed UI buttons, and financial preflight checks. These are
+  source-presence assertions, NOT a passing full CI/build or DB tests.
+- GitHub Actions #199 (`38844482945`) failed before ANY build/test
+  step, with no hosted runner name assigned; `deploy_pilot` skipped.
+  Older #79 (`38623753226`) was last previously verified green
+  build on a historical SHA. No current-SHA successful build claimed.
+- Supabase project scope rechecked: five accessible projects; the
+  CCT project configured in repository does **not** match any connected
+  project. No financial migration, PostgreSQL audit, JWT/RLS integration
+  check or real ledger review was performed. Do not use another
+  TAKATAK vertical's database.
+- Total `supabase/migrations`: **36 SQL files**, including **15**
+  October finance/security migration files; both new files remain
+  unapplied. No Cloudflare pilot/public domain deployment verified.
+- Real bank/PSP-native verified callbacks and outbound merchant payout
+  proof are NOT implemented/approved, nor are transaction-specific
+  MFA, TAKATAK master entitlement contract or regulatory/sanctions
+  clearances. No live payments, cashout, public trading or mainnet
+  action was initiated. No secrets were copied to logs/docs.
+
+## Current task / exact next action for another agent
+
+1. Fetch latest `main` SHA and Actions jobs. Account owner must fix
+   zero-step hosted runner allocation/Actions billing/policy. Then run
+   the existing workflow end-to-end:
+   `node --test tests/security-contracts.test.mjs tests/sql-migration-syntax.test.mjs`,
+   `bun test tests/payment-signature.test.ts`, `bun run build`.
+   Fix any genuine failures and obtain green exact-SHA evidence.
+2. Owner of the correct **existing** CCT Supabase project must grant
+   access (do not create a billable database). Prove project ID, back up,
+   inspect applied migration history, historic deposit ledger,
+   settlements/refunds, and provider configuration.
+3. Apply all **15** October migrations chronologically ONLY after
+   finance/security approval, and run both
+   `scripts/finance-release-preflight.sql` and
+   `scripts/finance-ledger-reconciliation.sql` in read-only mode.
+   Test anon/authenticated/service-role denial for payout paid,
+   manual deposit credit, and unsafe manual event match. Test
+   `needs_review`, rejected, and bank-reference-only admin flows
+   against actual JWT roles; ensure no wallet credit occurs.
+4. Design and integrate a REAL PSP-native webhook verifier and
+   external settlement confirmation adapter with signed provenance,
+   amount/currency/sender match, idempotency, audit and permissions.
+   Supply regulatory/PSP/Canada–Cuba sanctions signoff and TAKATAK
+   `cct` master identity/entitlement contract; implement server-bound
+   MFA. Until then, the three manual paid/match paths stay disabled.
+5. Once all launch gates are verifiably met, use only the guarded
+   Cloudflare `cct-pilot` job with approved flags and a verified
+   HTTPS `*.workers.dev` CCT_PILOT_URL; compare live `/api/health`
+   release SHA to GitHub. Do not route canadatoken.ca until approved.
+6. Document actual tested outcomes and deployment in the five
+   canonical docs and close worklog; never claim the project is 100%
+   done without the real DB/PSP/CI/deploy evidence.
+
+---
+
 # Authoritative handoff — 2026-10-15 (fraud, OTP, wallet nonce)
 
 > This section is newer than the historical handoffs preserved below.
