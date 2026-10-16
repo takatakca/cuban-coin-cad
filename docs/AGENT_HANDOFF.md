@@ -1,3 +1,111 @@
+# Authoritative handoff — 2026-10-16: merchant/profile guard privilege boundary
+
+**Repository:** `takatakca/cuban-coin-cad` | **authorized publication branch:** `main`.
+**Verified GitHub HEAD before handoff/worklog commits:** `be0428dac0b5a11fb4c8d805bdcd4579675f0322`.
+**Source work completed and pushed, production NOT deployed.**
+The historical sections below are preserved; this is the most recent.
+
+## Completed task and files changed
+
+- Identified a privileged field-guard bypass still present in
+  `20261014194000_financial_client_write_boundary.sql`, where
+  `guard_bypass()` accepted a transaction-local
+  `current_setting('app.guard_bypass')='on'` for ordinary authenticated
+  callers. The old `merchant_set_solana_wallet` explicitly set that
+  flag. A custom GUC must not be accepted as administrator authority.
+- Created **new, unapplied** `supabase/migrations/20261016150000_remove_untrusted_guard_guc.sql`.
+  The only valid bypass is verified JWT `service_role` or an
+  authenticated database-recognized administrator. Replaced
+  `guard_merchant_admin_fields`: a merchant owner may rotate their
+  Solana destination while the old wallet verification resets to false
+  and NULL timestamp; merchant country, ownership, status, risk and
+  settlement approvals remain protected.
+- Replaced `merchant_set_solana_wallet(uuid,text)` with an owner-scoped
+  SECURITY DEFINER RPC that validates destination address shape and
+  no longer calls `set_config` or approves an address automatically.
+- Updated `scripts/finance-release-preflight.sql` to inspect live
+  function definitions with `pg_get_functiondef` for unsafe GUC
+  references, reject bypass EXECUTE grants, and require appropriate
+  merchant wallet RPC privileges. Corrected regex syntax before push.
+- Extended `tests/security-contracts.test.mjs` to **26** security
+  source tests, asserting no GUC dependence and safe address rotation.
+  Original 2 SQL quote-lint and 3 Bun HMAC tests remain.
+- Updated canonical `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`,
+  `docs/DEPLOYMENT.md`, `docs/DECISIONS.md`, this handoff, and
+  the top `WORKLOG.md` claim. No other agent's work was discarded.
+
+## Verification performed / errors and known blockers
+
+- Queried `AGENTS.md`, worklog, handoff, queue, five docs,
+  GitHub `main`, current commit history, open PRs/issues (none),
+  SQL triggers, merchant wallet RPC and existing CI workflow.
+- **12 source-level checks passed**: previous vulnerability present;
+  new JWT/database-admin gate; no client GUC or definer-owner role
+  assumption; merchant jurisdiction/risk/ownership immutable;
+  address rotation invalidates previous wallet verification;
+  merchant RPC checks ownership without `set_config`;
+  finance preflight detects old bypass; SQL quotes balanced;
+  source regression exists. This is NOT a PostgreSQL JWT test
+  or a successful application build.
+- GitHub Actions run **#212**, ID `38953112356`, on pre-handoff SHA:
+  `Verify off-server build` FAILED with **zero steps and no runner
+  assigned**. Cloudflare guarded pilot SKIPPED. Hosted runner root
+  cause still unknown (billing/allowance/policy/runner configuration
+  requires GitHub account access). Do not claim compilation success.
+  Last historical green #79 was on an earlier SHA.
+- Correct CCT Supabase reference exists in private repo configuration
+  but matches **none of five** connected projects. No project was
+  created, migrated, backed up or mutated. Never use an unrelated
+  TAKATAK organization's database.
+- Total **37 SQL files**, including **16 unapplied October 2026
+  financial/security migrations** (last:
+  `20261016150000_remove_untrusted_guard_guc.sql`).
+- No PSP-native bank signature adapter, real outbound payment proof,
+  transaction-bound MFA, authorized TAKATAK identity entitlements,
+  finance legal/FINTRAC/sanctions approval, latest production build,
+  Cloudflare pilot or deployed site SHA has been verified.
+  The prior no-fake-deposit-credit and no-fake-merchant-payout RPC
+  locks remain required. No credentials were exposed.
+
+## Current task / exact next action
+
+1. Read current `main` SHA and most recent Actions **jobs**. GitHub
+   account owner must restore runner startup/billing/Actions policy
+   access. Once a real runner starts, require green
+   `node --test tests/security-contracts.test.mjs tests/sql-migration-syntax.test.mjs`,
+   `bun test tests/payment-signature.test.ts` and `bun run build`
+   on that exact SHA. Do not repeat identical zero-step jobs.
+2. Owner enables the correct **existing CCT Supabase** project and
+   independently verifies it. Back up and inspect current database,
+   grants and historical ledger before any SQL changes. Then, after
+   approved finance review, apply **all 16** October migrations in
+   timestamp order, not a subset.
+3. On that real CCT PostgreSQL deployment, run
+   `scripts/finance-release-preflight.sql` and
+   `scripts/finance-ledger-reconciliation.sql` read-only. With real
+   authenticated JWT, verify that `SET LOCAL app.guard_bypass='on'`
+   does NOT permit changing merchant status, country, risk, owner,
+   settlement approvals or `profiles.phone_verified`. Verify
+   merchant-owned Solana address rotation clears prior verified state,
+   and nonowner/invalid address fails. Verify anonymous users cannot
+   execute wallet RPC.
+4. Confirm former manual paid-state / fake webhook match / arbitrary
+   deposit credit paths remain denied under anon/authenticated/service
+   roles. Test real financial RLS, replay, bank matching, historical
+   payout balances, idempotency and ledger conservation. If any check
+   fails, stop — do not deploy finance to production.
+5. Implement vetted PSP-native signature and verified payout adapter,
+   TAKATAK master `cct` identity contract, transaction-specific
+   server-bound MFA and regulatory/Canada–Cuba sign-offs. Only after
+   these approvals use the existing **guarded Cloudflare** pilot and
+   verify that the actual HTTPS `*.workers.dev/api/health` release SHA
+   matches GitHub. Do not change production DNS prematurely.
+6. On every new session, update five canonical docs and WORKLOG with
+   the **actual**, freshly queried GitHub SHA and tested deployment
+   evidence; do not imply background self-restart or 100% completion.
+
+---
+
 # Current authoritative handoff — 2026-10-15, bank evidence integrity
 
 > This is the newest handoff. Older entries below are historical. Read the
