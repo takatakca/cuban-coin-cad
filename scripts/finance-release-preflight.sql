@@ -28,6 +28,8 @@ DECLARE
   v_solana_verify regprocedure;
   v_solana_verify_legacy regprocedure;
   v_solana_confirm regprocedure;
+  v_protected_guard regprocedure;
+  v_merchant_solana_wallet regprocedure;
   v_auto jsonb;
   v_pilot_settlements jsonb;
 BEGIN
@@ -46,13 +48,27 @@ BEGIN
   v_solana_verify := to_regprocedure('public.mark_solana_wallet_verified(uuid,text,text)');
   v_solana_verify_legacy := to_regprocedure('public.mark_solana_wallet_verified(uuid,text)');
   v_solana_confirm := to_regprocedure('public.admin_confirm_solana_payment(uuid,text,boolean)');
+  v_protected_guard := to_regprocedure('public.guard_bypass()');
+  v_merchant_solana_wallet := to_regprocedure('public.merchant_set_solana_wallet(uuid,text)');
 
   IF v_ingest IS NULL OR v_purchase IS NULL OR v_conversion IS NULL
      OR v_refund IS NULL OR v_settlement IS NULL OR v_mark_paid IS NULL
      OR v_confirm_deposit IS NULL OR v_deposit_recon IS NULL OR v_match_event IS NULL OR v_phone_verified IS NULL
      OR v_solana_verify IS NULL OR v_solana_confirm IS NULL
-     OR v_record_fraud IS NULL OR v_notification IS NULL THEN
+     OR v_record_fraud IS NULL OR v_notification IS NULL
+     OR v_protected_guard IS NULL OR v_merchant_solana_wallet IS NULL THEN
     RAISE EXCEPTION 'CCT finance RPC signature missing — inspect applied migration history';
+  END IF;
+
+  -- PostgreSQL custom session GUCs are not a trusted authorization
+  -- signal. No authenticated caller, including a nested definer RPC,
+  -- may turn app.guard_bypass into an admin approval.
+  IF pg_get_functiondef(v_protected_guard::oid) ~* 'current_setting[[:space:]]*\\('
+     OR pg_get_functiondef(v_merchant_solana_wallet::oid) ~* 'set_config[[:space:]]*\\('
+     OR has_function_privilege('anon',v_protected_guard,'EXECUTE')
+     OR has_function_privilege('authenticated',v_protected_guard,'EXECUTE')
+  THEN
+    RAISE EXCEPTION 'Untrusted PostgreSQL session setting can bypass protected-field guards';
   END IF;
 
   IF has_function_privilege('anon',v_ingest,'EXECUTE')
