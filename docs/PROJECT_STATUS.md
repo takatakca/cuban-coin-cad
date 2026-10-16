@@ -1,6 +1,6 @@
 # Canada Coin Token — Project status
 
-_Last audited: 2026-10-14 (GitHub main; live financial database and domain not verified)._
+_Last audited: 2026-10-16 (GitHub main; live financial database and domain not verified)._
 
 ## Identity and boundaries
 
@@ -306,3 +306,36 @@ SQL syntax tests and three HMAC tests. Eleven targeted source-presence
 checks for the payout/deposit/manual-match protections were successful.
 There is still **no green current-SHA GitHub Actions build** and no CCT
 database access. The **15** October migrations remain unapplied.
+
+---
+
+## 2026-10-16 — Database privilege boundary: custom GUC is not authority
+
+Auditing the historic August/October merchant/profile SQL found that
+`public.guard_bypass()` still accepted
+`current_setting('app.guard_bypass') = 'on'` on authenticated requests.
+A client-settable transaction-local custom database setting is not an
+authenticated administrator role. The old merchant wallet RPC also
+explicitly toggled that setting.
+
+Added **unapplied** migration
+`20261016150000_remove_untrusted_guard_guc.sql` which:
+
+- Grants protected-field guard bypass only for a verified service-role
+  request or a signed-in administrator recognized by `public.has_role`.
+  Merely setting `app.guard_bypass` can no longer override jurisdiction,
+  merchant approval, risk, phone-verification or owner-protected fields.
+- Updates `guard_merchant_admin_fields` so ordinary owners can still
+  change their Solana destination while the previous verification is
+  cleared atomically when the address changes; all other protected fields
+  stay unchanged.
+- Replaces `merchant_set_solana_wallet` without a GUC toggle and with
+  owner and address-shape checks. Address selection alone never verifies
+  key ownership.
+- Adds a source regression and DB preflight assertions that catch
+  `current_setting`/`set_config` bypass code and illegal EXECUTE grants.
+
+The repository now has **37 SQL migration files** in total,
+including **16 pending October security migrations**. Source inspections
+were performed; no SQL/JWT tests were executed against the inaccessible
+CCT-specific Supabase project and no current-SHA build passed.
