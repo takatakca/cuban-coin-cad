@@ -21,6 +21,7 @@ DECLARE
   v_mark_paid regprocedure;
   v_confirm_deposit regprocedure;
   v_deposit_recon regprocedure;
+  v_match_event regprocedure;
   v_phone_verified regprocedure;
   v_record_fraud regprocedure;
   v_notification regprocedure;
@@ -37,6 +38,7 @@ BEGIN
   v_mark_paid := to_regprocedure('public.admin_mark_settlement_paid(uuid,text,text)');
   v_confirm_deposit := to_regprocedure('public.confirm_deposit(uuid)');
   v_deposit_recon := to_regprocedure('public.admin_set_deposit_recon(uuid,public.deposit_recon_status,text,text)');
+  v_match_event := to_regprocedure('public.admin_match_webhook_event(uuid,uuid)');
   v_refund := to_regprocedure('public.request_refund(uuid,numeric,text)');
   v_phone_verified := to_regprocedure('public.mark_phone_verified(uuid,text)');
   v_record_fraud := to_regprocedure('public.record_fraud_event(uuid,text,public.fraud_severity,text,text,jsonb)');
@@ -47,7 +49,7 @@ BEGIN
 
   IF v_ingest IS NULL OR v_purchase IS NULL OR v_conversion IS NULL
      OR v_refund IS NULL OR v_settlement IS NULL OR v_mark_paid IS NULL
-     OR v_confirm_deposit IS NULL OR v_deposit_recon IS NULL OR v_phone_verified IS NULL
+     OR v_confirm_deposit IS NULL OR v_deposit_recon IS NULL OR v_match_event IS NULL OR v_phone_verified IS NULL
      OR v_solana_verify IS NULL OR v_solana_confirm IS NULL
      OR v_record_fraud IS NULL OR v_notification IS NULL THEN
     RAISE EXCEPTION 'CCT finance RPC signature missing — inspect applied migration history';
@@ -63,6 +65,12 @@ BEGIN
      OR has_function_privilege('authenticated',v_confirm_deposit,'EXECUTE')
      OR has_function_privilege('service_role',v_confirm_deposit,'EXECUTE') THEN
     RAISE EXCEPTION 'Unverified manual bank deposit credit RPC remains accessible';
+  END IF;
+
+  IF has_function_privilege('anon',v_match_event,'EXECUTE')
+     OR has_function_privilege('authenticated',v_match_event,'EXECUTE')
+     OR has_function_privilege('service_role',v_match_event,'EXECUTE') THEN
+    RAISE EXCEPTION 'Unverified manual webhook matching remains callable';
   END IF;
 
   IF has_function_privilege('anon',v_deposit_recon,'EXECUTE')
