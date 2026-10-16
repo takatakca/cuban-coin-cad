@@ -67,6 +67,8 @@ BEGIN
      OR pg_get_functiondef(v_merchant_solana_wallet::oid) ~* 'set_config[[:space:]]*[(]'
      OR has_function_privilege('anon',v_protected_guard,'EXECUTE')
      OR has_function_privilege('authenticated',v_protected_guard,'EXECUTE')
+     OR has_function_privilege('anon',v_merchant_solana_wallet,'EXECUTE')
+     OR NOT has_function_privilege('authenticated',v_merchant_solana_wallet,'EXECUTE')
   THEN
     RAISE EXCEPTION 'Untrusted PostgreSQL session setting can bypass protected-field guards';
   END IF;
