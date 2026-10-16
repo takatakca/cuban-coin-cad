@@ -12,7 +12,7 @@ result has been verified. Avoid duplicating work in open pull requests.
 | P0 | Prevent repeated deposit credit and webhook event processing | Code committed | Apply `20261014180000_payment_webhook_replay_protection.sql`; reconcile duplicates first |
 | P0 | Verify Postgres quote against active exchange rates | Code committed | Apply `20261014181000_enforce_deposit_quote.sql`; direct API tamper rejection |
 | P0 | Review settlement/refund/balance double-entry invariants | Settlement+refund SQL hardened; executable read-only ledger audit committed but not run | Apply vetted settlement/refund migrations; execute `scripts/finance-ledger-reconciliation.sql`; reconcile differences before real funds |
-| P0 | Connect authorized Supabase project | Blocked: no verified CCT project in connected project list | Do not use unrelated TAKATAK projects; authorize verified CCT database, back up, inspect migration state, apply 11 finance migrations in time order, run BOTH read-only finance/ledger SQL scripts |
+| P0 | Connect authorized Supabase project | Blocked: no verified CCT project in connected project list | Do not use unrelated TAKATAK projects; authorize verified CCT database, back up, inspect migration state, apply 16 finance migrations in time order, run BOTH read-only finance/ledger SQL scripts |
 | P0 | Get payment provider/financial compliance sign-off | Blocked: external | Counsel, regulatory classification, PSP and Canada–Cuba sanctions clearances |
 | P1 | Verify CI build and financial-security regression tests | Blocked: new GitHub runs fail before starting a runner; prior #79 success | Diagnose Actions runner availability/quota/billing/policy; #80-#83 had zero steps and no logs; get latest SHA green after remediation |
 | P1 | Add server-verified MFA/step-up bound to transaction | Open | OTP/MFA challenge and server-side verification; never trust a checkbox |
@@ -165,3 +165,18 @@ compliance/engineering prerequisite.
 ---
 
 | P0 | Prevent forged manual webhook event/deposit matches | Browser+service RPC revoked in pending 20:30 migration; admin Match UI removed | Prove arbitrary event/deposit IDs cannot mark processed/matched; implement provider-native verified event matcher with immutable provenance later |
+
+---
+
+## 2026-10-16 — protected field bypass and owner wallet rotation
+
+| Priority | Issue | Source result | Runtime acceptance |
+| --- | --- | --- | --- |
+| P0 | Guard treated transaction-local `app.guard_bypass` as admin authority | New 20261016150000 migration added, not deployed | With authenticated JWT and `SET LOCAL app.guard_bypass='on'`, merchant jurisdiction/approval/risk and profile phone-verification remain immutable |
+| P0 | Merchant Solana wallet address rotation previously needed unsafe GUC | New guard transition and replacement owner-scoped RPC committed | Owner can change valid address; previous `solana_wallet_verified` clears; no nonowner update; previous KYC/approval unaffected |
+| P0 | SQL finance release gate must reject old code/privileges | Read-only preflight now inspects function sources and RPC access | Apply to exact migrated CCT DB; reject any protected GUC usage, anon wallet RPC, or missing authorized authenticated wallet RPC |
+| P0 | Apply all pending security migrations | **16** October SQL migrations / **37** all-time SQL files now in GitHub | Finance authorization, backup, full schema history review, ordered application and role/JWT tests needed |
+| P1 | Hosted CI runner allocation | Still blocked before steps | Restore GitHub Actions and get full security/build green on exact release SHA |
+
+No automatic finance settlement, cash-out, mainnet, public crypto trading
+or authenticated-browser privileged bypass has been enabled.
