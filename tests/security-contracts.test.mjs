@@ -348,4 +348,9 @@ test("financial protected-field guard never trusts a client-settable Postgres GU
   assert.doesNotMatch(rpc, /set_config\s*\(/);
   assert.match(rpc, /owner_user_id=v_user/);
   assert.doesNotMatch(rpc, /solana_wallet_verified\s*=\s*true/);
+  const preflight = read("scripts/finance-release-preflight.sql");
+  assert.match(preflight, /pg_get_functiondef\(v_protected_guard::oid\)/);
+  assert.match(preflight, /pg_get_functiondef\(v_merchant_solana_wallet::oid\)/);
+  assert.match(preflight, /current_setting\[\[:space:\]\]\*\[\(\]/);
+  assert.match(preflight, /set_config\[\[:space:\]\]\*\[\(\]/);
 });
