@@ -253,3 +253,37 @@ GitHub Actions run #169 (`38799485803`) still had zero job steps and
 no assigned runner; Cloudflare pilot was skipped. Code pushed does NOT mean
 financial safeguards are active. The dedicated transaction-bound MFA,
 PSP adapter and ledger/runtime acceptance remain separate blockers.
+
+---
+
+## 2026-10-15 financial paid-state audit — pending external evidence
+
+Two legacy financial admin RPCs could mark a payment as *paid* without a
+bank or PSP provider verification. Their actions were disabled in source
+and the admin UI while the financial release remains unauthorized:
+
+- `20261015202000_disable_unverified_external_settlement_paid.sql`:
+  removes PUBLIC, anon, authenticated **and service_role** access to
+  `admin_mark_settlement_paid(uuid,text,text)`. A typed reference plus
+  an admin role is not bank settlement evidence. The payout journal code
+  and historical records are retained, not deleted.
+- `20261015203000_disable_unverified_manual_deposit_credit.sql`:
+  similarly closes `confirm_deposit(uuid)` which credited wallet balances
+  using only an admin click. It redefines
+  `admin_set_deposit_recon` to allow safe `needs_review`, `rejected`
+  and bank-reference notes without any manual `confirmed`/ `matched`
+  state. It also fixes the bank-reference-only NULL-title notification
+  bug and lets rejected deposit status change inside the guarded admin
+  SQL RPC instead of a now-forbidden browser UPDATE.
+
+The "Mark paid" and deposit "Confirm" buttons were removed from
+`src/components/admin/SettlementsTab.tsx` and `src/routes/admin.tsx`.
+UI text explicitly warns that external settlement has not been verified.
+`scripts/finance-release-preflight.sql` and security source tests
+require both unsafe RPCs to be uncallable from API roles.
+
+The repo now contains **36 SQL migration files**, including **15 pending
+October financial/security migrations**. This source change does NOT
+constitute deployed protection. No verified CCT database is accessible,
+no native provider settlement/credit adapter is approved, and GitHub
+Actions continues to fail before building. Public release remains NO-GO.
