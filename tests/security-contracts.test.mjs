@@ -276,3 +276,16 @@ test("Solana wallet ownership proof is bound to a fresh single-use server nonce"
   assert.match(preflight, /has_table_privilege\('authenticated','public\.solana_wallet_links','UPDATE'\)/);
   assert.match(preflight, /v_solana_verify_legacy/);
 });
+
+test("unverified external merchant payout can never be marked paid from API", () => {
+  const sql = read("supabase/migrations/20261015202000_disable_unverified_external_settlement_paid.sql");
+  const panel = read("src/components/admin/SettlementsTab.tsx");
+  const preflight = read("scripts/finance-release-preflight.sql");
+  assert.match(sql, /REVOKE ALL ON FUNCTION public\.admin_mark_settlement_paid\(uuid,text,text\)/);
+  assert.match(sql, /FROM PUBLIC, anon, authenticated, service_role/);
+  assert.doesNotMatch(panel, /sb\.rpc\("admin_mark_settlement_paid"/);
+  assert.doesNotMatch(panel, /onClick=\{markPaid\}/);
+  assert.match(panel, /External payout recording is disabled/);
+  assert.match(preflight, /has_function_privilege\('authenticated',v_mark_paid,'EXECUTE'\)/);
+  assert.match(preflight, /has_function_privilege\('service_role',v_mark_paid,'EXECUTE'\)/);
+});
