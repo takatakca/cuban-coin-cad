@@ -69,13 +69,6 @@ export function SettlementsTab() {
     if (error) return toast.error(error.message);
     toast.success("Rejected"); setSelected(null); setNotes(""); load();
   }
-  async function markPaid() {
-    const { error } = await sb.rpc("admin_mark_settlement_paid", {
-      p_id: selected.id, p_reference: approveAmount || null, p_notes: notes || null,
-    });
-    if (error) return toast.error(error.message);
-    toast.success("Marked paid"); setSelected(null); setNotes(""); setApproveAmount(""); load();
-  }
   async function holdBalance() {
     const { error } = await sb.rpc("admin_hold_merchant_balance", {
       p_merchant_id: holdMerchant.id, p_token: holdToken, p_amount: Number(holdAmount), p_reason: holdReason,
@@ -183,7 +176,7 @@ export function SettlementsTab() {
               )}
               <div>Status: <Badge variant={STATUS_COLORS[selected.status]} className="capitalize">{selected.status.replace(/_/g," ")}</Badge></div>
               <div>
-                <Label>Approved amount / payment reference</Label>
+                <Label>Approved amount</Label>
                 <Input value={approveAmount} onChange={(e) => setApproveAmount(e.target.value)} placeholder="Amount or txn ref" />
               </div>
               <div>
@@ -199,7 +192,9 @@ export function SettlementsTab() {
                   </>
                 )}
                 {selected.status === "approved" && (
-                  <Button size="sm" onClick={markPaid}>Mark paid</Button>
+                  <p className="rounded-md border border-border bg-muted p-3 text-sm text-muted-foreground">
+                    External payout recording is disabled. A typed reference does not prove funds were paid. This request remains approved until an authorized payment provider can verify settlement.
+                  </p>
                 )}
               </div>
             </div>
