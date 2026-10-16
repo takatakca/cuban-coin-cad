@@ -97,3 +97,13 @@ REVOKE ALL ON FUNCTION public.admin_set_deposit_recon(
 GRANT EXECUTE ON FUNCTION public.admin_set_deposit_recon(
   uuid,public.deposit_recon_status,text,text
 ) TO authenticated,service_role;
+
+
+-- A manually selected webhook event/deposit pair is also not bank proof.
+-- The legacy admin_match_webhook_event accepted arbitrary IDs and marked
+-- both rows matched/processed without verifying amount, sender identity or
+-- provider signature. Keep the historical events but disable browser and
+-- backend exposed RPC execution until a provider-native event verifier
+-- and immutable reconciliation contract is available.
+REVOKE ALL ON FUNCTION public.admin_match_webhook_event(uuid,uuid)
+  FROM PUBLIC, anon, authenticated, service_role;
