@@ -287,3 +287,22 @@ October financial/security migrations**. This source change does NOT
 constitute deployed protection. No verified CCT database is accessible,
 no native provider settlement/credit adapter is approved, and GitHub
 Actions continues to fail before building. Public release remains NO-GO.
+
+---
+
+### Manual webhook event matching gate — 2026-10-15
+
+The same unapplied `20261015203000_disable_unverified_manual_deposit_credit.sql`
+now also revokes `admin_match_webhook_event(uuid,uuid)` from PUBLIC,
+anon, authenticated, **and service_role**. The old RPC allowed any admin
+to associate arbitrary event/deposit IDs as processed/matched without
+checking reference, amount or sender identity. The `Match` button
+and handler were removed from `src/routes/admin.tsx`, replacing them
+with a truthful "Needs verified provider evidence" label. No existing
+audit/payment records were deleted or changed in production.
+
+Current source includes **25** financial security contract tests, two
+SQL syntax tests and three HMAC tests. Eleven targeted source-presence
+checks for the payout/deposit/manual-match protections were successful.
+There is still **no green current-SHA GitHub Actions build** and no CCT
+database access. The **15** October migrations remain unapplied.
