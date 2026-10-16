@@ -320,3 +320,32 @@ test("unverified admin webhook/deposit matching cannot claim a processed event",
   assert.match(gate, /has_function_privilege\('authenticated',v_match_event,'EXECUTE'\)/);
   assert.match(gate, /has_function_privilege\('service_role',v_match_event,'EXECUTE'\)/);
 });
+
+test("financial protected-field guard never trusts a client-settable Postgres GUC", () => {
+  const sql = read("supabase/migrations/20261016150000_remove_untrusted_guard_guc.sql");
+  const guard = sql.split("CREATE OR REPLACE FUNCTION public.guard_bypass()")[1]
+    ?.split("REVOKE ALL ON FUNCTION public.guard_bypass()")[0];
+  assert.ok(guard, "guard_bypass replacement must exist");
+  assert.match(guard, /auth\.role\(\) = 'service_role'/);
+  assert.match(guard, /public\.has_role\(auth\.uid\(\), 'admin'/);
+  assert.doesNotMatch(guard, /current_setting\s*\(/);
+  assert.doesNotMatch(guard, /current_user/);
+  const merchant = sql.split("CREATE OR REPLACE FUNCTION public.guard_merchant_admin_fields()")[1]
+    ?.split("REVOKE ALL ON FUNCTION public.guard_merchant_admin_fields()")[0];
+  assert.ok(merchant, "merchant protected-field trigger must exist");
+  for (const field of [
+    "country", "status", "risk_level", "settlement_allowed",
+    "cuba_redemption_allowed", "owner_user_id", "approved_by",
+  ]) {
+    assert.match(merchant, new RegExp(`NEW\\.${field} := OLD\\.${field}`));
+  }
+  assert.match(merchant, /NEW\.solana_wallet_address IS DISTINCT FROM OLD\.solana_wallet_address/);
+  assert.match(merchant, /NEW\.solana_wallet_verified := false/);
+  assert.match(merchant, /NEW\.solana_wallet_verified_at := NULL/);
+
+  const rpc = sql.split("CREATE OR REPLACE FUNCTION public.merchant_set_solana_wallet(")[1];
+  assert.ok(rpc);
+  assert.doesNotMatch(rpc, /set_config\s*\(/);
+  assert.match(rpc, /owner_user_id=v_user/);
+  assert.doesNotMatch(rpc, /solana_wallet_verified\s*=\s*true/);
+});
