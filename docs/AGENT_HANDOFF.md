@@ -1,3 +1,7 @@
+## P0 product decision — Drive CUBA token vs GitHub CCT/CCPT (2026-12-06)
+
+Drive's historical token sheet says CUBA (SPL, 9 decimals, 1B initial supply, payments/exchange/loyalty); current GitHub README/ADRs define CCT and CCPT as closed-loop approved-merchant credits with Solana devnet only. Do not infer these are interchangeable. No token mint, mainnet launch, liquidity pool, exchange listing or wallet conversion is performed until Matt confirms the canonical token/product specification and the required legal/provider approvals. This decision is separate from B-01/B-02 Coolify database access.
+
 ## Exact-SHA verification update — 2026-12-06
 
 - Branch `taktak/postgres-selfhosted-harness`, SHA `8ea4deec9b636c073da19bef715729ee95021612` — GitHub Actions run #254 succeeded. Build job: source/security + migration syntax checks, canonical HMAC tests and TanStack build all passed. PostgreSQL 16 disposable harness: 39 migrations applied, role tests T1–T9, read-only finance preflight and ledger reconciliation passed; negative test confirmed refusal of non-disposable database. Pilot/deployment job skipped.
