@@ -1,3 +1,9 @@
+## ADR-018 — Accord explicite de Matt pour chaque déploiement/envoi externe (2026-12-06)
+
+Une approbation globale persistante (variables GitHub `CCT_PILOT_DEPLOY_ENABLED` / `CCT_PILOT_COMPLIANCE_APPROVED`) **n'est pas** un accord ponctuel pour la publication d'un commit. Le workflow `deploy_pilot` est désormais **inconditionnellement désactivé** (`if: false && ...`) même si les variables sont activées. Il devra rester bloqué jusqu'à la mise en place, vérifiée par Matt, d'une autorisation par opération, d'un environnement protégé et de la cible LIVE réellement identifiée. L'accord sur le code n'autorise pas la mise en production, la création de service, l'achat ou le contact d'un tiers. La PR #1 reste brouillon et non fusionnée.
+
+---
+
 ## ADR-017 — Banc PostgreSQL jetable comme porte de migration (2026-12-05, Taktak)
 
 Toute migration doit s'appliquer, avec les tests adversariaux de rôles, sur un PostgreSQL 16 vierge (`scripts/postgres-selfhosted/`) avant d'être proposée pour une base réelle. Le banc reproduit volontairement le pire cas (privilèges par défaut Supabase) pour que chaque REVOKE soit explicite. La couche de compatibilité n'est **pas** un service d'identité et ne doit jamais servir en production. Le choix entre la pile Supabase auto-hébergée sur Coolify (option A) et PostgreSQL seul + serveur applicatif (option B) reste une décision de Matt ; recommandation technique : A pour le pilote, B quand le contrat TAKATAK `cct` existera.
