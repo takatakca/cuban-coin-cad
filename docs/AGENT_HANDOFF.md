@@ -1,3 +1,27 @@
+## Relève prioritaire — 2026-12-06 (GPT-6) — PR #1, LIVE et accord par opération
+
+**État GitHub vérifié au début de la relève :** `main` `7d5a9b18bbc3bdd4c9abbe6b8a0d2b2c1baaefb0`; branche de la PR nº 1 `taktak/postgres-selfhosted-harness`, SHA avant cette mise à jour : `16c62438ce2e4355f6d4eb628e0358553f4a3cd0`. **PR #1 en brouillon, non fusionnée**. Les changements de relève font avancer ce SHA : le reconsulter avant toute opération.
+
+**Réconciliation Drive :** le journal `2026-12-06.md` confirme la règle « aucun achat, aucun envoi externe sans le oui de Matt par item, LIVE seulement, PostgreSQL sur Coolify, ni WordPress ni MongoDB ». L'inventaire GitHub Drive `inventaire-github-2026-11-14.md` est historique et son statut PR/CI n'est plus actuel. Aucun fichier Drive n'a été modifié; aucune communication externe n'a été envoyée.
+
+**Fait dans cette continuation, sur la branche déjà ouverte (pas sur main) :**
+- `.github/workflows/cct-ci.yml` : `deploy_pilot.if` commence par `false &&` pour interdire **tout** déploiement automatique, même si les deux variables de publication persistantes sont actives. Une publication future nécessitera une décision de Matt sur **chaque SHA et destination LIVE**, et un nouveau changement de code approuvé. Pas de publication ni d'opération financière effectuée.
+- `tests/security-contracts.test.mjs` : tests de non-régression pour ce verrou et pour l'interdiction d'exécuter le banc de migrations sur des bases non jetables.
+- `scripts/postgres-selfhosted/apply-migrations.sh` : la base doit effectivement être nommée `cct_harness`; elle doit être vide de tables applicatives **dans tous les schémas non système**, pas seulement `public`. Le filtre exclut `pg_catalog`, `pg_toast`, `pg_temp` via `schemaname !~ '^pg_'`; un accès SSH local à une vraie base n'est plus considéré comme suffisant.
+- `.github/workflows/cct-ci.yml` : test négatif supplémentaire sur la base `postgres` pour prouver que le banc refuse une base non jetable **avant toute migration**.
+- `docs/DECISIONS.md`, `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`, `docs/DEPLOYMENT.md` : sources et contrôles de publication actualisés.
+
+**Preuves :** Actions #225 a réussi sur main, #227 sur la PR avant ces modifications, et #231 sur le verrou de déploiement et les documents ; compilation, HMAC et banc PostgreSQL 16 réussis sur ces SHA. **Ne pas extrapoler aux commits ultérieurs** : les dernières exécutions doivent être consultées après ce journal et les tests supplémentaires. Aucun SHA ni service LIVE confirmé : `https://canadatoken.ca/` et `/api/health` restent inaccessibles depuis la vérification externe. Aucun accès/mutation DB Coolify. Les 38 migrations testées en CI concernent un PostgreSQL **jetable**, pas la base réelle. Pas d'achat, aucune communication externe, aucun transfert, aucun merge ou déploiement.
+
+**Blocages réels et prochaine action exacte :**
+1. Vérifier la CI sur le SHA **final** de la branche PR #1 (tests Node, 3 HMAC, compilation et banc/épreuve négative PostgreSQL) ; corriger toute erreur réelle, sans assimiler un banc jetable à LIVE.
+2. **B-01** : Matt choisit A (pile Supabase auto-hébergée sur Coolify) ou B (PostgreSQL seul et serveur applicatif avec identité TAKATAK). Ne pas présumer son choix.
+3. **B-02** : accès au PostgreSQL Coolify EXISTANT, inventaire de ses rôles, sauvegarde réellement restaurable et autorisation spécifique avant toute mutation.
+4. Confirmer origine, santé, TLS et SHA **LIVE**, contrat PSP signé, sanctions/FINTRAC/conseil, identité TAKATAK `cct` et MFA transactionnelle. Les faux crédits bancaires, rapprochements manuels et paiements non prouvés restent fermés.
+5. **Ne pas fusionner cette PR, ne rien acheter, ne rien envoyer à un tiers et ne rien publier** sans « oui » spécifique de Matt pour chaque acte. Actualiser l'état GitHub et Drive après la décision.
+
+---
+
 ## Relève — 2026-12-05, 23 h (Taktak) — PR #1 ouverte en brouillon
 
 **Départ :** `main` `7d5a9b1`, aucune PR/issue. **CI rétablie** (run #225 vert). Branche `taktak/postgres-selfhosted-harness` → https://github.com/takatakca/cuban-coin-cad/pull/1 (ne pas fusionner sans Matt).
