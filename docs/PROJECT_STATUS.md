@@ -1,3 +1,11 @@
+## Mise à jour — 2026-12-05, 23 h (Taktak, PR #1)
+
+- `main` = `7d5a9b1`. **CI rétablie** : run #225 (`47603648607`) vert — tests de sécurité, HMAC et build ; pilote sauté (portes fermées). Le blocage « aucun runner » est levé.
+- **Premier essai réel sur PostgreSQL** : les 38 migrations (dont les 17 financières en attente) s'appliquent sans erreur sur un PostgreSQL 16 vierge avec une couche de compatibilité minimale ; 8 tests adversariaux de rôles, le preflight et la réconciliation passent. Banc : `scripts/postgres-selfhosted/`, job CI `postgres_harness`. Voir `docs/POSTGRES_COOLIFY_MIGRATION.md`.
+- **Faille trouvée et corrigée en source** (migration `20261205230000`, non appliquée) : écritures navigateur admin encore possibles sur `merchant_balances`, `payment_webhook_events` et suppression de `refunds`.
+- **Bogue corrigé** : l'outil MCP `list_marketplace_listings` lisait une table inexistante.
+- Toujours **non vérifié** : base réelle (Supabase `nndsraaxbmfqkcruxobl` ou Coolify), déploiement, PSP, légal, identité `cct`, MFA. Aucun déploiement, aucune base touchée.
+
 ## Continuation audit — 2026-12-05 (supersedes older infrastructure assumptions)
 
 - Fresh repository HEAD: `1cae5d99ad4db10f9695048521b4de9fd4ecdbe9` (also listed in the 2026-12-04 Drive repository inventory).

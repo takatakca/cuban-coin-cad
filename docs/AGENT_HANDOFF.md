@@ -1,3 +1,15 @@
+## Relève — 2026-12-05, 23 h (Taktak) — PR #1 ouverte en brouillon
+
+**Départ :** `main` `7d5a9b1`, aucune PR/issue. **CI rétablie** (run #225 vert). Branche `taktak/postgres-selfhosted-harness` → https://github.com/takatakca/cuban-coin-cad/pull/1 (ne pas fusionner sans Matt).
+
+**Fait :** banc PostgreSQL 16 (`scripts/postgres-selfhosted/`) : 38 migrations OK, tests T1–T8 OK, preflight et réconciliation PASS ; job CI `postgres_harness` ; nouvelle migration non appliquée `20261205230000` (écritures admin navigateur sur `merchant_balances`/`payment_webhook_events`, suppression `refunds`) avec preuve négative ; preflight étendu ; outil MCP `list_marketplace_listings` corrigé ; `docs/POSTGRES_COOLIFY_MIGRATION.md`.
+
+**Bloqué :** B-01 choix A/B par Matt ; B-02 accès PostgreSQL Coolify + sauvegarde testée ; portes PSP/légales/`cct`/MFA inchangées.
+
+**CI de la PR #1 :** run #226 (`47605548650`) vert — build, banc PostgreSQL 16 (38 migrations, T1–T8, preflight, réconciliation) ; pilote sauté.
+
+**Prochaine action :** après accord de Matt, fusionner ; puis, avec B-01/B-02, restaurer une copie de la base actuelle sur une base Coolify de préproduction et y rejouer le banc. — Taktak
+
 ## Successor handoff — 2026-12-05 (current instruction and verified checkpoint)
 
 **Fresh main HEAD:** `1cae5d99ad4db10f9695048521b4de9fd4ecdbe9`; the 2026-12-04 Drive inventory independently lists the same abbreviated SHA. **No open PRs or issues.** Latest observed GitHub Actions run #218 failed before any steps because no hosted runner was assigned; the pilot deployment was skipped. Do not label this a code compile failure or rerun identical zero-step attempts.

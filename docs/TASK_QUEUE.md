@@ -1,3 +1,14 @@
+## Mise à jour — 2026-12-05, 23 h (Taktak, PR #1)
+
+| Priorité | Tâche | État réel | Prochaine vérification |
+| --- | --- | --- | --- |
+| P0 | Choisir l'architecture Coolify : A (pile Supabase auto-hébergée) ou B (PostgreSQL seul + serveur) | **Bloqué : décision de Matt (B-01)** | Voir `docs/POSTGRES_COOLIFY_MIGRATION.md` § 4 |
+| P0 | Accès au PostgreSQL Coolify existant + sauvegarde restaurable testée | **Bloqué : accès (B-02)** | Restaurer une copie sur base jetable avant toute migration |
+| P0 | Appliquer les **17** migrations en attente (16 d'octobre + `20261205230000`) | Prouvé sur PostgreSQL 16 vierge ; base réelle non touchée | Rejouer sur une copie restaurée des données réelles |
+| P0 | Restaurer la CI | **Fait** : run #225 vert sur `7d5a9b1` | Vérifier la CI de la PR #1 (job `postgres_harness`) |
+| P1 | `mcp_access_logs` absent du schéma | Ouvert (géré proprement par l'UI) | Créer la table seulement si la journalisation MCP est voulue |
+| P0 | Portes PSP / légales / sanctions / identité `cct` / MFA | Inchangé — bloqué externe | — |
+
 ## Reprioritized continuation — 2026-12-05
 
 1. **P0 — Establish the mandated PostgreSQL-on-Coolify target.** Confirm the existing Coolify PostgreSQL service/database and owner-authorized access; take and verify a restorable backup before any schema work. Do not create a paid service or use an unrelated database.

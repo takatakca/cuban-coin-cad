@@ -1,3 +1,7 @@
+## Banc PostgreSQL auto-hébergé — 2026-12-05 (Taktak, PR #1)
+
+Avant toute bascule vers Coolify, `scripts/postgres-selfhosted/apply-migrations.sh` doit passer sur une base **jetable** (il refuse les autres). Il tourne en CI (`postgres_harness`) et le pilote en dépend. La base Coolify doit satisfaire les exigences C-01…C-06 de `docs/POSTGRES_COOLIFY_MIGRATION.md` (rôles, schéma `auth`, `search_path` avec `extensions`, pas de privilèges par défaut larges, passerelle qui pose `request.jwt.claims`, sauvegarde testée). Aucun déploiement effectué.
+
 ## Owner-directed deployment target update — 2026-12-05
 
 The current deployment target is **self-hosted PostgreSQL on Coolify**. MongoDB is prohibited. This owner instruction supersedes historical suggestions in this guide that assumed Supabase-hosted database services or Cloudflare as the production destination. The repository has NOT yet been migrated: source still contains Supabase client integration and the checked-in workflow targets Cloudflare Workers. Treat this as a blocking architecture gap.
