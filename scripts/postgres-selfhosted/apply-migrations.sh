@@ -35,7 +35,7 @@ if [ "$db_name" != "cct_harness" ]; then
   exit 3
 fi
 
-existing=$("${PSQL[@]}" -tAc "select count(*) from pg_catalog.pg_tables where schemaname not in ('pg_catalog','information_schema')")
+existing=$("${PSQL[@]}" -tAc "select count(*) from pg_catalog.pg_tables where schemaname !~ '^pg_' and schemaname <> 'information_schema'")
 if [ "$existing" != "0" ]; then
   echo "REFUS : la base contient déjà $existing table(s) applicative(s) — base non vierge." >&2
   exit 3
