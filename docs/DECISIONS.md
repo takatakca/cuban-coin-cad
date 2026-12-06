@@ -1,3 +1,7 @@
+## ADR-016 — Owner-directed database and hosting target (2026-12-05)
+
+The current required backend database is **PostgreSQL self-hosted on Coolify**; MongoDB is prohibited. This instruction supersedes earlier recommendations that assumed Supabase-hosted PostgreSQL and Cloudflare Workers deployment. The existing source still uses Supabase client/auth integration and a Cloudflare-oriented server build, so the target migration is NOT complete. No direct database connection, migration, deployment or secret change is authorized by this record. First confirm the existing Coolify PostgreSQL service, exact database, owner-approved access, backup/restore, identity/auth contract and provider architecture. Preserve ledger/audit history. Never infer that a Supabase migration can be applied unchanged to the new target. Production finance remains blocked by provider-native signature verification and regulatory/PSP/sanctions approval.
+
 # Canada Coin Token — Architecture decision record
 
 Decision dates: 2026-10-14. These are source-level product decisions,
