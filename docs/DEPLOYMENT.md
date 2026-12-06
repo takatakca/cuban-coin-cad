@@ -1,3 +1,9 @@
+## Verrouillage des déploiements — 2026-12-06
+
+**Aucun déploiement automatique n'est autorisé**. Le travail CI (compilation, tests HMAC, PostgreSQL 16 jetable) peut être exécuté, mais il ne prouve pas l'état LIVE. Le job `deploy_pilot` garde ses instructions historiques uniquement pour documentation : sa condition commence par `false &&`, et ne peut pas être activé avec les seules variables persistantes. Une activation future nécessitera l'**oui explicite de Matt pour le commit et la cible spécifiques**, un mécanisme vérifiable d'approbation par opération, la destination PostgreSQL/Coolify confirmée, et les validations PSP/juridiques. La branche `main` et `canadatoken.ca` ne doivent pas être publiées en conséquence d'un push ordinaire. Aucun achat, email, transfert bancaire, règlement, mutation de la base réelle ou déploiement n'a été effectué pendant cette étape.
+
+---
+
 ## Banc PostgreSQL auto-hébergé — 2026-12-05 (Taktak, PR #1)
 
 Avant toute bascule vers Coolify, `scripts/postgres-selfhosted/apply-migrations.sh` doit passer sur une base **jetable** (il refuse les autres). Il tourne en CI (`postgres_harness`) et le pilote en dépend. La base Coolify doit satisfaire les exigences C-01…C-06 de `docs/POSTGRES_COOLIFY_MIGRATION.md` (rôles, schéma `auth`, `search_path` avec `extensions`, pas de privilèges par défaut larges, passerelle qui pose `request.jwt.claims`, sauvegarde testée). Aucun déploiement effectué.
