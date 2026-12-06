@@ -1,3 +1,9 @@
+## Owner-directed deployment target update — 2026-12-05
+
+The current deployment target is **self-hosted PostgreSQL on Coolify**. MongoDB is prohibited. This owner instruction supersedes historical suggestions in this guide that assumed Supabase-hosted database services or Cloudflare as the production destination. The repository has NOT yet been migrated: source still contains Supabase client integration and the checked-in workflow targets Cloudflare Workers. Treat this as a blocking architecture gap.
+
+Before deployment: confirm the existing Coolify PostgreSQL service and database with the owner; verify backup and restore; inventory auth/RLS/RPC/storage dependencies; implement the approved PostgreSQL-backed server/auth adapter; port and review migrations without losing ledger/audit history; run exact-HEAD CI, authenticated/anonymous role tests, financial preflight and ledger reconciliation. Do not point the app at an unrelated database, create a paid resource, run old migrations against an unverified target, or switch production DNS. Payment/provider/legal approval remains mandatory. No production deploy was verified on 2026-12-05.
+
 # Deployment Guide — Canada Coin Token
 
 Source control is GitHub. The current TanStack Start/Vite configuration
