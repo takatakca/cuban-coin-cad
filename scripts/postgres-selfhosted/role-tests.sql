@@ -224,4 +224,43 @@ BEGIN
   RAISE NOTICE 'T8 OK : aucune écriture directe anon/authenticated sur 7 tables financières';
 END $$;
 
+
+-- ---------- T9 : conditions publiques seulement après approbation ----------
+SAVEPOINT t9;
+UPDATE public.merchants SET status = 'approved'
+ WHERE id = '00000000-0000-4000-8000-0000000000e1';
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}', true);
+INSERT INTO public.merchant_fulfillment_profiles
+  (merchant_id, minimum_order_amount, delivery_fee_amount, fulfillment_modes,
+   service_regions, estimated_fulfillment)
+VALUES
+  ('00000000-0000-4000-8000-0000000000e1', 25, 3.50,
+   ARRAY['pickup','delivery'], ARRAY['Havana','Cienfuegos'], '1–2 business days');
+SELECT set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}', true);
+UPDATE public.merchant_fulfillment_profiles SET delivery_fee_amount = 0
+ WHERE merchant_id = '00000000-0000-4000-8000-0000000000e1';
+RESET ROLE;
+DO $$
+BEGIN
+  IF (SELECT delivery_fee_amount FROM public.merchant_fulfillment_profiles
+       WHERE merchant_id = '00000000-0000-4000-8000-0000000000e1') <> 3.50 THEN
+    RAISE EXCEPTION 'T9 ÉCHEC : un non-propriétaire a modifié les conditions';
+  END IF;
+END $$;
+SET LOCAL ROLE anon;
+SELECT set_config('request.jwt.claims', '{"role":"anon"}', true);
+DO $$
+BEGIN
+  IF (SELECT count(*) FROM public.merchant_fulfillment_profiles
+       WHERE merchant_id = '00000000-0000-4000-8000-0000000000e1') <> 1 THEN
+    RAISE EXCEPTION 'T9 ÉCHEC : les conditions du commerçant approuvé ne sont pas publiques';
+  END IF;
+  RAISE NOTICE 'T9 OK : conditions visibles pour public, écriture propriétaire seulement';
+END $$;
+RESET ROLE;
+ROLLBACK TO SAVEPOINT t9;
+
 ROLLBACK;
