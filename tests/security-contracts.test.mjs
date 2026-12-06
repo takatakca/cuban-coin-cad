@@ -373,3 +373,15 @@ test("external deployment stays disabled until Matt approves that specific LIVE 
   assert.match(deployJob, /github\.ref == 'refs\/heads\/main'/);
   assert.match(deployJob, /CCT_PILOT_COMPLIANCE_APPROVED == 'true'/);
 });
+
+test("disposable PostgreSQL harness refuses real database names and existing schemas", () => {
+  const script = read("scripts/postgres-selfhosted/apply-migrations.sh");
+  const workflow = read(".github/workflows/cct-ci.yml");
+  assert.match(script, /db_name=\$\(/);
+  assert.match(script, /if \[ "\$db_name" != "cct_harness" \]/);
+  assert.match(script, /pg_catalog\.pg_tables where schemaname not in/);
+  assert.match(script, /'pg_catalog','information_schema'/);
+  assert.match(workflow, /Prove harness refuses non-disposable PostgreSQL databases/);
+  assert.match(workflow, /postgresql:\/\/postgres:postgres@localhost:5432\/postgres/);
+  assert.match(workflow, /Unsafe: migration harness accepted a non-disposable database/);
+});
