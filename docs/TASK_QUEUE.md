@@ -1,3 +1,14 @@
+## Reprioritized continuation — 2026-12-05
+
+1. **P0 — Establish the mandated PostgreSQL-on-Coolify target.** Confirm the existing Coolify PostgreSQL service/database and owner-authorized access; take and verify a restorable backup before any schema work. Do not create a paid service or use an unrelated database.
+2. **P0 — Reconcile architecture before migrations.** Current code is Supabase-client/Cloudflare-oriented; current owner instruction requires self-hosted PostgreSQL on Coolify. Map every Supabase Auth, RLS, RPC, storage and migration dependency to the approved PostgreSQL runtime/identity contract. Do not run the 16 pending October migrations against an unconfirmed target.
+3. **P0 — Restore CI runner allocation.** Latest observed run #218 failed before steps with no runner; get a successful exact-HEAD build/security/HMAC suite before deployment. Do not repeat identical zero-step failures.
+4. **P0 — Provider and legal gates.** Obtain the authorized PSP contract/native signature mechanism and documented Canada–Cuba/FINTRAC/sanctions/legal approvals. Until then, no live payment, deposit credit, payout, redemption or public trading.
+5. **P1 — TAKATAK identity and transaction-bound MFA.** Implement only through the approved `cct` source/entitlement contract and server-verified transaction-bound step-up.
+6. **P1 — Production evidence.** Identify approved host/domain, verify TLS and exact release SHA, database preflight, ledger reconciliation, role/RLS adversarial tests and a rollback plan before any explicitly approved pilot.
+
+Audit facts: HEAD `1cae5d99ad4db10f9695048521b4de9fd4ecdbe9`; no open PRs/issues; no deployment/database mutation performed on 2026-12-05.
+
 # Canada Coin Token — priority task queue
 
 Keep tasks factual and update their state when the actual GitHub/database
