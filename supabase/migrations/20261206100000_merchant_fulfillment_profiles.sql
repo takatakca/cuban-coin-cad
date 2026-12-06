@@ -79,3 +79,12 @@ CREATE TRIGGER trg_merchant_fulfillment_updated_at
 
 COMMENT ON TABLE public.merchant_fulfillment_profiles IS
   'Public fulfilment terms for approved marketplace merchants; informational only, not a settlement or payment instruction.';
+
+DROP POLICY IF EXISTS "Merchant owner can view own fulfillment profile" ON public.merchant_fulfillment_profiles;
+CREATE POLICY "Merchant owner can view own fulfillment profile"
+  ON public.merchant_fulfillment_profiles FOR SELECT TO authenticated
+  USING (EXISTS (
+    SELECT 1 FROM public.merchants m
+    WHERE m.id = merchant_fulfillment_profiles.merchant_id
+      AND m.owner_user_id = auth.uid()
+  ));
