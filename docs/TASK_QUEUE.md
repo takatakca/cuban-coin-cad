@@ -1,3 +1,12 @@
+## Competitive product additions — 2026-12-06
+
+- **Implemented on this branch:** merchant fulfillment profile (minimum order, delivery fee, fulfillment modes, service regions, estimated timing), owner-only maintenance, approved-merchant-only public display. Migration: `20261206100000_merchant_fulfillment_profiles.sql`; role regression T9 and source contract regression added. Not applied to production.
+- **P1:** provider-backed gift cards and Cuban mobile/internet top-ups; requires signed supplier contract, supported-country catalogue, signed callbacks, idempotency and legal clearance.
+- **P1:** auditable order fulfillment status timeline and customer notifications; status transitions must not be inferred from payment.
+- **P2:** expiring merchant payment-request links using the same trusted checkout RPC; never direct wallet credit.
+- **P2:** immutable pre-payment FX/fee quote receipt.
+- Full single-competitor analysis: `docs/COMPETITOR_GAP_ANALYSIS.md`.
+
 ## 2026-12-06 — priorité LIVE / accord par opération
 
 | Priorité | Contrôle | État vérifié | Prochain acte |
