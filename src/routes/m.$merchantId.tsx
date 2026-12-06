@@ -70,6 +70,11 @@ function MerchantStorefront() {
           .eq("merchant_id", merchantId)
           .eq("active", true)
           .order("created_at", { ascending: false }),
+        supabase
+          .from("merchant_fulfillment_profiles")
+          .select("minimum_order_amount,delivery_fee_amount,fulfillment_modes,service_regions,estimated_fulfillment")
+          .eq("merchant_id", merchantId)
+          .maybeSingle(),
       ]);
       setMerchant(m.data as unknown as Merchant | null);
       setProducts((p.data as unknown as Product[]) ?? []);
