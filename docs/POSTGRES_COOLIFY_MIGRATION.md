@@ -1,3 +1,8 @@
+## Post-merge status — 2026-12-06
+
+PR #1 has been merged into `main` as `c4b69d0358b8a3321fe27af65bd836b877cae246`. The branch contains 39 migrations and T1–T9; exact PR CI #259 passed the PostgreSQL 16 disposable harness and app build. This still does not migrate or prove the real Coolify database. B-01 and B-02 remain owner gates; no deployment was made.
+
+
 ## Mise à jour — 2026-12-06 (après ajout marketplace)
 
 - La branche PR #1 contient maintenant **39 migrations**, dont `20261206100000_merchant_fulfillment_profiles.sql` (conditions de livraison/commerçant). Le banc CI PostgreSQL 16 a réussi sur le SHA code `8ea4deec9b636c073da19ef12b37b4a353c60911`, run #254 : migrations, rôles T1–T9, preflight, réconciliation et refus d'une base non jetable.
