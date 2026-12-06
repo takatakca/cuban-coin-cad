@@ -1,3 +1,7 @@
+## ADR-039 — Aucune revendication financière publique non vérifiée (2026-12-06, Taktak)
+
+Aucune page publique liée à CCT/CCPT ne doit afficher de prix, capitalisation, volume, nombre de détenteurs, rendement, staking ou bouton d'achat tant que les portes PSP / réglementaires ne sont pas franchies. La page d'attente `deploy/holding-page/` est la seule surface publique conforme proposée ; un test CI (`tests/holding-page.test.mjs`) empêche d'y réintroduire ces éléments. Sa publication reste une décision de Matt (B-03).
+
 ## ADR-019 — Merchant fulfillment terms are informational and owner-controlled (2026-12-06)
 
 CCT adds a separate `merchant_fulfillment_profiles` table for minimum order, delivery fee, fulfillment modes, service regions and estimated fulfillment. Public SELECT is limited to approved merchants; authenticated merchant owners may read and update only their own profile; anon users have no write access. These fields are informational, use the merchant's CCT/CCPT denomination in the UI, and must never trigger wallet credit, payout or a delivery-complete status. Migration and UI are on PR #1 only until reviewed/merged and deployed with the approved Coolify architecture.
