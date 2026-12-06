@@ -1,3 +1,10 @@
+## Post-merge status — 2026-12-06
+
+- PR #1 merged to `main`: `c4b69d0358b8a3321fe27af65bd836b877cae246`. Main now contains 39 migrations, direct financial-write revocation, PostgreSQL 16 disposable harness, merchant fulfillment transparency, MCP marketplace fix and TropiPay gap review.
+- Exact PR-head CI run #259 passed build, HMAC/security, all 39 migrations on disposable PostgreSQL 16, role tests T1–T9, read-only finance preflight, ledger reconciliation and non-disposable database refusal. Deployment job skipped. Main push CI run #260 is running at the time of this note.
+- Merge is source-code completion only. No Coolify production database, provider, live payments, domain or deployment has been verified or changed. B-01/B-02 and financial/legal/identity/token scope gates remain open.
+
+
 ## Verified exact-SHA CI — 2026-12-06
 
 - PR #1 branch SHA `8ea4deec9b636c073da19bef715729ee95021612`: GitHub Actions run #254 **success**. Verified build job (security/migration syntax checks, webhook HMAC tests, TanStack build) and PostgreSQL 16 disposable harness (all 39 migrations, role tests including T9, finance preflight and ledger reconciliation); negative test rejects non-disposable database. Deployment job remains skipped by design. This is CI evidence on a disposable database, **not** a Coolify production database migration or LIVE deployment.
