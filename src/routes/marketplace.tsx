@@ -8,6 +8,7 @@ import { useAuth } from "@/lib/auth";
 import { formatToken } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { BadgeCheck, MapPin, Search, Store } from "lucide-react";
+import { MARKETPLACE_CATEGORIES, categoryOf } from "@/lib/marketplace-category";
 
 export const Route = createFileRoute("/marketplace")({
   validateSearch: (s: Record<string, unknown>) => ({ q: typeof s.q === "string" && s.q ? s.q : undefined }),
@@ -41,17 +42,7 @@ interface Product {
   };
 }
 
-const CATEGORIES = ["All", "Food", "Services", "Travel", "Retail", "Experiences"] as const;
-
-function categoryOf(type: string | null) {
-  const t = (type ?? "").toLowerCase();
-  if (/food|restaurant|grocer|cafe|bakery/.test(t)) return "Food";
-  if (/travel|tour|transport|taxi/.test(t)) return "Travel";
-  if (/experience|event|culture/.test(t)) return "Experiences";
-  if (/retail|shop|store|market/.test(t)) return "Retail";
-  if (t) return "Services";
-  return "Services";
-}
+const CATEGORIES = MARKETPLACE_CATEGORIES;
 
 function Marketplace() {
   const { q: initialQ } = Route.useSearch();

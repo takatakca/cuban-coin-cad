@@ -3,6 +3,8 @@ name: CCT GitHub build and guarded pilot deployment
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -32,9 +34,32 @@ jobs:
           VITE_CCT_RELEASE_SHA: ${{ github.sha }}
         run: bun run build
 
+  postgres_harness:
+    name: Apply all migrations on disposable PostgreSQL 16 + role tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: cct_harness
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Migrations, adversarial role tests, finance preflight, ledger reconciliation
+        env:
+          PGURL: postgresql://postgres:postgres@localhost:5432/cct_harness
+        run: scripts/postgres-selfhosted/apply-migrations.sh
+
   deploy_pilot:
     name: Deploy gated Cloudflare pilot
-    needs: build
+    needs: [build, postgres_harness]
     runs-on: ubuntu-latest
     environment: cct-pilot
     if: >-

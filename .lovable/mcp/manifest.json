@@ -26,7 +26,8 @@
           "properties": {
             "category": {
               "type": "string",
-              "description": "Optional category slug to filter by."
+              "enum": ["Food", "Services", "Travel", "Retail", "Experiences"],
+              "description": "Optional category (same classification as the /marketplace page)."
             },
             "search": {
               "type": "string",

@@ -165,6 +165,19 @@ BEGIN
     RAISE EXCEPTION 'Untrusted users can forge orders, balances, deposits or ledger entries';
   END IF;
 
+  -- 2026-12-05 (Taktak) : 20261205230000_close_direct_financial_table_writes.sql
+  IF has_table_privilege('authenticated','public.merchant_balances','INSERT')
+     OR has_table_privilege('authenticated','public.merchant_balances','UPDATE')
+     OR has_table_privilege('authenticated','public.merchant_balances','DELETE')
+     OR has_table_privilege('authenticated','public.payment_webhook_events','INSERT')
+     OR has_table_privilege('authenticated','public.payment_webhook_events','UPDATE')
+     OR has_table_privilege('authenticated','public.payment_webhook_events','DELETE')
+     OR has_table_privilege('authenticated','public.refunds','DELETE')
+     OR has_table_privilege('anon','public.merchant_balances','UPDATE')
+     OR has_table_privilege('anon','public.payment_webhook_events','INSERT') THEN
+    RAISE EXCEPTION 'Browser sessions (even admin) can edit merchant balances, payment events or delete refunds';
+  END IF;
+
   IF has_table_privilege('authenticated','public.refunds','INSERT')
      OR has_column_privilege('authenticated','public.refunds','amount','UPDATE')
      OR has_column_privilege('authenticated','public.refunds','status','UPDATE') THEN
