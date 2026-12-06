@@ -227,6 +227,7 @@ END $$;
 
 -- ---------- T9 : conditions publiques seulement après approbation ----------
 SAVEPOINT t9;
+SELECT set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000c","role":"authenticated"}', true);
 UPDATE public.merchants SET status = 'approved'
  WHERE id = '00000000-0000-4000-8000-0000000000e1';
 SET LOCAL ROLE authenticated;
