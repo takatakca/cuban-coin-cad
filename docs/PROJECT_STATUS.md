@@ -1,3 +1,7 @@
+## Competitive improvement — 2026-12-06 (branch PR #1 only)
+
+A single direct competitor was reviewed: TropiPay. Its public marketplace highlights merchant delivery minimums, service regions, delivery windows and fees. CCT now has a source implementation on the existing PostgreSQL migration branch: `merchant_fulfillment_profiles` stores minimum order, delivery fee, fulfillment modes, service regions and estimated timing; merchant owners maintain their own terms; public storefronts display terms only for approved merchants. Source migration `20261206100000_merchant_fulfillment_profiles.sql`, merchant dashboard/storefront, and security regression T9 added. **Not merged, not applied to a real database, not deployed.** Provider-backed gift cards/top-ups, order status timeline, payment request links and immutable FX receipts are recorded in TASK_QUEUE, not falsely claimed as delivered. See `docs/COMPETITOR_GAP_ANALYSIS.md`.
+
 ## Vérification du 6 décembre 2026 — GitHub + Drive
 
 - GitHub : `main` = `7d5a9b18bbc3bdd4c9abbe6b8a0d2b2c1baaefb0`; PR #1 brouillon (`taktak/postgres-selfhosted-harness`). Les Actions #225 (main) et #227 (PR) sont vertes ; dans #227, build et banc PostgreSQL 16 réussis, **déploiement ignoré**.
