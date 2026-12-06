@@ -25,9 +25,19 @@ esac
 
 PSQL=(psql "$PGURL" -X -q -v ON_ERROR_STOP=1 --no-psqlrc)
 
-existing=$("${PSQL[@]}" -tAc "select count(*) from pg_tables where schemaname='public'")
+# A localhost hostname alone is not proof of an isolated database:
+# it can also be an SSH/port-forward into a production Coolify service.
+# Insist on the CI-specific database name AND zero pre-existing user tables
+# in ALL application schemas, not only public.
+db_name=$("${PSQL[@]}" -tAc "select current_database()")
+if [ "$db_name" != "cct_harness" ]; then
+  echo "REFUS : seules les bases jetables nommées cct_harness sont permises (actuelle : $db_name)." >&2
+  exit 3
+fi
+
+existing=$("${PSQL[@]}" -tAc "select count(*) from pg_catalog.pg_tables where schemaname not in ('pg_catalog','information_schema')")
 if [ "$existing" != "0" ]; then
-  echo "REFUS : la base contient déjà $existing table(s) dans public — base non vierge." >&2
+  echo "REFUS : la base contient déjà $existing table(s) applicative(s) — base non vierge." >&2
   exit 3
 fi
 
