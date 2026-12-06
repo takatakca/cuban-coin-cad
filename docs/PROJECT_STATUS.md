@@ -1,3 +1,31 @@
+## Verified exact-SHA CI — 2026-12-06
+
+- PR #1 branch SHA `8ea4deec9b636c073da19bef715729ee95021612`: GitHub Actions run #254 **success**. Verified build job (security/migration syntax checks, webhook HMAC tests, TanStack build) and PostgreSQL 16 disposable harness (all 39 migrations, role tests including T9, finance preflight and ledger reconciliation); negative test rejects non-disposable database. Deployment job remains skipped by design. This is CI evidence on a disposable database, **not** a Coolify production database migration or LIVE deployment.
+- PR #1 remains draft/open and unmerged. `main` remains `7d5a9b18bbc3bdd4c9abbe6b8a0d2b2c1baaefb0`. No real database, provider, payment, mainnet or public domain was verified.
+
+## Competitive improvement — 2026-12-06 (branch PR #1 only)
+
+A single direct competitor was reviewed: TropiPay. Its public marketplace highlights merchant delivery minimums, service regions, delivery windows and fees. CCT now has a source implementation on the existing PostgreSQL migration branch: `merchant_fulfillment_profiles` stores minimum order, delivery fee, fulfillment modes, service regions and estimated timing; merchant owners maintain their own terms; public storefronts display terms only for approved merchants. Source migration `20261206100000_merchant_fulfillment_profiles.sql`, merchant dashboard/storefront, and security regression T9 added. **Not merged, not applied to a real database, not deployed.** Provider-backed gift cards/top-ups, order status timeline, payment request links and immutable FX receipts are recorded in TASK_QUEUE, not falsely claimed as delivered. See `docs/COMPETITOR_GAP_ANALYSIS.md`.
+
+## Vérification du 6 décembre 2026 — GitHub + Drive
+
+- GitHub : `main` = `7d5a9b18bbc3bdd4c9abbe6b8a0d2b2c1baaefb0`; PR #1 brouillon (`taktak/postgres-selfhosted-harness`). Les Actions #225 (main) et #227 (PR) sont vertes ; dans #227, build et banc PostgreSQL 16 réussis, **déploiement ignoré**.
+- Drive : note quotidienne `2026-12-06.md` consultée : règle permanente du propriétaire « aucun achat, aucun envoi externe sans le oui de Matt par item, LIVE seulement, PostgreSQL sur Coolify, sans WordPress/MongoDB ». Ancien inventaire GitHub du 14 novembre dépassé par la PR actuelle.
+- Vérification du site `https://canadatoken.ca/` et de `/api/health` : accès externe non concluants, aucun SHA LIVE vérifié. Le banc PostgreSQL jetable ne constitue **pas** un test de la base LIVE Coolify.
+- Nouvelle garde de sécurité en PR #1 : aucun déploiement possible depuis un simple push ou une variable persistante. `deploy_pilot` = `false && ...` jusqu'à validation **de chaque publication** par Matt. Aucun achat, aucune migration sur base réelle, aucune émission de paiement ou envoi à un tiers.
+
+B-01 (choix de la pile PostgreSQL/Coolify A/B), B-02 (service et sauvegarde restaurable) et les validations PSP/réglementaires demeurent bloquants. Aucune fusion ou bascule n'est autorisée par ce contrôle.
+
+---
+
+## Mise à jour — 2026-12-05, 23 h (Taktak, PR #1)
+
+- `main` = `7d5a9b1`. **CI rétablie** : run #225 (`47603648607`) vert — tests de sécurité, HMAC et build ; pilote sauté (portes fermées). Le blocage « aucun runner » est levé.
+- **Premier essai réel sur PostgreSQL** : les 38 migrations (dont les 17 financières en attente) s'appliquent sans erreur sur un PostgreSQL 16 vierge avec une couche de compatibilité minimale ; 8 tests adversariaux de rôles, le preflight et la réconciliation passent. Banc : `scripts/postgres-selfhosted/`, job CI `postgres_harness`. Voir `docs/POSTGRES_COOLIFY_MIGRATION.md`.
+- **Faille trouvée et corrigée en source** (migration `20261205230000`, non appliquée) : écritures navigateur admin encore possibles sur `merchant_balances`, `payment_webhook_events` et suppression de `refunds`.
+- **Bogue corrigé** : l'outil MCP `list_marketplace_listings` lisait une table inexistante.
+- Toujours **non vérifié** : base réelle (Supabase `nndsraaxbmfqkcruxobl` ou Coolify), déploiement, PSP, légal, identité `cct`, MFA. Aucun déploiement, aucune base touchée.
+
 ## Continuation audit — 2026-12-05 (supersedes older infrastructure assumptions)
 
 - Fresh repository HEAD: `1cae5d99ad4db10f9695048521b4de9fd4ecdbe9` (also listed in the 2026-12-04 Drive repository inventory).

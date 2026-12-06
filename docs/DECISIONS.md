@@ -1,3 +1,17 @@
+## ADR-019 — Merchant fulfillment terms are informational and owner-controlled (2026-12-06)
+
+CCT adds a separate `merchant_fulfillment_profiles` table for minimum order, delivery fee, fulfillment modes, service regions and estimated fulfillment. Public SELECT is limited to approved merchants; authenticated merchant owners may read and update only their own profile; anon users have no write access. These fields are informational, use the merchant's CCT/CCPT denomination in the UI, and must never trigger wallet credit, payout or a delivery-complete status. Migration and UI are on PR #1 only until reviewed/merged and deployed with the approved Coolify architecture.
+
+## ADR-018 — Accord explicite de Matt pour chaque déploiement/envoi externe (2026-12-06)
+
+Une approbation globale persistante (variables GitHub `CCT_PILOT_DEPLOY_ENABLED` / `CCT_PILOT_COMPLIANCE_APPROVED`) **n'est pas** un accord ponctuel pour la publication d'un commit. Le workflow `deploy_pilot` est désormais **inconditionnellement désactivé** (`if: false && ...`) même si les variables sont activées. Il devra rester bloqué jusqu'à la mise en place, vérifiée par Matt, d'une autorisation par opération, d'un environnement protégé et de la cible LIVE réellement identifiée. L'accord sur le code n'autorise pas la mise en production, la création de service, l'achat ou le contact d'un tiers. La PR #1 reste brouillon et non fusionnée.
+
+---
+
+## ADR-017 — Banc PostgreSQL jetable comme porte de migration (2026-12-05, Taktak)
+
+Toute migration doit s'appliquer, avec les tests adversariaux de rôles, sur un PostgreSQL 16 vierge (`scripts/postgres-selfhosted/`) avant d'être proposée pour une base réelle. Le banc reproduit volontairement le pire cas (privilèges par défaut Supabase) pour que chaque REVOKE soit explicite. La couche de compatibilité n'est **pas** un service d'identité et ne doit jamais servir en production. Le choix entre la pile Supabase auto-hébergée sur Coolify (option A) et PostgreSQL seul + serveur applicatif (option B) reste une décision de Matt ; recommandation technique : A pour le pilote, B quand le contrat TAKATAK `cct` existera.
+
 ## ADR-016 — Owner-directed database and hosting target (2026-12-05)
 
 The current required backend database is **PostgreSQL self-hosted on Coolify**; MongoDB is prohibited. This instruction supersedes earlier recommendations that assumed Supabase-hosted PostgreSQL and Cloudflare Workers deployment. The existing source still uses Supabase client/auth integration and a Cloudflare-oriented server build, so the target migration is NOT complete. No direct database connection, migration, deployment or secret change is authorized by this record. First confirm the existing Coolify PostgreSQL service, exact database, owner-approved access, backup/restore, identity/auth contract and provider architecture. Preserve ledger/audit history. Never infer that a Supabase migration can be applied unchanged to the new target. Production finance remains blocked by provider-native signature verification and regulatory/PSP/sanctions approval.

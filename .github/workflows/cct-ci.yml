@@ -3,6 +3,8 @@ name: CCT GitHub build and guarded pilot deployment
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -32,12 +34,52 @@ jobs:
           VITE_CCT_RELEASE_SHA: ${{ github.sha }}
         run: bun run build
 
+  postgres_harness:
+    name: Apply all migrations on disposable PostgreSQL 16 + role tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: cct_harness
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Migrations, adversarial role tests, finance preflight, ledger reconciliation
+        env:
+          PGURL: postgresql://postgres:postgres@localhost:5432/cct_harness
+        run: scripts/postgres-selfhosted/apply-migrations.sh
+      - name: Prove harness refuses non-disposable PostgreSQL databases
+        env:
+          PGURL: postgresql://postgres:postgres@localhost:5432/postgres
+        run: |
+          if scripts/postgres-selfhosted/apply-migrations.sh > "$RUNNER_TEMP/cct-harness-denied.txt" 2>&1; then
+            echo "Unsafe: migration harness accepted a non-disposable database"
+            exit 1
+          fi
+          grep -q 'seules les bases jetables nommées cct_harness' "$RUNNER_TEMP/cct-harness-denied.txt"
+
   deploy_pilot:
     name: Deploy gated Cloudflare pilot
-    needs: build
+    needs: [build, postgres_harness]
     runs-on: ubuntu-latest
     environment: cct-pilot
+    # SAFETY 2026-12-06: Matt's explicit YES is required for EACH
+    # external send/deployment. Repository variables alone are persistent
+    # flags and cannot prove per-release owner approval. Leave this job
+    # unconditionally disabled until a separately reviewed release commit
+    # configures verifiable per-item approval and the real LIVE target.
+    # CI/build and disposable-PostgreSQL tests remain runnable.
     if: >-
+      false &&
+      github.event_name == 'workflow_dispatch' &&
       github.ref == 'refs/heads/main' &&
       vars.CCT_PILOT_DEPLOY_ENABLED == 'true' &&
       vars.CCT_PILOT_COMPLIANCE_APPROVED == 'true'

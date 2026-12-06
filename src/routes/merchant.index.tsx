@@ -33,6 +33,11 @@ function MerchantDashboard() {
   const [desc, setDesc] = useState("");
   const [imageUrl, setImageUrl] = useState("");
   const [solWallet, setSolWallet] = useState("");
+  const [minimumOrder, setMinimumOrder] = useState("0");
+  const [deliveryFee, setDeliveryFee] = useState("0");
+  const [fulfillmentModes, setFulfillmentModes] = useState("pickup, delivery");
+  const [serviceRegions, setServiceRegions] = useState("");
+  const [fulfillmentWindow, setFulfillmentWindow] = useState("");
 
   async function saveSolWallet() {
     if (!merchant) return;
@@ -50,6 +55,12 @@ function MerchantDashboard() {
     setMerchant(m);
     if (m) {
       setSolWallet(m.solana_wallet_address ?? "");
+      const { data: fp } = await supabase.from("merchant_fulfillment_profiles").select("*").eq("merchant_id", m.id).maybeSingle();
+      setMinimumOrder(String(fp?.minimum_order_amount ?? 0));
+      setDeliveryFee(String(fp?.delivery_fee_amount ?? 0));
+      setFulfillmentModes((fp?.fulfillment_modes ?? ["pickup", "delivery"]).join(", "));
+      setServiceRegions((fp?.service_regions ?? []).join("\n"));
+      setFulfillmentWindow(fp?.estimated_fulfillment ?? "");
       const { data: p } = await supabase.from("products").select("*").eq("merchant_id", m.id).order("created_at", { ascending: false });
       setProducts(p ?? []);
       const { data: o } = await supabase.from("orders").select("*").eq("merchant_id", m.id).order("created_at", { ascending: false }).limit(20);
@@ -78,6 +89,27 @@ function MerchantDashboard() {
     }
     toast.success("Product added");
     setTitle(""); setPrice(""); setDesc(""); setImageUrl("");
+    load();
+  }
+
+  async function saveFulfillment(e: React.FormEvent) {
+    e.preventDefault();
+    if (!merchant) return;
+    const min = Number(minimumOrder);
+    const fee = Number(deliveryFee);
+    const modes = [...new Set(fulfillmentModes.split(",").map((x) => x.trim().toLowerCase()).filter(Boolean))];
+    const regions = [...new Set(serviceRegions.split("\n").map((x) => x.trim()).filter(Boolean))];
+    const allowed = new Set(["pickup", "delivery", "onsite", "digital"]);
+    if (!Number.isFinite(min) || min < 0 || !Number.isFinite(fee) || fee < 0 || modes.length < 1 || modes.length > 4 || modes.some((x) => !allowed.has(x)) || regions.length > 20 || regions.some((x) => x.length > 80) || fulfillmentWindow.length > 160) {
+      toast.error("Check amounts, fulfillment modes and service regions");
+      return;
+    }
+    const { error } = await supabase.from("merchant_fulfillment_profiles").upsert({
+      merchant_id: merchant.id, minimum_order_amount: min, delivery_fee_amount: fee,
+      fulfillment_modes: modes, service_regions: regions, estimated_fulfillment: fulfillmentWindow.trim() || null,
+    }, { onConflict: "merchant_id" });
+    if (error) return toast.error(error.message);
+    toast.success("Store policies saved");
     load();
   }
 

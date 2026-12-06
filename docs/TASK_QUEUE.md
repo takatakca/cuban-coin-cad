@@ -1,3 +1,39 @@
+## P0 — Resolve product/token identity mismatch from source documents (2026-12-06)
+
+Drive's legacy CubaCoin specification names a Solana token **CUBA**, 9 decimals, 1,000,000,000 initial supply, with payment/exchange/loyalty use cases. Current GitHub README and ADRs define **CCT + CCPT** as approved-merchant closed-loop balances, with fixed CAD/USD/EUR conversion ratios and Solana devnet only. These are materially different product/token contracts. Do not mint, deploy mainnet, create liquidity, or silently rename/convert balances. Matt must confirm the canonical product scope, token symbols/supply/decimals, custody model and legal pathway before a live chain action.
+
+## Competitive product additions — 2026-12-06
+
+- **Implemented on this branch:** merchant fulfillment profile (minimum order, delivery fee, fulfillment modes, service regions, estimated timing), owner-only maintenance, approved-merchant-only public display. Migration: `20261206100000_merchant_fulfillment_profiles.sql`; role regression T9 and source contract regression added. Not applied to production.
+- **P1:** provider-backed gift cards and Cuban mobile/internet top-ups; requires signed supplier contract, supported-country catalogue, signed callbacks, idempotency and legal clearance.
+- **P1:** auditable order fulfillment status timeline and customer notifications; status transitions must not be inferred from payment.
+- **P2:** expiring merchant payment-request links using the same trusted checkout RPC; never direct wallet credit.
+- **P2:** immutable pre-payment FX/fee quote receipt.
+- Full single-competitor analysis: `docs/COMPETITOR_GAP_ANALYSIS.md`.
+
+## 2026-12-06 — priorité LIVE / accord par opération
+
+| Priorité | Contrôle | État vérifié | Prochain acte |
+| --- | --- | --- | --- |
+| P0 | Interdire une publication automatique non autorisée | PR #1 : `deploy_pilot` forcé à `false`; aucun deploy tenté | Matt valide **chaque** release SHA, cible LIVE et opération externe, puis un changement contrôlé peut activer le chemin |
+| P0 | Banc PostgreSQL 16 | Actions #227 vert : migrations/test RLS/preflight sur base **jetable** | Ne pas présenter le banc comme état de production ; obtenir accès autorisé à la vraie instance Coolify et une sauvegarde restaurable |
+| P0 | Architecture Coolify A ou B | Toujours décision Matt B-01 | Ne pas basculer l'auth/RPC/identité avant cette décision |
+| P0 | PREUVE LIVE | `canadatoken.ca` / `api/health` non vérifiés, aucun SHA déployé connu | Identifier service/URL réel, consulter les journaux et vérifier le SHA du runtime sans mutation |
+| P0 | Source de vérité | GitHub PR #1 + journal Drive 2026-12-06 consultés | Conserver les blocages à jour ; **ne pas fusionner la PR #1 sans Matt** |
+
+---
+
+## Mise à jour — 2026-12-05, 23 h (Taktak, PR #1)
+
+| Priorité | Tâche | État réel | Prochaine vérification |
+| --- | --- | --- | --- |
+| P0 | Choisir l'architecture Coolify : A (pile Supabase auto-hébergée) ou B (PostgreSQL seul + serveur) | **Bloqué : décision de Matt (B-01)** | Voir `docs/POSTGRES_COOLIFY_MIGRATION.md` § 4 |
+| P0 | Accès au PostgreSQL Coolify existant + sauvegarde restaurable testée | **Bloqué : accès (B-02)** | Restaurer une copie sur base jetable avant toute migration |
+| P0 | Appliquer les **17** migrations en attente (16 d'octobre + `20261205230000`) | Prouvé sur PostgreSQL 16 vierge ; base réelle non touchée | Rejouer sur une copie restaurée des données réelles |
+| P0 | Restaurer la CI | **Fait** : run #225 vert sur `7d5a9b1` | Vérifier la CI de la PR #1 (job `postgres_harness`) |
+| P1 | `mcp_access_logs` absent du schéma | Ouvert (géré proprement par l'UI) | Créer la table seulement si la journalisation MCP est voulue |
+| P0 | Portes PSP / légales / sanctions / identité `cct` / MFA | Inchangé — bloqué externe | — |
+
 ## Reprioritized continuation — 2026-12-05
 
 1. **P0 — Establish the mandated PostgreSQL-on-Coolify target.** Confirm the existing Coolify PostgreSQL service/database and owner-authorized access; take and verify a restorable backup before any schema work. Do not create a paid service or use an unrelated database.

@@ -359,3 +359,49 @@ test("financial protected-field guard never trusts a client-settable Postgres GU
   assert.match(preflight, /current_setting\[\[:space:\]\]\*\[\(\]/);
   assert.match(preflight, /set_config\[\[:space:\]\]\*\[\(\]/);
 });
+
+test("external deployment stays disabled until Matt approves that specific LIVE release", () => {
+  const workflow = read(".github/workflows/cct-ci.yml");
+  const deployJob = workflow.split("  deploy_pilot:")[1];
+  assert.ok(deployJob, "guarded deployment job must exist");
+  assert.match(
+    deployJob,
+    /if: >-\s*false &&\s*github\.event_name == 'workflow_dispatch'/,
+    "persistent variables or ordinary main pushes must never deploy externally",
+  );
+  assert.match(deployJob, /environment: cct-pilot/);
+  assert.match(deployJob, /github\.ref == 'refs\/heads\/main'/);
+  assert.match(deployJob, /CCT_PILOT_COMPLIANCE_APPROVED == 'true'/);
+});
+
+test("disposable PostgreSQL harness refuses real database names and existing schemas", () => {
+  const script = read("scripts/postgres-selfhosted/apply-migrations.sh");
+  const workflow = read(".github/workflows/cct-ci.yml");
+  assert.match(script, /db_name=\$\(/);
+  assert.match(script, /if \[ "\$db_name" != "cct_harness" \]/);
+  assert.match(script, /pg_catalog\.pg_tables where schemaname !~/);
+  assert.match(script, /schemaname <> 'information_schema'/);
+  assert.match(workflow, /Prove harness refuses non-disposable PostgreSQL databases/);
+  assert.match(workflow, /postgresql:\/\/postgres:postgres@localhost:5432\/postgres/);
+  assert.match(workflow, /Unsafe: migration harness accepted a non-disposable database/);
+});
+
+
+test("merchant fulfillment policies are public only after approval and editable only by their owner", () => {
+  const sql = read("supabase/migrations/20261206100000_merchant_fulfillment_profiles.sql");
+  const owner = read("src/routes/merchant.index.tsx");
+  const storefront = read("src/routes/m.$merchantId.tsx");
+  assert.match(sql, /ENABLE ROW LEVEL SECURITY/);
+  assert.match(sql, /m\.status = 'approved'/);
+  assert.match(sql, /m\.owner_user_id = auth\.uid\(\)/);
+  assert.match(sql, /GRANT SELECT ON TABLE public\.merchant_fulfillment_profiles TO anon, authenticated/);
+  assert.match(sql, /GRANT INSERT \([\s\S]*?\) ON public\.merchant_fulfillment_profiles TO authenticated/);
+  assert.match(sql, /GRANT UPDATE \([\s\S]*?\) ON public\.merchant_fulfillment_profiles TO authenticated/);
+  assert.match(sql, /fulfillment_modes <@ ARRAY\['pickup','delivery','onsite','digital'\]/);
+  assert.match(owner, /merchant_fulfillment_profiles"\)\.upsert/);
+  assert.match(owner, /fulfillmentModes\.split/);
+  assert.match(storefront, /merchant_fulfillment_profiles/);
+  assert.match(storefront, /Minimum order/);
+  assert.match(storefront, /Delivery fee/);
+  assert.match(storefront, /Service regions/);
+});

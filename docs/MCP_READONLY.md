@@ -21,11 +21,11 @@ https://<your-published-host>/mcp
 - **Description:** List active public marketplace listings, optionally filtered by category or title search.
 - **Read/write:** read-only, idempotent, closed-world.
 - **Inputs:**
-  - `category` (string, optional) — category slug filter
+  - `category` (optional, one of `Food`, `Services`, `Travel`, `Retail`, `Experiences`) — same classification as `/marketplace` (derived from the merchant's `business_type`)
   - `search` (string, optional) — case-insensitive title match
   - `limit` (integer 1–50, default 20)
-- **Returns:** array of listings with `id`, `title`, `description`, `price_cct`, `category`, `status`, `created_at`.
-- **Data source:** `marketplace_listings` where `status = 'active'` — the same public rows any anonymous visitor sees on `/marketplace`.
+- **Returns:** array of listings with `id`, `title`, `description`, `price_cct`, `category`, `status` (always `active`), `merchant`, `country`, `city`, `created_at`.
+- **Data source:** `products` (active) joined to `merchants` (approved) — the same public rows any anonymous visitor sees on `/marketplace`. Before 2026-12-05 the tool queried a nonexistent `marketplace_listings` table and always failed (found by the PostgreSQL harness — Taktak).
 
 ### 2. `get_platform_status`
 - **Description:** Returns high-level platform status flags (pilot mode, public signup, pilot capability toggles).

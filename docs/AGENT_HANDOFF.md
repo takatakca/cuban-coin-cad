@@ -1,3 +1,52 @@
+## P0 product decision — Drive CUBA token vs GitHub CCT/CCPT (2026-12-06)
+
+Drive's historical token sheet says CUBA (SPL, 9 decimals, 1B initial supply, payments/exchange/loyalty); current GitHub README/ADRs define CCT and CCPT as closed-loop approved-merchant credits with Solana devnet only. Do not infer these are interchangeable. No token mint, mainnet launch, liquidity pool, exchange listing or wallet conversion is performed until Matt confirms the canonical token/product specification and the required legal/provider approvals. This decision is separate from B-01/B-02 Coolify database access.
+
+## Exact-SHA verification update — 2026-12-06
+
+- Branch `taktak/postgres-selfhosted-harness`, SHA `8ea4deec9b636c073da19bef715729ee95021612` — GitHub Actions run #254 succeeded. Build job: source/security + migration syntax checks, canonical HMAC tests and TanStack build all passed. PostgreSQL 16 disposable harness: 39 migrations applied, role tests T1–T9, read-only finance preflight and ledger reconciliation passed; negative test confirmed refusal of non-disposable database. Pilot/deployment job skipped.
+- This does NOT verify Coolify's real PostgreSQL service, backup/restore, provider-native callbacks, legal approval, `cct` identity/MFA, or a live deployment. PR #1 remains draft and unmerged. Main is unchanged at `7d5a9b18bbc3bdd4c9abbe6b8a0d2b2c1baaefb0`.
+
+## Feature continuation — 2026-12-06 (TropiPay marketplace gap)
+
+On branch `taktak/postgres-selfhosted-harness` / PR #1, added competitor-derived merchant fulfillment transparency: migration `20261206100000_merchant_fulfillment_profiles.sql`, owner dashboard form, approved merchant storefront policy display, source contract test and PostgreSQL role test T9. Values include minimum order, delivery fee, fulfillment modes, service regions and estimated timing. Competitor evidence and remaining differentiators are in `docs/COMPETITOR_GAP_ANALYSIS.md`. Current branch HEAD at this feature handoff is `ff13eca9e78f8814267b0fe1380a54b74d38f8c4`; Actions run #248 was pending at the last read. Re-query exact branch SHA and run status before claiming verification. No real DB mutation, merge, payment, external message or deployment. Remaining: provider-backed gift cards/top-ups, merchant order status timeline, expiring checkout links and immutable FX quote receipt are backlog only; all require provider/security/legal approval where applicable.
+
+## Relève prioritaire — 2026-12-06 (GPT-6) — PR #1, LIVE et accord par opération
+
+**État GitHub vérifié au début de la relève :** `main` `7d5a9b18bbc3bdd4c9abbe6b8a0d2b2c1baaefb0`; branche de la PR nº 1 `taktak/postgres-selfhosted-harness`, SHA avant cette mise à jour : `16c62438ce2e4355f6d4eb628e0358553f4a3cd0`. **PR #1 en brouillon, non fusionnée**. Les changements de relève font avancer ce SHA : le reconsulter avant toute opération.
+
+**Réconciliation Drive :** le journal `2026-12-06.md` confirme la règle « aucun achat, aucun envoi externe sans le oui de Matt par item, LIVE seulement, PostgreSQL sur Coolify, ni WordPress ni MongoDB ». L'inventaire GitHub Drive `inventaire-github-2026-11-14.md` est historique et son statut PR/CI n'est plus actuel. Aucun fichier Drive n'a été modifié; aucune communication externe n'a été envoyée.
+
+**Fait dans cette continuation, sur la branche déjà ouverte (pas sur main) :**
+- `.github/workflows/cct-ci.yml` : `deploy_pilot.if` commence par `false &&` pour interdire **tout** déploiement automatique, même si les deux variables de publication persistantes sont actives. Une publication future nécessitera une décision de Matt sur **chaque SHA et destination LIVE**, et un nouveau changement de code approuvé. Pas de publication ni d'opération financière effectuée.
+- `tests/security-contracts.test.mjs` : tests de non-régression pour ce verrou et pour l'interdiction d'exécuter le banc de migrations sur des bases non jetables.
+- `scripts/postgres-selfhosted/apply-migrations.sh` : la base doit effectivement être nommée `cct_harness`; elle doit être vide de tables applicatives **dans tous les schémas non système**, pas seulement `public`. Le filtre exclut `pg_catalog`, `pg_toast`, `pg_temp` via `schemaname !~ '^pg_'`; un accès SSH local à une vraie base n'est plus considéré comme suffisant.
+- `.github/workflows/cct-ci.yml` : test négatif supplémentaire sur la base `postgres` pour prouver que le banc refuse une base non jetable **avant toute migration**.
+- `docs/DECISIONS.md`, `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`, `docs/DEPLOYMENT.md` : sources et contrôles de publication actualisés.
+
+**Preuves :** Actions #225 a réussi sur main, #227 sur la PR avant ces modifications, et #231 sur le verrou de déploiement et les documents ; compilation, HMAC et banc PostgreSQL 16 réussis sur ces SHA. **Ne pas extrapoler aux commits ultérieurs** : les dernières exécutions doivent être consultées après ce journal et les tests supplémentaires. Aucun SHA ni service LIVE confirmé : `https://canadatoken.ca/` et `/api/health` restent inaccessibles depuis la vérification externe. Aucun accès/mutation DB Coolify. Les 38 migrations testées en CI concernent un PostgreSQL **jetable**, pas la base réelle. Pas d'achat, aucune communication externe, aucun transfert, aucun merge ou déploiement.
+
+**Blocages réels et prochaine action exacte :**
+1. Vérifier la CI sur le SHA **final** de la branche PR #1 (tests Node, 3 HMAC, compilation et banc/épreuve négative PostgreSQL) ; corriger toute erreur réelle, sans assimiler un banc jetable à LIVE.
+2. **B-01** : Matt choisit A (pile Supabase auto-hébergée sur Coolify) ou B (PostgreSQL seul et serveur applicatif avec identité TAKATAK). Ne pas présumer son choix.
+3. **B-02** : accès au PostgreSQL Coolify EXISTANT, inventaire de ses rôles, sauvegarde réellement restaurable et autorisation spécifique avant toute mutation.
+4. Confirmer origine, santé, TLS et SHA **LIVE**, contrat PSP signé, sanctions/FINTRAC/conseil, identité TAKATAK `cct` et MFA transactionnelle. Les faux crédits bancaires, rapprochements manuels et paiements non prouvés restent fermés.
+5. **Ne pas fusionner cette PR, ne rien acheter, ne rien envoyer à un tiers et ne rien publier** sans « oui » spécifique de Matt pour chaque acte. Actualiser l'état GitHub et Drive après la décision.
+
+---
+
+## Relève — 2026-12-05, 23 h (Taktak) — PR #1 ouverte en brouillon
+
+**Départ :** `main` `7d5a9b1`, aucune PR/issue. **CI rétablie** (run #225 vert). Branche `taktak/postgres-selfhosted-harness` → https://github.com/takatakca/cuban-coin-cad/pull/1 (ne pas fusionner sans Matt).
+
+**Fait :** banc PostgreSQL 16 (`scripts/postgres-selfhosted/`) : 38 migrations OK, tests T1–T8 OK, preflight et réconciliation PASS ; job CI `postgres_harness` ; nouvelle migration non appliquée `20261205230000` (écritures admin navigateur sur `merchant_balances`/`payment_webhook_events`, suppression `refunds`) avec preuve négative ; preflight étendu ; outil MCP `list_marketplace_listings` corrigé ; `docs/POSTGRES_COOLIFY_MIGRATION.md`.
+
+**Bloqué :** B-01 choix A/B par Matt ; B-02 accès PostgreSQL Coolify + sauvegarde testée ; portes PSP/légales/`cct`/MFA inchangées.
+
+**CI de la PR #1 :** run #226 (`47605548650`) vert — build, banc PostgreSQL 16 (38 migrations, T1–T8, preflight, réconciliation) ; pilote sauté.
+
+**Prochaine action :** après accord de Matt, fusionner ; puis, avec B-01/B-02, restaurer une copie de la base actuelle sur une base Coolify de préproduction et y rejouer le banc. — Taktak
+
 ## Successor handoff — 2026-12-05 (current instruction and verified checkpoint)
 
 **Fresh main HEAD:** `1cae5d99ad4db10f9695048521b4de9fd4ecdbe9`; the 2026-12-04 Drive inventory independently lists the same abbreviated SHA. **No open PRs or issues.** Latest observed GitHub Actions run #218 failed before any steps because no hosted runner was assigned; the pilot deployment was skipped. Do not label this a code compile failure or rerun identical zero-step attempts.

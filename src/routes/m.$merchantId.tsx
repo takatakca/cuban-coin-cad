@@ -31,6 +31,14 @@ interface Merchant {
   cuba_redemption_allowed: boolean;
 }
 
+interface FulfillmentProfile {
+  minimum_order_amount: number;
+  delivery_fee_amount: number;
+  fulfillment_modes: string[];
+  service_regions: string[];
+  estimated_fulfillment: string | null;
+}
+
 interface Product {
   id: string;
   title: string;
@@ -43,12 +51,13 @@ function MerchantStorefront() {
   const { merchantId } = Route.useParams();
   const [merchant, setMerchant] = useState<Merchant | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
+  const [fulfillment, setFulfillment] = useState<FulfillmentProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<"store" | "about" | "policies">("store");
 
   useEffect(() => {
     (async () => {
-      const [m, p] = await Promise.all([
+      const [m, p, f] = await Promise.all([
         supabase
           .from("merchants")
           .select("id,business_name,description,city,country,business_type,cuba_redemption_allowed")
@@ -61,9 +70,15 @@ function MerchantStorefront() {
           .eq("merchant_id", merchantId)
           .eq("active", true)
           .order("created_at", { ascending: false }),
+        supabase
+          .from("merchant_fulfillment_profiles")
+          .select("minimum_order_amount,delivery_fee_amount,fulfillment_modes,service_regions,estimated_fulfillment")
+          .eq("merchant_id", merchantId)
+          .maybeSingle(),
       ]);
       setMerchant(m.data as unknown as Merchant | null);
       setProducts((p.data as unknown as Product[]) ?? []);
+      setFulfillment(f.data as unknown as FulfillmentProfile | null);
       setLoading(false);
     })();
   }, [merchantId]);
@@ -200,6 +215,16 @@ function MerchantStorefront() {
         {tab === "policies" && (
           <div className="cc-hairline mt-6 space-y-3 rounded-2xl border bg-background p-6 text-sm leading-relaxed text-muted-foreground">
             <p>Payments are made in {token} from your Canada Coin Token balance. Orders are confirmed by the merchant.</p>
+            {fulfillment ? (
+              <div className="space-y-2 rounded-xl border border-border p-4 text-foreground">
+                <p><strong>Fulfillment:</strong> {fulfillment.fulfillment_modes.join(", ")}</p>
+                <p><strong>Minimum order:</strong> {Number(fulfillment.minimum_order_amount).toFixed(2)} {token}</p>
+                <p><strong>Delivery fee:</strong> {Number(fulfillment.delivery_fee_amount).toFixed(2)} {token}</p>
+                {fulfillment.estimated_fulfillment && <p><strong>Estimated timing:</strong> {fulfillment.estimated_fulfillment}</p>}
+                {fulfillment.service_regions.length > 0 && <p><strong>Service regions:</strong> {fulfillment.service_regions.join(", ")}</p>}
+                <p className="text-xs text-muted-foreground">Merchant-provided information. Confirm availability and final terms with the merchant before payment.</p>
+              </div>
+            ) : <p>No fulfillment details have been published by this merchant yet.</p>}
             <p>
               If something goes wrong, you can open a dispute from your order. Verify the merchant and amount before
               confirming any payment.
