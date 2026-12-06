@@ -1,3 +1,7 @@
+## ADR-019 — Merchant fulfillment terms are informational and owner-controlled (2026-12-06)
+
+CCT adds a separate `merchant_fulfillment_profiles` table for minimum order, delivery fee, fulfillment modes, service regions and estimated fulfillment. Public SELECT is limited to approved merchants; authenticated merchant owners may read and update only their own profile; anon users have no write access. These fields are informational, use the merchant's CCT/CCPT denomination in the UI, and must never trigger wallet credit, payout or a delivery-complete status. Migration and UI are on PR #1 only until reviewed/merged and deployed with the approved Coolify architecture.
+
 ## ADR-018 — Accord explicite de Matt pour chaque déploiement/envoi externe (2026-12-06)
 
 Une approbation globale persistante (variables GitHub `CCT_PILOT_DEPLOY_ENABLED` / `CCT_PILOT_COMPLIANCE_APPROVED`) **n'est pas** un accord ponctuel pour la publication d'un commit. Le workflow `deploy_pilot` est désormais **inconditionnellement désactivé** (`if: false && ...`) même si les variables sont activées. Il devra rester bloqué jusqu'à la mise en place, vérifiée par Matt, d'une autorisation par opération, d'un environnement protégé et de la cible LIVE réellement identifiée. L'accord sur le code n'autorise pas la mise en production, la création de service, l'achat ou le contact d'un tiers. La PR #1 reste brouillon et non fusionnée.
