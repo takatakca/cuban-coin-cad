@@ -375,4 +375,11 @@ test("activity dates filter financial history in PostgreSQL, not just the visibl
   assert.match(page, /Clear dates/);
   assert.match(page, /role="alert"/);
   assert.match(page, /50 most recent records per activity type/);
+  assert.match(source, /query\.eq\("id", exact\.id\)\.limit\(1\)/);
+  assert.match(source, /exact\.kind === kind/);
+  assert.match(source, /fetchActivity\(userId, \{\}, \{ kind: kind as ActivityItem\["kind"\], id \}\)/);
+  assert.match(source, /\^\(deposit\|conversion\|order\|refund\|solana\)_/);
+  const receipt = read("src/routes/activity.$transactionId.tsx");
+  assert.match(receipt, /Receipt temporarily unavailable/);
+  assert.match(receipt, /setRetryCount\(\(n\) => n \+ 1\)/);
 });
