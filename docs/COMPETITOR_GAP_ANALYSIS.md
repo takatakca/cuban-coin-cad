@@ -1,3 +1,8 @@
+## Implementation status — 2026-12-06
+
+The fulfillment transparency feature described above is merged into `main` in commit `c4b69d0358b8a3321fe27af65bd836b877cae246`. It remains source code only until the approved Coolify PostgreSQL migration and production release are completed. Gift cards/top-ups and the other roadmap items remain unimplemented provider-dependent work.
+
+
 # Competitive gap review — TropiPay (2026-12-06)
 
 Scope: one direct Cuba-oriented wallet + marketplace competitor, **TropiPay**. This is a public-feature comparison, not a claim about private APIs, fees, uptime, legal authorization or merchant coverage.
