@@ -31,7 +31,7 @@ interface Merchant {
   cuba_redemption_allowed: boolean;
 }
 
-interface Product {
+interface FulfillmentProfile {\n  minimum_order_amount: number;\n  delivery_fee_amount: number;\n  fulfillment_modes: string[];\n  service_regions: string[];\n  estimated_fulfillment: string | null;\n}\n\ninterface Product {
   id: string;
   title: string;
   description: string | null;
@@ -42,13 +42,13 @@ interface Product {
 function MerchantStorefront() {
   const { merchantId } = Route.useParams();
   const [merchant, setMerchant] = useState<Merchant | null>(null);
-  const [products, setProducts] = useState<Product[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);\n  const [fulfillment, setFulfillment] = useState<FulfillmentProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<"store" | "about" | "policies">("store");
 
   useEffect(() => {
     (async () => {
-      const [m, p] = await Promise.all([
+      const [m, p, f] = await Promise.all([
         supabase
           .from("merchants")
           .select("id,business_name,description,city,country,business_type,cuba_redemption_allowed")
@@ -199,7 +199,7 @@ function MerchantStorefront() {
 
         {tab === "policies" && (
           <div className="cc-hairline mt-6 space-y-3 rounded-2xl border bg-background p-6 text-sm leading-relaxed text-muted-foreground">
-            <p>Payments are made in {token} from your Canada Coin Token balance. Orders are confirmed by the merchant.</p>
+            <p>Payments are made in {token} from your Canada Coin Token balance. Orders are confirmed by the merchant.</p>\n            {fulfillment ? (\n              <div className="space-y-2 rounded-xl border border-border p-4 text-foreground">\n                <p><strong>Fulfillment:</strong> {fulfillment.fulfillment_modes.join(", ")}</p>\n                <p><strong>Minimum order:</strong> {Number(fulfillment.minimum_order_amount).toFixed(2)} {token}</p>\n                <p><strong>Delivery fee:</strong> {Number(fulfillment.delivery_fee_amount).toFixed(2)} {token}</p>\n                {fulfillment.estimated_fulfillment && <p><strong>Estimated timing:</strong> {fulfillment.estimated_fulfillment}</p>}\n                {fulfillment.service_regions.length > 0 && <p><strong>Service regions:</strong> {fulfillment.service_regions.join(", ")}</p>}\n                <p className="text-xs text-muted-foreground">Merchant-provided information. Confirm availability and final terms with the merchant before payment.</p>\n              </div>\n            ) : <p>No fulfillment details have been published by this merchant yet.</p>}
             <p>
               If something goes wrong, you can open a dispute from your order. Verify the merchant and amount before
               confirming any payment.
