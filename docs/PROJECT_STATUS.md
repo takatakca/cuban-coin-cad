@@ -1,3 +1,8 @@
+## Verified exact-SHA CI — 2026-12-06
+
+- PR #1 branch SHA `8ea4deec9b636c073da19bef715729ee95021612`: GitHub Actions run #254 **success**. Verified build job (security/migration syntax checks, webhook HMAC tests, TanStack build) and PostgreSQL 16 disposable harness (all 39 migrations, role tests including T9, finance preflight and ledger reconciliation); negative test rejects non-disposable database. Deployment job remains skipped by design. This is CI evidence on a disposable database, **not** a Coolify production database migration or LIVE deployment.
+- PR #1 remains draft/open and unmerged. `main` remains `7d5a9b18bbc3bdd4c9abbe6b8a0d2b2c1baaefb0`. No real database, provider, payment, mainnet or public domain was verified.
+
 ## Competitive improvement — 2026-12-06 (branch PR #1 only)
 
 A single direct competitor was reviewed: TropiPay. Its public marketplace highlights merchant delivery minimums, service regions, delivery windows and fees. CCT now has a source implementation on the existing PostgreSQL migration branch: `merchant_fulfillment_profiles` stores minimum order, delivery fee, fulfillment modes, service regions and estimated timing; merchant owners maintain their own terms; public storefronts display terms only for approved merchants. Source migration `20261206100000_merchant_fulfillment_profiles.sql`, merchant dashboard/storefront, and security regression T9 added. **Not merged, not applied to a real database, not deployed.** Provider-backed gift cards/top-ups, order status timeline, payment request links and immutable FX receipts are recorded in TASK_QUEUE, not falsely claimed as delivered. See `docs/COMPETITOR_GAP_ANALYSIS.md`.
