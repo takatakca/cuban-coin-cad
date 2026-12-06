@@ -1,3 +1,10 @@
+## Post-merge handoff — 2026-12-06
+
+PR #1 is merged. Current main SHA: `c4b69d0358b8a3321fe27af65bd836b877cae246`. Run #259 on the exact PR head succeeded: TanStack build, security/HMAC checks, 39 SQL migrations on disposable PostgreSQL 16, T1–T9, finance preflight, ledger reconciliation and negative non-disposable database guard. Pilot/deployment job skipped. Main push CI #260 was running at the last status check.
+
+The new fulfillment profile and competitor analysis are in main, but not LIVE. No actual Coolify database was accessed or mutated. Remaining owner blockers: B-01 choose self-hosted Supabase stack vs PostgreSQL-only/app server; B-02 grant access to the existing Coolify PostgreSQL service and a restore-tested backup; PSP-native signature/provider contract, FINTRAC/sanctions/BCC/legal approval, TAKATAK `cct` identity and transaction-bound MFA; resolve the Drive CUBA token spec vs GitHub CCT/CCPT product scope. Do not mint mainnet or enable real-money flows until these are confirmed.
+
+
 ## P0 product decision — Drive CUBA token vs GitHub CCT/CCPT (2026-12-06)
 
 Drive's historical token sheet says CUBA (SPL, 9 decimals, 1B initial supply, payments/exchange/loyalty); current GitHub README/ADRs define CCT and CCPT as closed-loop approved-merchant credits with Solana devnet only. Do not infer these are interchangeable. No token mint, mainnet launch, liquidity pool, exchange listing or wallet conversion is performed until Matt confirms the canonical token/product specification and the required legal/provider approvals. This decision is separate from B-01/B-02 Coolify database access.
