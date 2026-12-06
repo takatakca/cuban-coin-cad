@@ -100,7 +100,6 @@ function MerchantDashboard() {
     const fee = Number(deliveryFee);
     const modes = [...new Set(fulfillmentModes.split(",").map((x) => x.trim().toLowerCase()).filter(Boolean))];
     const regions = [...new Set(serviceRegions.split("\n").map((x) => x.trim()).filter(Boolean))];
-").map((x) => x.trim()).filter(Boolean))];
     const allowed = new Set(["pickup", "delivery", "onsite", "digital"]);
     if (!Number.isFinite(min) || min < 0 || !Number.isFinite(fee) || fee < 0 || modes.length < 1 || modes.length > 4 || modes.some((x) => !allowed.has(x)) || regions.length > 20 || regions.some((x) => x.length > 80) || fulfillmentWindow.length > 160) {
       toast.error("Check amounts, fulfillment modes and service regions");
