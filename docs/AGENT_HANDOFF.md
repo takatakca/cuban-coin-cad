@@ -1,3 +1,7 @@
+## Feature continuation — 2026-12-06 (TropiPay marketplace gap)
+
+On branch `taktak/postgres-selfhosted-harness` / PR #1, added competitor-derived merchant fulfillment transparency: migration `20261206100000_merchant_fulfillment_profiles.sql`, owner dashboard form, approved merchant storefront policy display, source contract test and PostgreSQL role test T9. Values include minimum order, delivery fee, fulfillment modes, service regions and estimated timing. Competitor evidence and remaining differentiators are in `docs/COMPETITOR_GAP_ANALYSIS.md`. Current branch HEAD at this feature handoff is `ff13eca9e78f8814267b0fe1380a54b74d38f8c4`; Actions run #248 was pending at the last read. Re-query exact branch SHA and run status before claiming verification. No real DB mutation, merge, payment, external message or deployment. Remaining: provider-backed gift cards/top-ups, merchant order status timeline, expiring checkout links and immutable FX quote receipt are backlog only; all require provider/security/legal approval where applicable.
+
 ## Relève prioritaire — 2026-12-06 (GPT-6) — PR #1, LIVE et accord par opération
 
 **État GitHub vérifié au début de la relève :** `main` `7d5a9b18bbc3bdd4c9abbe6b8a0d2b2c1baaefb0`; branche de la PR nº 1 `taktak/postgres-selfhosted-harness`, SHA avant cette mise à jour : `16c62438ce2e4355f6d4eb628e0358553f4a3cd0`. **PR #1 en brouillon, non fusionnée**. Les changements de relève font avancer ce SHA : le reconsulter avant toute opération.
