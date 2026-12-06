@@ -1,3 +1,13 @@
+## Successor handoff — 2026-12-05 (current instruction and verified checkpoint)
+
+**Fresh main HEAD:** `1cae5d99ad4db10f9695048521b4de9fd4ecdbe9`; the 2026-12-04 Drive inventory independently lists the same abbreviated SHA. **No open PRs or issues.** Latest observed GitHub Actions run #218 failed before any steps because no hosted runner was assigned; the pilot deployment was skipped. Do not label this a code compile failure or rerun identical zero-step attempts.
+
+**Current owner instruction supersedes older target assumptions:** database = self-hosted PostgreSQL on Coolify; MongoDB prohibited. Existing repo is still Supabase-client/Cloudflare-oriented. No matching Coolify service/database was available to this audit, and no DB was touched. This is the first architecture blocker: verify the existing Coolify PostgreSQL service and restore-tested backup, then map Supabase Auth/RLS/RPC/storage usage and SQL migrations to the approved self-hosted PostgreSQL application architecture. Do not run any pending migrations against an assumed or unrelated project.
+
+The prior 16 October finance/security migrations remain unapplied/source-only per the previous handoff. PSP-native signature adapter, approved provider contract, legal/FINTRAC/Canada–Cuba sanctions clearance, TAKATAK `cct` identity authorization and transaction-bound MFA remain open gates. No production deployment, live payment, payout, cash-out, mainnet or public trading was verified. Root `.env` was not opened; no Stripe key was modified.
+
+Next: obtain authorized Coolify/PostgreSQL access and provider architecture evidence; restore GitHub runner allocation; then implement/verify the database/runtime migration, financial SQL controls and tests before an approved live pilot. Record exact SHA and evidence. — Taktak
+
 ## Final continuation — 2026-10-16 (wallet rotation guard ordering)
 
 **GitHub SHA just before this handoff append:** `dd84f5f986e3cf043c1baa93e50d81c8e547b86e`. Re-read
