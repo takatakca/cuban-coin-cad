@@ -62,7 +62,15 @@ jobs:
     needs: [build, postgres_harness]
     runs-on: ubuntu-latest
     environment: cct-pilot
+    # SAFETY 2026-12-06: Matt's explicit YES is required for EACH
+    # external send/deployment. Repository variables alone are persistent
+    # flags and cannot prove per-release owner approval. Leave this job
+    # unconditionally disabled until a separately reviewed release commit
+    # configures verifiable per-item approval and the real LIVE target.
+    # CI/build and disposable-PostgreSQL tests remain runnable.
     if: >-
+      false &&
+      github.event_name == 'workflow_dispatch' &&
       github.ref == 'refs/heads/main' &&
       vars.CCT_PILOT_DEPLOY_ENABLED == 'true' &&
       vars.CCT_PILOT_COMPLIANCE_APPROVED == 'true'
