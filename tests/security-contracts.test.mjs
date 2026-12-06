@@ -385,3 +385,23 @@ test("disposable PostgreSQL harness refuses real database names and existing sch
   assert.match(workflow, /postgresql:\/\/postgres:postgres@localhost:5432\/postgres/);
   assert.match(workflow, /Unsafe: migration harness accepted a non-disposable database/);
 });
+
+
+test("merchant fulfillment policies are public only after approval and editable only by their owner", () => {
+  const sql = read("supabase/migrations/20261206100000_merchant_fulfillment_profiles.sql");
+  const owner = read("src/routes/merchant.index.tsx");
+  const storefront = read("src/routes/m.$merchantId.tsx");
+  assert.match(sql, /ENABLE ROW LEVEL SECURITY/);
+  assert.match(sql, /m\.status = 'approved'/);
+  assert.match(sql, /m\.owner_user_id = auth\.uid\(\)/);
+  assert.match(sql, /GRANT SELECT ON TABLE public\.merchant_fulfillment_profiles TO anon, authenticated/);
+  assert.match(sql, /GRANT INSERT \([\s\S]*?\) ON public\.merchant_fulfillment_profiles TO authenticated/);
+  assert.match(sql, /GRANT UPDATE \([\s\S]*?\) ON public\.merchant_fulfillment_profiles TO authenticated/);
+  assert.match(sql, /fulfillment_modes <@ ARRAY\['pickup','delivery','onsite','digital'\]/);
+  assert.match(owner, /merchant_fulfillment_profiles"\)\.upsert/);
+  assert.match(owner, /fulfillmentModes\.split/);
+  assert.match(storefront, /merchant_fulfillment_profiles/);
+  assert.match(storefront, /Minimum order/);
+  assert.match(storefront, /Delivery fee/);
+  assert.match(storefront, /Service regions/);
+});
