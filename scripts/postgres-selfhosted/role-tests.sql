@@ -250,7 +250,8 @@ BEGIN
     RAISE EXCEPTION 'T9 ÉCHEC : un non-propriétaire a modifié les conditions';
   END IF;
 END $$;
-DO $ BEGIN RAISE NOTICE 'T9 debug before anon: merchant status=%, profiles=%', (SELECT status FROM public.merchants WHERE id='00000000-0000-4000-8000-0000000000e1'), (SELECT count(*) FROM public.merchant_fulfillment_profiles); END $;
+SELECT status AS t9_merchant_status FROM public.merchants WHERE id='00000000-0000-4000-8000-0000000000e1';
+SELECT count(*) AS t9_profile_rows_before_anon FROM public.merchant_fulfillment_profiles;
 SET LOCAL ROLE anon;
 SELECT set_config('request.jwt.claims', '{"role":"anon"}', true);
 SELECT count(*) AS anon_approved_merchants FROM public.merchants WHERE id='00000000-0000-4000-8000-0000000000e1';
