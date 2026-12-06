@@ -59,8 +59,7 @@ function MerchantDashboard() {
       setMinimumOrder(String(fp?.minimum_order_amount ?? 0));
       setDeliveryFee(String(fp?.delivery_fee_amount ?? 0));
       setFulfillmentModes((fp?.fulfillment_modes ?? ["pickup", "delivery"]).join(", "));
-      setServiceRegions((fp?.service_regions ?? []).join("
-"));
+      setServiceRegions((fp?.service_regions ?? []).join("\n"));
       setFulfillmentWindow(fp?.estimated_fulfillment ?? "");
       const { data: p } = await supabase.from("products").select("*").eq("merchant_id", m.id).order("created_at", { ascending: false });
       setProducts(p ?? []);
