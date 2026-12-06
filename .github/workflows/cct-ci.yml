@@ -56,6 +56,15 @@ jobs:
         env:
           PGURL: postgresql://postgres:postgres@localhost:5432/cct_harness
         run: scripts/postgres-selfhosted/apply-migrations.sh
+      - name: Prove harness refuses non-disposable PostgreSQL databases
+        env:
+          PGURL: postgresql://postgres:postgres@localhost:5432/postgres
+        run: |
+          if scripts/postgres-selfhosted/apply-migrations.sh > "$RUNNER_TEMP/cct-harness-denied.txt" 2>&1; then
+            echo "Unsafe: migration harness accepted a non-disposable database"
+            exit 1
+          fi
+          grep -q 'seules les bases jetables nommées cct_harness' "$RUNNER_TEMP/cct-harness-denied.txt"
 
   deploy_pilot:
     name: Deploy gated Cloudflare pilot
