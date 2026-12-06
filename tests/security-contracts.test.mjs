@@ -379,8 +379,8 @@ test("disposable PostgreSQL harness refuses real database names and existing sch
   const workflow = read(".github/workflows/cct-ci.yml");
   assert.match(script, /db_name=\$\(/);
   assert.match(script, /if \[ "\$db_name" != "cct_harness" \]/);
-  assert.match(script, /pg_catalog\.pg_tables where schemaname not in/);
-  assert.match(script, /'pg_catalog','information_schema'/);
+  assert.match(script, /pg_catalog\.pg_tables where schemaname !~/);
+  assert.match(script, /schemaname <> 'information_schema'/);
   assert.match(workflow, /Prove harness refuses non-disposable PostgreSQL databases/);
   assert.match(workflow, /postgresql:\/\/postgres:postgres@localhost:5432\/postgres/);
   assert.match(workflow, /Unsafe: migration harness accepted a non-disposable database/);
