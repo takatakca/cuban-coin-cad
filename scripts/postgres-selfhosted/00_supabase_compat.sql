@@ -5,7 +5,7 @@
 -- BUT : permettre d'appliquer et de TESTER les migrations existantes
 -- (supabase/migrations/*.sql) sur un PostgreSQL 16 vierge, sans
 -- service Supabase, afin de :
---   1. prouver que les 37 migrations s'appliquent dans l'ordre ;
+--   1. prouver que les 39 migrations s'appliquent dans l'ordre ;
 --   2. exécuter les contrôles de rôles/privilèges (preflight) ;
 --   3. lister exactement ce que la cible Coolify doit fournir.
 --
