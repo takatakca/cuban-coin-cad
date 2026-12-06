@@ -359,3 +359,20 @@ test("financial protected-field guard never trusts a client-settable Postgres GU
   assert.match(preflight, /current_setting\[\[:space:\]\]\*\[\(\]/);
   assert.match(preflight, /set_config\[\[:space:\]\]\*\[\(\]/);
 });
+
+test("activity dates filter financial history in PostgreSQL, not just the visible list", () => {
+  const source = read("src/lib/activity.ts");
+  const page = read("src/routes/activity.tsx");
+  assert.match(source, /export function activityBounds\(/);
+  assert.match(source, /\.setDate\(next\.getDate\(\) \+ 1\)/);
+  assert.match(source, /filtered\.gte\("created_at", from\)/);
+  assert.match(source, /filtered\.lt\("created_at", until\)/);
+  assert.match(source, /Transaction history is temporarily unavailable/);
+  assert.match(source, /merchants\?\.country === "CU" \? "CCPT" : "CCT"/);
+  assert.match(page, /fetchActivity\(user\.id, \{ from: from \|\| undefined, to: to \|\| undefined \}\)/);
+  assert.match(page, /id="activity-from"/);
+  assert.match(page, /id="activity-to"/);
+  assert.match(page, /Clear dates/);
+  assert.match(page, /role="alert"/);
+  assert.match(page, /50 most recent records per activity type/);
+});
