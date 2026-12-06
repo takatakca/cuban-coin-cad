@@ -77,7 +77,7 @@ function MerchantStorefront() {
           .maybeSingle(),
       ]);
       setMerchant(m.data as unknown as Merchant | null);
-      setProducts((p.data as unknown as Product[]) ?? []);
+      setProducts((p.data as unknown as Product[]) ?? []);\n      setFulfillment(f.data as unknown as FulfillmentProfile | null);
       setLoading(false);
     })();
   }, [merchantId]);
