@@ -1,3 +1,7 @@
+## Marketplace fulfillment transparency — 2026-12-06
+
+Migration `20261206100000_merchant_fulfillment_profiles.sql` adds an owner-maintained, public-read-only-for-approved-merchants fulfillment profile. It is included in the disposable PostgreSQL migration harness and must pass the exact PR SHA CI and role test T9 before review. It is **not applied to the live database**. After B-01/B-02 are resolved, include it in the controlled backup/migration plan; verify owner-only write and public approved-merchant read policies against the actual Coolify database before deployment.
+
 ## Verrouillage des déploiements — 2026-12-06
 
 **Aucun déploiement automatique n'est autorisé**. Le travail CI (compilation, tests HMAC, PostgreSQL 16 jetable) peut être exécuté, mais il ne prouve pas l'état LIVE. Le job `deploy_pilot` garde ses instructions historiques uniquement pour documentation : sa condition commence par `false &&`, et ne peut pas être activé avec les seules variables persistantes. Une activation future nécessitera l'**oui explicite de Matt pour le commit et la cible spécifiques**, un mécanisme vérifiable d'approbation par opération, la destination PostgreSQL/Coolify confirmée, et les validations PSP/juridiques. La branche `main` et `canadatoken.ca` ne doivent pas être publiées en conséquence d'un push ordinaire. Aucun achat, email, transfert bancaire, règlement, mutation de la base réelle ou déploiement n'a été effectué pendant cette étape.
