@@ -1,3 +1,14 @@
+## Vérification du 6 décembre 2026 — GitHub + Drive
+
+- GitHub : `main` = `7d5a9b18bbc3bdd4c9abbe6b8a0d2b2c1baaefb0`; PR #1 brouillon (`taktak/postgres-selfhosted-harness`). Les Actions #225 (main) et #227 (PR) sont vertes ; dans #227, build et banc PostgreSQL 16 réussis, **déploiement ignoré**.
+- Drive : note quotidienne `2026-12-06.md` consultée : règle permanente du propriétaire « aucun achat, aucun envoi externe sans le oui de Matt par item, LIVE seulement, PostgreSQL sur Coolify, sans WordPress/MongoDB ». Ancien inventaire GitHub du 14 novembre dépassé par la PR actuelle.
+- Vérification du site `https://canadatoken.ca/` et de `/api/health` : accès externe non concluants, aucun SHA LIVE vérifié. Le banc PostgreSQL jetable ne constitue **pas** un test de la base LIVE Coolify.
+- Nouvelle garde de sécurité en PR #1 : aucun déploiement possible depuis un simple push ou une variable persistante. `deploy_pilot` = `false && ...` jusqu'à validation **de chaque publication** par Matt. Aucun achat, aucune migration sur base réelle, aucune émission de paiement ou envoi à un tiers.
+
+B-01 (choix de la pile PostgreSQL/Coolify A/B), B-02 (service et sauvegarde restaurable) et les validations PSP/réglementaires demeurent bloquants. Aucune fusion ou bascule n'est autorisée par ce contrôle.
+
+---
+
 ## Mise à jour — 2026-12-05, 23 h (Taktak, PR #1)
 
 - `main` = `7d5a9b1`. **CI rétablie** : run #225 (`47603648607`) vert — tests de sécurité, HMAC et build ; pilote sauté (portes fermées). Le blocage « aucun runner » est levé.
