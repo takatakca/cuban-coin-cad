@@ -1,3 +1,15 @@
+## 2026-12-06 — priorité LIVE / accord par opération
+
+| Priorité | Contrôle | État vérifié | Prochain acte |
+| --- | --- | --- | --- |
+| P0 | Interdire une publication automatique non autorisée | PR #1 : `deploy_pilot` forcé à `false`; aucun deploy tenté | Matt valide **chaque** release SHA, cible LIVE et opération externe, puis un changement contrôlé peut activer le chemin |
+| P0 | Banc PostgreSQL 16 | Actions #227 vert : migrations/test RLS/preflight sur base **jetable** | Ne pas présenter le banc comme état de production ; obtenir accès autorisé à la vraie instance Coolify et une sauvegarde restaurable |
+| P0 | Architecture Coolify A ou B | Toujours décision Matt B-01 | Ne pas basculer l'auth/RPC/identité avant cette décision |
+| P0 | PREUVE LIVE | `canadatoken.ca` / `api/health` non vérifiés, aucun SHA déployé connu | Identifier service/URL réel, consulter les journaux et vérifier le SHA du runtime sans mutation |
+| P0 | Source de vérité | GitHub PR #1 + journal Drive 2026-12-06 consultés | Conserver les blocages à jour ; **ne pas fusionner la PR #1 sans Matt** |
+
+---
+
 ## Mise à jour — 2026-12-05, 23 h (Taktak, PR #1)
 
 | Priorité | Tâche | État réel | Prochaine vérification |
