@@ -31,7 +31,15 @@ interface Merchant {
   cuba_redemption_allowed: boolean;
 }
 
-interface FulfillmentProfile {\n  minimum_order_amount: number;\n  delivery_fee_amount: number;\n  fulfillment_modes: string[];\n  service_regions: string[];\n  estimated_fulfillment: string | null;\n}\n\ninterface Product {
+interface FulfillmentProfile {
+  minimum_order_amount: number;
+  delivery_fee_amount: number;
+  fulfillment_modes: string[];
+  service_regions: string[];
+  estimated_fulfillment: string | null;
+}
+
+interface Product {
   id: string;
   title: string;
   description: string | null;
@@ -42,7 +50,8 @@ interface FulfillmentProfile {\n  minimum_order_amount: number;\n  delivery_fee_
 function MerchantStorefront() {
   const { merchantId } = Route.useParams();
   const [merchant, setMerchant] = useState<Merchant | null>(null);
-  const [products, setProducts] = useState<Product[]>([]);\n  const [fulfillment, setFulfillment] = useState<FulfillmentProfile | null>(null);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [fulfillment, setFulfillment] = useState<FulfillmentProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<"store" | "about" | "policies">("store");
 
@@ -199,7 +208,17 @@ function MerchantStorefront() {
 
         {tab === "policies" && (
           <div className="cc-hairline mt-6 space-y-3 rounded-2xl border bg-background p-6 text-sm leading-relaxed text-muted-foreground">
-            <p>Payments are made in {token} from your Canada Coin Token balance. Orders are confirmed by the merchant.</p>\n            {fulfillment ? (\n              <div className="space-y-2 rounded-xl border border-border p-4 text-foreground">\n                <p><strong>Fulfillment:</strong> {fulfillment.fulfillment_modes.join(", ")}</p>\n                <p><strong>Minimum order:</strong> {Number(fulfillment.minimum_order_amount).toFixed(2)} {token}</p>\n                <p><strong>Delivery fee:</strong> {Number(fulfillment.delivery_fee_amount).toFixed(2)} {token}</p>\n                {fulfillment.estimated_fulfillment && <p><strong>Estimated timing:</strong> {fulfillment.estimated_fulfillment}</p>}\n                {fulfillment.service_regions.length > 0 && <p><strong>Service regions:</strong> {fulfillment.service_regions.join(", ")}</p>}\n                <p className="text-xs text-muted-foreground">Merchant-provided information. Confirm availability and final terms with the merchant before payment.</p>\n              </div>\n            ) : <p>No fulfillment details have been published by this merchant yet.</p>}
+            <p>Payments are made in {token} from your Canada Coin Token balance. Orders are confirmed by the merchant.</p>
+            {fulfillment ? (
+              <div className="space-y-2 rounded-xl border border-border p-4 text-foreground">
+                <p><strong>Fulfillment:</strong> {fulfillment.fulfillment_modes.join(", ")}</p>
+                <p><strong>Minimum order:</strong> {Number(fulfillment.minimum_order_amount).toFixed(2)} {token}</p>
+                <p><strong>Delivery fee:</strong> {Number(fulfillment.delivery_fee_amount).toFixed(2)} {token}</p>
+                {fulfillment.estimated_fulfillment && <p><strong>Estimated timing:</strong> {fulfillment.estimated_fulfillment}</p>}
+                {fulfillment.service_regions.length > 0 && <p><strong>Service regions:</strong> {fulfillment.service_regions.join(", ")}</p>}
+                <p className="text-xs text-muted-foreground">Merchant-provided information. Confirm availability and final terms with the merchant before payment.</p>
+              </div>
+            ) : <p>No fulfillment details have been published by this merchant yet.</p>}
             <p>
               If something goes wrong, you can open a dispute from your order. Verify the merchant and amount before
               confirming any payment.
