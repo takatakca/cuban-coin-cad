@@ -1,7 +1,7 @@
 -- =====================================================================
 -- CCT — Tests adversariaux de rôles sur PostgreSQL jetable.
 -- Signé Taktak, 2026-12-05. Exécuté par apply-migrations.sh APRÈS les
--- 37 migrations. Toute régression lève une exception (ON_ERROR_STOP).
+-- 39 migrations. Toute régression lève une exception (ON_ERROR_STOP).
 -- Données fictives uniquement, créées puis annulées (ROLLBACK).
 -- Couvre l'étape 3 de docs/AGENT_HANDOFF.md (2026-10-16) :
 --   * SET LOCAL app.guard_bypass='on' ne donne AUCUN pouvoir admin ;
