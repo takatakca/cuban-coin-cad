@@ -359,3 +359,17 @@ test("financial protected-field guard never trusts a client-settable Postgres GU
   assert.match(preflight, /current_setting\[\[:space:\]\]\*\[\(\]/);
   assert.match(preflight, /set_config\[\[:space:\]\]\*\[\(\]/);
 });
+
+test("external deployment stays disabled until Matt approves that specific LIVE release", () => {
+  const workflow = read(".github/workflows/cct-ci.yml");
+  const deployJob = workflow.split("  deploy_pilot:")[1];
+  assert.ok(deployJob, "guarded deployment job must exist");
+  assert.match(
+    deployJob,
+    /if: >-\s*false &&\s*github\.event_name == 'workflow_dispatch'/,
+    "persistent variables or ordinary main pushes must never deploy externally",
+  );
+  assert.match(deployJob, /environment: cct-pilot/);
+  assert.match(deployJob, /github\.ref == 'refs\/heads\/main'/);
+  assert.match(deployJob, /CCT_PILOT_COMPLIANCE_APPROVED == 'true'/);
+});
