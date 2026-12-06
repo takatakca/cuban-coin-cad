@@ -1,3 +1,10 @@
+## Mise à jour — 2026-12-06 (après ajout marketplace)
+
+- La branche PR #1 contient maintenant **39 migrations**, dont `20261206100000_merchant_fulfillment_profiles.sql` (conditions de livraison/commerçant). Le banc CI PostgreSQL 16 a réussi sur le SHA code `8ea4deec9b636c073da19ef12b37b4a353c60911`, run #254 : migrations, rôles T1–T9, preflight, réconciliation et refus d'une base non jetable.
+- T9 vérifie que les conditions sont publiques pour un commerçant approuvé et modifiables uniquement par le propriétaire. Cette migration n'est pas appliquée à une vraie base.
+- PR #1 reste brouillon/non fusionnée. Choix A/B de Matt (B-01), accès au service PostgreSQL Coolify existant et sauvegarde restaurable (B-02) restent requis. Pas de migration LIVE ni de déploiement.
+- Un autre point propriétaire P0 est documenté dans TASK_QUEUE et AGENT_HANDOFF : la spécification Drive historique du token CUBA (1 milliard, 9 décimales) diverge du modèle CCT/CCPT fermé du README/ADR GitHub. Aucun mint/mainnet/liquidité avant confirmation écrite de Matt et validations réglementaires.
+
 # CCT — Passage à PostgreSQL auto-hébergé sur Coolify
 
 _Rédigé le 2026-12-05 par Taktak. Fondé sur le code de `main` (7d5a9b1) et sur
