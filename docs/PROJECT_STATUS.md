@@ -1,3 +1,12 @@
+## Continuation audit — 2026-12-05 (supersedes older infrastructure assumptions)
+
+- Fresh repository HEAD: `1cae5d99ad4db10f9695048521b4de9fd4ecdbe9` (also listed in the 2026-12-04 Drive repository inventory).
+- Open pull requests: none. Open issues: none. Latest workflow run visible to this audit: #218, failed before any job steps because GitHub assigned no runner; the Cloudflare pilot job was skipped. This is runner-allocation failure, not evidence of a compile/test failure.
+- No production deployment, live database, provider webhook, payment, payout, Solana mainnet operation, or domain release was verified.
+- **Current owner instruction:** backend database target is PostgreSQL self-hosted on Coolify; MongoDB is prohibited. Existing repository source still uses Supabase client/configuration and a Cloudflare Workers-oriented runtime. This is an unresolved architecture mismatch, not a completed migration. Do not apply Supabase migrations or deploy the current source to a different database/host by assumption. First inventory existing Coolify PostgreSQL service, confirm exact project/database, backup/restore path, network access and schema; then design and test a controlled migration from current Supabase-dependent code/migrations to that PostgreSQL target. No database was accessed or changed in this audit.
+- Sixteen October 2026 financial/security migrations remain source-only/unapplied per the previous authoritative handoff. Provider-native signature verification, financial/regulatory approvals and TAKATAK `cct` identity authorization remain release gates.
+- The repository-root `.env` was visible in the directory listing but was deliberately NOT opened. Never print or copy secrets. Existing Stripe keys remain untouched.
+
 # Canada Coin Token — Project status
 
 _Last audited: 2026-10-16 (GitHub main; live financial database and domain not verified)._
