@@ -1,3 +1,7 @@
+## P0 — Resolve product/token identity mismatch from source documents (2026-12-06)
+
+Drive's legacy CubaCoin specification names a Solana token **CUBA**, 9 decimals, 1,000,000,000 initial supply, with payment/exchange/loyalty use cases. Current GitHub README and ADRs define **CCT + CCPT** as approved-merchant closed-loop balances, with fixed CAD/USD/EUR conversion ratios and Solana devnet only. These are materially different product/token contracts. Do not mint, deploy mainnet, create liquidity, or silently rename/convert balances. Matt must confirm the canonical product scope, token symbols/supply/decimals, custody model and legal pathway before a live chain action.
+
 ## Competitive product additions — 2026-12-06
 
 - **Implemented on this branch:** merchant fulfillment profile (minimum order, delivery fee, fulfillment modes, service regions, estimated timing), owner-only maintenance, approved-merchant-only public display. Migration: `20261206100000_merchant_fulfillment_profiles.sql`; role regression T9 and source contract regression added. Not applied to production.
