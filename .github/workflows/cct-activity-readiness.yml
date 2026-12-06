@@ -1,0 +1,38 @@
+name: CCT activity history source verification
+
+on:
+  push:
+    branches: [taktak/activity-history-filters-20261206]
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/routes/activity.tsx"
+      - "src/lib/activity.ts"
+      - "tests/security-contracts.test.mjs"
+      - ".github/workflows/cct-activity-readiness.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Financial activity build and contract checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Restore exact locked dependencies
+        run: bun install --frozen-lockfile
+      - name: Check application security contracts and SQL syntax
+        run: node --test tests/security-contracts.test.mjs tests/sql-migration-syntax.test.mjs
+      - name: Verify canonical payment event signature tests
+        run: bun test tests/payment-signature.test.ts
+      - name: Compile application without publishing externally
+        env:
+          VITE_CCT_RELEASE_SHA: ${{ github.sha }}
+        run: bun run build
+
+# This workflow has no deploy actions, secrets, purchases, payments or network
+# notifications to external recipients. A green build is not LIVE evidence.
