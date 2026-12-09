@@ -44,7 +44,7 @@ export function TransactionReview({
   stepUpSlot?: React.ReactNode;
 }) {
   // No verified OTP/MFA step-up exists yet; do not allow a checkbox to replace one.
-  const blocked = risk?.decision !== "allow";
+  const blocked = risk?.decision !== "allow" || !details.rate?.trim() || !details.fee?.trim();
 
   return (
     <Card className="overflow-hidden p-0">
@@ -86,8 +86,8 @@ export function TransactionReview({
             </Line>
           )}
           {details.method && <Line label="Method">{details.method}</Line>}
-          <Line label="Rate">{details.rate ?? "1:1 platform rate"}</Line>
-          <Line label="Fees">{details.fee ?? "$0.00 — no platform fee during pilot"}</Line>
+          <Line label="Rate">{details.rate ?? "Rate not confirmed"}</Line>
+          <Line label="Fees">{details.fee ?? "Fees not confirmed"}</Line>
           <Line label="Reference">
             <span className="font-mono text-xs">{details.reference}</span>
           </Line>
@@ -131,7 +131,9 @@ export function TransactionReview({
           </div>
         )}
 
-        {risk?.decision === "step_up" && !blocked && stepUpSlot}
+        {(!details.rate?.trim() || !details.fee?.trim()) && (
+          <p role="alert" className="text-sm text-muted-foreground">Payment confirmation is unavailable until the rate and fees are provided.</p>
+        )}
       </div>
 
       <div className="flex flex-col gap-2 border-t bg-surface px-5 py-4 sm:flex-row-reverse">
