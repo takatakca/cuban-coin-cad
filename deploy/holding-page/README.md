@@ -6,8 +6,12 @@ _Signé Taktak, 2026-12-06._
 
 Vérifié en direct le 2026-12-06 (≈ 13 h 15 HNE) :
 
-- `canadatoken.ca` résout vers **209.145.49.63** (DNS Google), serveur **nginx/1.27.5**.
-  Ce n'est pas le serveur Coolify de Food Hub (31.220.96.134).
+- `canadatoken.ca` et `www` (CNAME) résolvent vers **209.145.49.63** (DNS Google), serveur **nginx/1.27.5**.
+  D'après le fichier Drive « 2026-11-04 — TAKATAK hosting (MochaHost → Coolify) — MAIN FILE »,
+  209.145.49.63 est **vps2, le second serveur Coolify** (31.220.96.134 = vps1).
+  Ce même fichier (O-18, 2026-11-04) dit pourtant que canadatoken « reste chez MochaHost » :
+  **le DNS a changé depuis**, la page trompeuse est servie depuis vps2 Coolify.
+- **Revérifié le 2026-12-09 ≈ 09 h 10 HNE : inchangé** (même IP, même page, mêmes chiffres, `BUY NOW`).
 - `https://canadatoken.ca/` → HTTP 200, page **« FairTrade Crypto »**, absente de ce dépôt.
 - `https://canadatoken.ca/api/health` → **HTTP 404** : l'application de ce dépôt n'y est pas déployée.
 - La page en ligne affiche des chiffres financiers **non vérifiés** pour un jeton
@@ -28,11 +32,12 @@ qui est vrai : service en préparation, aucune vente ni placement.
 
 ## Publication — décision de Matt requise (B-03)
 
-Rien n'a été publié. Le serveur 209.145.49.63 n'est pas accessible depuis
-cette session et son propriétaire n'est pas confirmé. Options pour Matt :
+Rien n'a été publié. Aucun accès Coolify dans cette session (le jeton API
+Coolify a été retiré — item O-19 du fichier Drive d'hébergement). Options pour Matt :
 
-1. Remplacer le contenu servi par nginx sur 209.145.49.63 par `index.html`
-   (le plus rapide pour retirer les chiffres trompeurs) ;
+1. Dans Coolify vps2, trouver l'application qui répond pour `canadatoken.ca`
+   et remplacer son contenu par `index.html` (application statique nginx),
+   ou donner un jeton Coolify temporaire (O-19) pour que l'agent le fasse ;
 2. ou couper temporairement le site ;
 3. ou repointer le DNS vers une cible approuvée — **jamais** vers l'application
    avant les portes PSP / légales / base Coolify.
