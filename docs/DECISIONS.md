@@ -1,3 +1,7 @@
+## ADR-040 — Suivi de livraison informatif, sans effet financier (2026-12-09, Taktak)
+
+Les étapes de livraison (accepté, en préparation, en livraison, livré, échec) sont un journal en ajout seul saisi par le seul commerçant propriétaire, pour les commandes payées, en avant seulement. Elles ne modifient jamais `orders.status`, les soldes, le journal CCT, les remboursements ni les règlements ; « livré » ne déclenche aucun paiement au commerçant. Les avis sont in-app ; tout avis SMS/WhatsApp/courriel exige l'accord de Matt. Origine : écart concurrentiel Katapulk (`docs/COMPETITOR_GAP_ANALYSIS.md`).
+
 ## ADR-019 — Merchant fulfillment terms are informational and owner-controlled (2026-12-06)
 
 CCT adds a separate `merchant_fulfillment_profiles` table for minimum order, delivery fee, fulfillment modes, service regions and estimated fulfillment. Public SELECT is limited to approved merchants; authenticated merchant owners may read and update only their own profile; anon users have no write access. These fields are informational, use the merchant's CCT/CCPT denomination in the UI, and must never trigger wallet credit, payout or a delivery-complete status. Migration and UI are on PR #1 only until reviewed/merged and deployed with the approved Coolify architecture.

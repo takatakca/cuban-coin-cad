@@ -1,3 +1,10 @@
+## Relève — 2026-12-09 (Taktak, Claude Opus 5.5)
+
+- **Vérifié en direct le 2026-12-09 ≈ 09 h 10 HNE** : `main` `983de6e`, CI #271 verte. `canadatoken.ca` et `www` → **209.145.49.63 = vps2 Coolify** (fichier Drive d'hébergement) ; la page « FairTrade Crypto » trompeuse (prix, capitalisation, staking, `BUY NOW`) est **toujours en ligne**, `/api/health` 404. PR #3 (page d'attente) **non fusionnée** — remise à jour sur `main`. PR #2 (autre agent) en brouillon.
+- Base CCT : projet Supabase `nndsraaxbmfqkcruxobl` absent du compte connecté (constat du 2026-12-06) ; aucun accès PostgreSQL Coolify ; aucune mutation.
+- Ajout (branche `taktak/order-fulfillment-timeline-20261209`) : analyse concurrent **Katapulk** + suivi de livraison des commandes (migration non appliquée `20261209090000`, RPC propriétaire, frise client, contrôle commerçant, T10 + preuve négative). 40 migrations, banc local T1–T10 + preflight + réconciliation PASS.
+- **Prochaine action** : vérifier la CI de la PR du suivi de livraison ; Matt : fusionner PR #3 et retirer la page trompeuse sur vps2 (B-03), puis B-01/B-02/B-04 ; décision produit CUBA vs CCT/CCPT ; PSP/légal/`cct`/MFA. Écarts Katapulk suivants : avis SMS/WhatsApp (oui de Matt), photo de livraison (stockage privé), panier multi-commerçants (conception).
+
 ## Post-merge handoff — 2026-12-06
 
 PR #1 is merged. Current main SHA: `c4b69d0358b8a3321fe27af65bd836b877cae246`. Run #259 on the exact PR head succeeded: TanStack build, security/HMAC checks, 39 SQL migrations on disposable PostgreSQL 16, T1–T9, finance preflight, ledger reconciliation and negative non-disposable database guard. Pilot/deployment job skipped. Main push CI #260 was running at the last status check.

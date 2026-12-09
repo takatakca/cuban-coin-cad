@@ -1,3 +1,9 @@
+## État vérifié — 2026-12-09 (Taktak, Claude Opus 5.5)
+
+- **Vérifié en direct le 2026-12-09 ≈ 09 h 10 HNE** : `main` `983de6e`, CI #271 verte. `canadatoken.ca` et `www` → **209.145.49.63 = vps2 Coolify** (fichier Drive d'hébergement) ; la page « FairTrade Crypto » trompeuse (prix, capitalisation, staking, `BUY NOW`) est **toujours en ligne**, `/api/health` 404. PR #3 (page d'attente) **non fusionnée** — remise à jour sur `main`. PR #2 (autre agent) en brouillon.
+- Base CCT : projet Supabase `nndsraaxbmfqkcruxobl` absent du compte connecté (constat du 2026-12-06) ; aucun accès PostgreSQL Coolify ; aucune mutation.
+- Ajout (branche `taktak/order-fulfillment-timeline-20261209`) : analyse concurrent **Katapulk** + suivi de livraison des commandes (migration non appliquée `20261209090000`, RPC propriétaire, frise client, contrôle commerçant, T10 + preuve négative). 40 migrations, banc local T1–T10 + preflight + réconciliation PASS.
+
 ## Post-merge status — 2026-12-06
 
 - PR #1 merged to `main`: `c4b69d0358b8a3321fe27af65bd836b877cae246`. Main now contains 39 migrations, direct financial-write revocation, PostgreSQL 16 disposable harness, merchant fulfillment transparency, MCP marketplace fix and TropiPay gap review.

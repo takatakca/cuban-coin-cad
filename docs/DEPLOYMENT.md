@@ -1,3 +1,7 @@
+## 2026-12-09 (Taktak)
+
+`canadatoken.ca` est servi par **vps2 Coolify (209.145.49.63)**, pas par MochaHost (contrairement à O-18 du fichier Drive du 2026-11-04). Le retrait de la page trompeuse se fait donc dans Coolify vps2. Migration à appliquer en plus : `20261209090000_order_fulfillment_timeline.sql` (sans effet financier). Aucun déploiement effectué.
+
 ## Marketplace fulfillment transparency — 2026-12-06
 
 Migration `20261206100000_merchant_fulfillment_profiles.sql` adds an owner-maintained, public-read-only-for-approved-merchants fulfillment profile. It is included in the disposable PostgreSQL migration harness and must pass the exact PR SHA CI and role test T9 before review. It is **not applied to the live database**. After B-01/B-02 are resolved, include it in the controlled backup/migration plan; verify owner-only write and public approved-merchant read policies against the actual Coolify database before deployment.
