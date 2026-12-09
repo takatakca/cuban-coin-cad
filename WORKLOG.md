@@ -22,3 +22,5 @@ Newest first, one line per piece of work. Rule: `AGENTS.md` › Work log rule.
 Format: `YYYY-MM-DD | agent | branch → PR | status | what | next step`
 
 - 2026-10-08 | claude (owner setup) | default branch | done | Added the work log rule, this log and the stop reminder | every agent follows AGENTS.md › Work log rule
+
+- 2026-12-09 — CI #269 success. Source fix 4b966945c79721420b668a405b36363835ba67af: TransactionReview no longer invents default rate or pilot fee; confirmation blocked if rate/fee missing. Caller compatibility and new CI pending; not deployed. No financial authorization changed. Coolify access, architecture, token scope, SMTP, identity and legal gates remain open.
