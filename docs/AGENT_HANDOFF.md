@@ -3,7 +3,9 @@
 - **Vérifié en direct le 2026-12-09 ≈ 09 h 10 HNE** : `main` `983de6e`, CI #271 verte. `canadatoken.ca` et `www` → **209.145.49.63 = vps2 Coolify** (fichier Drive d'hébergement) ; la page « FairTrade Crypto » trompeuse (prix, capitalisation, staking, `BUY NOW`) est **toujours en ligne**, `/api/health` 404. PR #3 (page d'attente) **non fusionnée** — remise à jour sur `main`. PR #2 (autre agent) en brouillon.
 - Base CCT : projet Supabase `nndsraaxbmfqkcruxobl` absent du compte connecté (constat du 2026-12-06) ; aucun accès PostgreSQL Coolify ; aucune mutation.
 - Ajout (branche `taktak/order-fulfillment-timeline-20261209`) : analyse concurrent **Katapulk** + suivi de livraison des commandes (migration non appliquée `20261209090000`, RPC propriétaire, frise client, contrôle commerçant, T10 + preuve négative). 40 migrations, banc local T1–T10 + preflight + réconciliation PASS.
-- **Prochaine action** : vérifier la CI de la PR du suivi de livraison ; Matt : fusionner PR #3 et retirer la page trompeuse sur vps2 (B-03), puis B-01/B-02/B-04 ; décision produit CUBA vs CCT/CCPT ; PSP/légal/`cct`/MFA. Écarts Katapulk suivants : avis SMS/WhatsApp (oui de Matt), photo de livraison (stockage privé), panier multi-commerçants (conception).
+- CI PR #4 (`5c49f11`) : build + banc PostgreSQL SUCCESS ; CI PR #3 (`0a7df94`) : SUCCESS ; les deux fusionnables proprement, non fusionnées par l'agent.
+- Courriel « TERMINÉ — cuban-coin-cad » **non envoyé** : SMTP impossible depuis la session (aucun identifiant SMTP, aucun client, hôtes SMTP injoignables) ; règle : pas d'autre canal. Note Drive : « 2026-12-09 — Cuban Coin CAD (cuban-coin-cad) — Relève LIVE, Katapulk et suivi de livraison — Taktak ».
+- **Prochaine action** : Matt : fusionner PR #3 et retirer la page trompeuse sur vps2 (B-03), puis B-01/B-02/B-04 ; décision produit CUBA vs CCT/CCPT ; PSP/légal/`cct`/MFA. Écarts Katapulk suivants : avis SMS/WhatsApp (oui de Matt), photo de livraison (stockage privé), panier multi-commerçants (conception).
 
 ## Post-merge handoff — 2026-12-06
 
