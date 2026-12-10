@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { PageFrame } from "@/components/app/PageFrame";
 import { RequireAuth } from "@/components/RequireAuth";
 import { Card } from "@/components/ui/card";
@@ -62,6 +62,52 @@ interface ProductRow {
   merchants: { business_name: string; country: string; status: string } | null;
 }
 
+type QuoteToken = "CCT" | "CCPT";
+
+interface TransactionQuote {
+  quote_id: string;
+  intent: "convert" | "pay";
+  product_id: string | null;
+  merchant_id: string | null;
+  quantity: number | null;
+  debit_token: QuoteToken;
+  credit_token: QuoteToken;
+  debit_amount: number;
+  credit_amount: number;
+  rate: number;
+  fee: number;
+  fee_token: QuoteToken;
+  created_at: string;
+  expires_at: string;
+}
+
+function parseTransactionQuote(value: unknown): TransactionQuote | null {
+  if (!value || typeof value !== "object") return null;
+  const q = value as Record<string, unknown>;
+  const isToken = (v: unknown): v is QuoteToken => v === "CCT" || v === "CCPT";
+  const finiteNonNegative = (v: unknown) => typeof v === "number" && Number.isFinite(v) && v >= 0;
+  const finitePositive = (v: unknown) => typeof v === "number" && Number.isFinite(v) && v > 0;
+  if (
+    typeof q.quote_id !== "string" ||
+    (q.intent !== "convert" && q.intent !== "pay") ||
+    !(q.product_id === null || typeof q.product_id === "string") ||
+    !(q.merchant_id === null || typeof q.merchant_id === "string") ||
+    !(q.quantity === null || (typeof q.quantity === "number" && Number.isInteger(q.quantity) && q.quantity > 0)) ||
+    !isToken(q.debit_token) ||
+    !isToken(q.credit_token) ||
+    !finitePositive(q.debit_amount) ||
+    !finitePositive(q.credit_amount) ||
+    !finitePositive(q.rate) ||
+    !finiteNonNegative(q.fee) ||
+    !isToken(q.fee_token) ||
+    typeof q.created_at !== "string" ||
+    typeof q.expires_at !== "string" ||
+    !Number.isFinite(Date.parse(q.created_at)) ||
+    !Number.isFinite(Date.parse(q.expires_at))
+  ) return null;
+  return q as unknown as TransactionQuote;
+}
+
 function Transfer() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -74,12 +120,11 @@ function Transfer() {
   const [products, setProducts] = useState<ProductRow[]>([]);
   const [balances, setBalances] = useState<{ CCT: number; CCPT: number }>({ CCT: 0, CCPT: 0 });
   const [risk, setRisk] = useState<RiskOutcome | null>(null);
+  const [quote, setQuote] = useState<TransactionQuote | null>(null);
+  const [quoteError, setQuoteError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [receipt, setReceipt] = useState<{ title: string; amount: number; token: string; ref: string; activityId?: string } | null>(null);
   const [loading, setLoading] = useState(true);
-  // Keep the SAME key when retrying an uncertain conversion response.
-  // A new amount/new page gets a fresh transaction key.
-  const conversionKeyRef = useRef<{ amount: number; key: string } | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -109,28 +154,66 @@ function Transfer() {
   const product = useMemo(() => products.find((p) => p.id === productId) ?? null, [products, productId]);
   const numericAmount = Number(amount) || 0;
   const payAmount = intent === "pay" ? Number(product?.price_cct ?? 0) : numericAmount;
-  // Merchant country determines the token; unknown destinations are not eligible.
-  const paymentToken = product?.merchants?.country === "CU" ? "CCPT" : product?.merchants?.country === "CA" ? "CCT" : null;
 
-  async function runRiskCheck() {
+  async function prepareServerReview() {
     setRisk(null);
-    const token = intent === "pay" ? paymentToken : "CCT";
-    if (!token) return toast.error("This merchant payment currency is not supported.");
-    const { data, error } = await supabase.rpc("assess_transaction_risk", {
-      p_transaction_type: intent ?? "unknown",
-      p_amount: payAmount,
-      p_token: token,
-      p_related_id: productId ?? undefined,
-      p_device: {
-        browser: typeof navigator !== "undefined" ? navigator.userAgent.slice(0, 80) : null,
-        new_device: "false",
-      },
-    } as never);
-    if (error) {
-      toast.error(humanError(error, "We couldn't run our security checks. Please try again."));
-      return;
+    setQuote(null);
+    setQuoteError(null);
+    setBusy(true);
+    try {
+      if (intent !== "convert" && intent !== "pay") throw new Error("This transaction type cannot be quoted.");
+      const { data: quoteData, error: quoteRpcError } = await supabase.rpc(
+        "issue_transaction_quote" as never,
+        {
+          p_intent: intent,
+          p_amount: intent === "convert" ? numericAmount : null,
+          p_product_id: intent === "pay" ? product?.id ?? null : null,
+          p_quantity: 1,
+        } as never,
+      );
+      if (quoteRpcError) throw quoteRpcError;
+      const nextQuote = parseTransactionQuote(quoteData);
+      if (!nextQuote) throw new Error("The server returned an incomplete transaction quote.");
+      if (nextQuote.intent !== intent) throw new Error("The server quote does not match the requested transaction.");
+      if (Date.parse(nextQuote.expires_at) <= Date.now()) throw new Error("The server quote expired before review.");
+
+      if (intent === "convert") {
+        if (nextQuote.product_id !== null || nextQuote.merchant_id !== null) {
+          throw new Error("The conversion quote contains an unexpected merchant or product.");
+        }
+      } else {
+        if (!product || nextQuote.product_id !== product.id || nextQuote.merchant_id !== product.merchant_id) {
+          throw new Error("The server quote does not match the selected merchant purchase.");
+        }
+      }
+
+      if (nextQuote.debit_amount > balances[nextQuote.debit_token]) {
+        throw new Error(`Insufficient ${nextQuote.debit_token} balance for the server quote.`);
+      }
+
+      setQuote(nextQuote);
+
+      const { data: riskData, error: riskError } = await supabase.rpc("assess_transaction_risk", {
+        p_transaction_type: nextQuote.intent,
+        p_amount: nextQuote.debit_amount,
+        p_token: nextQuote.debit_token,
+        p_related_id: nextQuote.product_id ?? undefined,
+        p_device: {
+          browser: typeof navigator !== "undefined" ? navigator.userAgent.slice(0, 80) : null,
+          new_device: "false",
+        },
+      } as never);
+      if (riskError) throw riskError;
+      setRisk(riskData as unknown as RiskOutcome);
+    } catch (e) {
+      const message = humanError(e, "A verified server quote is not available. Nothing can be confirmed.");
+      setQuote(null);
+      setRisk(null);
+      setQuoteError(message);
+      toast.error(message);
+    } finally {
+      setBusy(false);
     }
-    setRisk(data as unknown as RiskOutcome);
   }
 
   function goToReview() {
@@ -142,21 +225,29 @@ function Transfer() {
       navigate({ to: "/orders" });
       return;
     }
-    if (intent === "convert") {
-      if (numericAmount <= 0) return toast.error("Enter an amount greater than zero.");
-      if (numericAmount > balances.CCT) return toast.error("That's more than your available CCT balance.");
+    if (intent === "convert" && numericAmount <= 0) {
+      return toast.error("Enter an amount greater than zero.");
     }
     if (intent === "pay") {
       if (!product) return toast.error("Choose what you're paying for.");
-      if (!paymentToken) return toast.error("This merchant payment currency is not supported.");
       if (!Number.isFinite(payAmount) || payAmount <= 0) return toast.error("This listing has no valid price.");
-      if (payAmount > balances[paymentToken]) return toast.error(`You don't have enough ${paymentToken} to pay this merchant.`);
     }
     setStep(4);
-    void runRiskCheck();
+    void prepareServerReview();
   }
 
   async function confirm() {
+    if (!quote) {
+      toast.error("A verified server quote is required before confirmation.");
+      return;
+    }
+    if (Date.parse(quote.expires_at) <= Date.now()) {
+      setQuote(null);
+      setRisk(null);
+      setQuoteError("This server quote expired. Request a new quote before confirming.");
+      toast.error("This server quote expired. Request a new quote before confirming.");
+      return;
+    }
     if (!risk || risk.decision !== "allow") {
       toast.error("This transaction needs further security review before it can proceed.");
       return;
@@ -164,8 +255,8 @@ function Transfer() {
     setBusy(true);
     try {
       const { data: allowed, error: rlError } = await supabase.rpc("consume_rate_limit", {
-        p_action: intent === "convert" ? "conversion" : "checkout",
-        p_max: intent === "convert" ? 10 : 15,
+        p_action: quote.intent === "convert" ? "conversion" : "checkout",
+        p_max: quote.intent === "convert" ? 10 : 15,
         p_window_seconds: 3600,
       } as never);
       if (rlError) throw rlError;
@@ -175,31 +266,29 @@ function Transfer() {
         return;
       }
 
-      if (intent === "convert") {
-        const key = conversionKeyRef.current?.amount === numericAmount
-          ? conversionKeyRef.current.key
-          : `conv-${crypto.randomUUID()}`;
-        conversionKeyRef.current = { amount: numericAmount, key };
-        const { error } = await supabase.rpc("convert_cct_to_ccpt", {
-          p_amount: numericAmount,
-          p_idempotency_key: key,
+      const { data, error } = await supabase.rpc(
+        "execute_transaction_quote" as never,
+        { p_quote_id: quote.quote_id } as never,
+      );
+      if (error) throw error;
+      const result = data as unknown as { result_id?: unknown } | null;
+      const resultId = typeof result?.result_id === "string" ? result.result_id : undefined;
+      if (!resultId) throw new Error("The server did not return a transaction receipt.");
+
+      if (quote.intent === "convert") {
+        setReceipt({
+          title: "Conversion completed",
+          amount: quote.debit_amount,
+          token: `${quote.debit_token} → ${quote.credit_token}`,
+          ref: shortRef(resultId, "CNV"),
         });
-        if (error) throw error;
-        setReceipt({ title: "Conversion completed", amount: numericAmount, token: "CCT → CCPT", ref: shortRef(key, "CNV") });
-      } else if (intent === "pay" && product && paymentToken) {
-        const { data, error } = await supabase.rpc("purchase_product", {
-          p_product_id: product.id,
-          p_quantity: 1,
-          p_token: paymentToken,
-        } as never);
-        if (error) throw error;
-        const orderId = typeof data === "string" ? data : undefined;
+      } else {
         setReceipt({
           title: "Payment submitted",
-          amount: Number(product.price_cct),
-          token: paymentToken,
-          ref: shortRef(orderId, "ORD"),
-          activityId: orderId ? `order_${orderId}` : undefined,
+          amount: quote.debit_amount,
+          token: quote.debit_token,
+          ref: shortRef(resultId, "ORD"),
+          activityId: `order_${resultId}`,
         });
       }
       setStep(6);
