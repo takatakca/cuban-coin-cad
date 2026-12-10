@@ -446,7 +446,7 @@ function Transfer() {
                     )}
                     <div className="flex items-baseline justify-between gap-4">
                       <dt className="text-muted-foreground">Fees</dt>
-                      <dd className="text-foreground">None</dd>
+                      <dd className="text-foreground">Not confirmed</dd>
                     </div>
                     <div className="flex items-baseline justify-between gap-4 border-t border-border pt-4">
                       <dt className="text-muted-foreground">Total</dt>
