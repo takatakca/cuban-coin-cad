@@ -405,3 +405,17 @@ test("merchant fulfillment policies are public only after approval and editable 
   assert.match(storefront, /Delivery fee/);
   assert.match(storefront, /Service regions/);
 });
+
+
+test("unquoted conversion and CA/CU merchant reviews remain closed", () => {
+  const review = read("src/components/TransactionReview.tsx");
+  const transfer = read("src/routes/transfer.tsx");
+  const legacy = read("src/components/ConvertButton.tsx");
+  assert.ok(review.includes('!details.rate?.trim() || !details.fee?.trim()'));
+  assert.ok(review.includes('disabled={busy || blocked || !risk}'));
+  assert.ok(transfer.includes('country === "CA" ? "CCT"'));
+  assert.ok(transfer.includes('country === "CU" ? "CCPT"'));
+  assert.ok(!transfer.includes('>None</dd>'));
+  assert.ok(legacy.includes('<Button disabled'));
+  assert.ok(!legacy.includes('supabase.rpc'));
+});
