@@ -1,3 +1,13 @@
+## B-01/B-02 autonomous preparation — 2026-12-10
+
+PR #5 remains DRAFT and unmerged. Re-verification of the pre-preparation head `644fae3d5e8943d4120e3c6fecb13e7023999acb` confirmed Actions #290 SUCCESS and deployment SKIPPED. The next decision-neutral preparation step was completed without Coolify or production access: `scripts/postgres-selfhosted/inventory-supabase-dependencies.mjs` now runs in CI and `docs/B01_B02_DEPENDENCY_INVENTORY_2026-12-10.md` records the current architecture surface.
+
+Actions #291 inventory result: 146 source files; 45 Supabase client/server integration files; 5 service/admin-client files; 43 distinct RPC names, all defined in committed migrations; 43 relations, with only `mcp_access_logs` absent from committed relations; 7 auth methods; one Realtime consumer (`NotificationsPanel.tsx`); zero Supabase Storage consumers. This refresh neither selects Option A/B nor invents an adapter/runtime. It performs no database access or backup.
+
+No further B-01/B-02 preparation can truthfully cross the owner/runtime boundary: B-01 requires Matt's architecture decision; B-02 requires the real PostgreSQL service plus an authorized restore-tested backup. CUBA-vs-CCT+CCPT, TAKATAK identity/MFA, PSP/legal/FINTRAC/sanctions and LIVE gates also remain owner/external. Do not infer or fabricate rate, fee, corridor, PSP or beneficiary configuration.
+
+Google Drive remains BLOCKED: search/fetch of the Cuban Coin audit document and append retry returned an internal connector error again on 2026-12-10. Sync this checkpoint first when the connector recovers; do not claim Drive is current.
+
 ## Quote UI continuation — 2026-12-10
 
 PR #5 remains DRAFT and unmerged. Exact UI/test SHA `458d23579ff3385649ab5d62761ed8460fcb3604` passed Actions #289 / run `48633869094`: off-server build/security/HMAC PASS; all 40 migrations on disposable PostgreSQL 16 PASS; functional quote tests PASS for conversion, Canadian merchant and Cuban merchant; real concurrency single-use quote test PASS; finance preflight, ledger reconciliation and non-disposable database guard PASS; deployment job SKIPPED.
