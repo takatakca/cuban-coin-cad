@@ -299,8 +299,7 @@ function Transfer() {
     }
   }
 
-  const summaryToken = intent === "convert" ? "CCT" : paymentToken ?? "CCT";
-  const available = summaryToken === "CCT" ? balances.CCT : balances.CCPT;
+  const quotedAvailable = quote ? balances[quote.debit_token] : null;
   const riskCopy = risk ? riskLanguage(risk.decision) : null;
 
   return (
@@ -430,17 +429,16 @@ function Transfer() {
                                 </span>
                               </span>
                               <span className="cc-num shrink-0 text-sm font-semibold">
-                                {formatToken(p.price_cct, p.merchants?.country === "CU" ? "CCPT" : "CCT")}
+                                {Number(p.price_cct).toLocaleString("en-CA", { maximumFractionDigits: 4 })}
+                                <span className="ml-1 text-xs font-normal text-muted-foreground">listed units</span>
                               </span>
                             </button>
                           ))}
                         </div>
                       )}
                       <p className="mt-3 text-xs text-muted-foreground">
-                         {paymentToken
-                           ? `Available ${formatToken(balances[paymentToken], paymentToken)}`
-                           : "Select a merchant to view your available payment balance."}
-                       </p>
+                        The debit token, amount, fees and recipient binding are confirmed only by the server quote at review.
+                      </p>
                     </>
                   ) : (
                     <div className="text-sm">
@@ -459,21 +457,48 @@ function Transfer() {
                 </Card>
               )}
 
-              {(step === 4 || step === 5) && intent && (
+              {(step === 4 || step === 5) && intent && !quote && (
+                <Card className="p-6 sm:p-8">
+                  <h2 className="text-lg font-semibold text-foreground">Verified server quote required</h2>
+                  <p role={quoteError ? "alert" : undefined} className="mt-2 text-sm text-muted-foreground">
+                    {busy
+                      ? "Requesting current amount, token, rate, fees and expiry from the server…"
+                      : quoteError ?? "No authoritative quote is available. Confirmation remains blocked."}
+                  </p>
+                  <div className="mt-6 flex gap-2">
+                    <Button
+                      variant="outline"
+                      className="flex-1"
+                      disabled={busy}
+                      onClick={() => { setQuote(null); setRisk(null); setQuoteError(null); setStep(3); }}
+                    >
+                      Back
+                    </Button>
+                    <Button className="flex-1" disabled={busy} onClick={() => void prepareServerReview()}>
+                      {busy ? "Requesting…" : "Retry quote"}
+                    </Button>
+                  </div>
+                </Card>
+              )}
+
+              {(step === 4 || step === 5) && intent && quote && (
                 <TransactionReview
-                  title={intent === "convert" ? "Convert CCT to CCPT" : `Pay ${product?.merchants?.business_name ?? "merchant"}`}
+                  title={quote.intent === "convert" ? "Convert CCT to CCPT" : `Pay ${product?.merchants?.business_name ?? "verified merchant"}`}
                   risk={risk}
                   busy={busy}
-                  confirmLabel={intent === "convert" ? "Confirm conversion" : "Confirm payment"}
+                  confirmLabel={quote.intent === "convert" ? "Confirm conversion" : "Confirm payment"}
                   details={{
-                    youSend: { amount: payAmount, token: intent === "convert" ? "CCT" : paymentToken ?? "CCT" },
-                    theyReceive: { amount: payAmount, token: intent === "convert" ? "CCPT" : paymentToken ?? "CCT" },
-                    counterparty: intent === "pay" ? product?.merchants?.business_name : undefined,
-                    counterpartyVerified: intent === "pay",
-                    reference: shortRef(productId ?? user?.id, intent === "convert" ? "CNV" : "PAY"),
-                    method: intent === "pay" ? "Platform balance" : "Internal conversion",
+                    youSend: { amount: quote.debit_amount, token: quote.debit_token },
+                    theyReceive: { amount: quote.credit_amount, token: quote.credit_token },
+                    counterparty: quote.intent === "pay" ? product?.merchants?.business_name : undefined,
+                    counterpartyVerified: quote.intent === "pay",
+                    rate: `${quote.rate} ${quote.credit_token} per ${quote.debit_token}`,
+                    fee: `${quote.fee} ${quote.fee_token}`,
+                    reference: shortRef(quote.quote_id, quote.intent === "convert" ? "CNV" : "PAY"),
+                    method: quote.intent === "pay" ? "Platform balance" : "Internal conversion",
+                    expiresAt: quote.expires_at,
                   }}
-                  onBack={() => setStep(3)}
+                  onBack={() => { setQuote(null); setRisk(null); setQuoteError(null); setStep(3); }}
                   onConfirm={confirm}
                 />
               )}
@@ -515,40 +540,48 @@ function Transfer() {
                     <div className="flex items-baseline justify-between gap-4">
                       <dt className="text-muted-foreground">You send</dt>
                       <dd className="cc-num text-2xl font-semibold text-foreground">
-                        {formatToken(payAmount, summaryToken)}
+                        {quote ? formatToken(quote.debit_amount, quote.debit_token) : "Server quote pending"}
                       </dd>
                     </div>
                     {intent === "pay" && (
                       <div className="flex items-baseline justify-between gap-4">
                         <dt className="text-muted-foreground">Recipient</dt>
                         <dd className="flex items-center gap-1.5 text-right font-medium text-foreground">
-                          {product?.merchants?.business_name ?? "Not chosen yet"}
-                          {product && <BadgeCheck className="h-4 w-4 text-success" />}
+                          {quote && product?.merchants?.business_name ? product.merchants.business_name : "Server quote pending"}
+                          {quote && product && <BadgeCheck className="h-4 w-4 text-success" />}
                         </dd>
                       </div>
                     )}
                     {intent === "convert" && (
                       <div className="flex items-baseline justify-between gap-4">
                         <dt className="text-muted-foreground">You receive</dt>
-                        <dd className="cc-num font-medium text-foreground">{formatToken(numericAmount, "CCPT")}</dd>
+                        <dd className="cc-num font-medium text-foreground">
+                          {quote ? formatToken(quote.credit_amount, quote.credit_token) : "Server quote pending"}
+                        </dd>
                       </div>
                     )}
                     <div className="flex items-baseline justify-between gap-4">
-                      <dt className="text-muted-foreground">Fees</dt>
-                      <dd className="text-foreground">Not confirmed</dd>
-                    </div>
-                    <div className="flex items-baseline justify-between gap-4 border-t border-border pt-4">
-                      <dt className="text-muted-foreground">Total</dt>
-                      <dd className="cc-num font-semibold text-foreground">{formatToken(payAmount, summaryToken)}</dd>
+                      <dt className="text-muted-foreground">Rate</dt>
+                      <dd className="text-foreground">
+                        {quote ? `${quote.rate} ${quote.credit_token} per ${quote.debit_token}` : "Not confirmed"}
+                      </dd>
                     </div>
                     <div className="flex items-baseline justify-between gap-4">
+                      <dt className="text-muted-foreground">Fees</dt>
+                      <dd className="text-foreground">{quote ? `${quote.fee} ${quote.fee_token}` : "Not confirmed"}</dd>
+                    </div>
+                    <div className="flex items-baseline justify-between gap-4 border-t border-border pt-4">
                       <dt className="text-muted-foreground">Available after</dt>
-                      <dd className="cc-num text-foreground">{formatToken(Math.max(available - payAmount, 0), summaryToken)}</dd>
+                      <dd className="cc-num font-semibold text-foreground">
+                        {quote && quotedAvailable !== null
+                          ? formatToken(Math.max(quotedAvailable - quote.debit_amount - (quote.fee_token === quote.debit_token ? quote.fee : 0), 0), quote.debit_token)
+                          : "Not confirmed"}
+                      </dd>
                     </div>
                     <div className="flex items-baseline justify-between gap-4">
                       <dt className="text-muted-foreground">Reference</dt>
                       <dd className="font-mono text-xs text-muted-foreground">
-                        {shortRef(productId ?? user?.id, intent === "convert" ? "CNV" : "PAY")}
+                        {quote ? shortRef(quote.quote_id, quote.intent === "convert" ? "CNV" : "PAY") : "Pending quote"}
                       </dd>
                     </div>
                   </dl>
