@@ -82,7 +82,7 @@ fi
 rm -f "$o1" "$o2"
 
 "${PSQL[@]}" <<SQL
-DO $$
+DO \$\$
 DECLARE n integer; consumed timestamptz; cct numeric;
 BEGIN
  SELECT count(*) INTO n FROM public.token_conversions
@@ -94,5 +94,5 @@ BEGIN
   WHERE w.user_id='$BUYER' AND wb.token='CCT';
  IF cct IS DISTINCT FROM 90 THEN RAISE EXCEPTION 'QC CCT balance %, expected 90',cct; END IF;
  RAISE NOTICE 'QC OK: concurrent double execution serialized to exactly one conversion';
-END $$;
+END \$\$;
 SQL
