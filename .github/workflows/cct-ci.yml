@@ -23,6 +23,8 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
+      - name: Inventory B-01/B-02 Supabase dependencies
+        run: node scripts/postgres-selfhosted/inventory-supabase-dependencies.mjs
       - name: Install locked dependencies
         run: bun install --frozen-lockfile
       - name: Financial security and PostgreSQL migration syntax checks
