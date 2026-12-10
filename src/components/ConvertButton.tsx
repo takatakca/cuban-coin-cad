@@ -1,25 +1,11 @@
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
 
-export function ConvertButton({ amount, onDone, label = "Convert CCT → CCPT" }: { amount: number; onDone?: () => void; label?: string }) {
-  const [loading, setLoading] = useState(false);
-  async function convert() {
-    if (amount <= 0) return toast.error("Invalid amount");
-    setLoading(true);
-    const key = `conv-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-    const { error } = await supabase.rpc("convert_cct_to_ccpt", {
-      p_amount: amount, p_idempotency_key: key,
-    });
-    setLoading(false);
-    if (error) return toast.error(error.message);
-    toast.success("Conversion completed");
-    onDone?.();
-  }
+// Direct conversion cannot provide a server-bound quote or reviewed confirmation.
+// Keep this legacy entry point closed until the quote contract is implemented.
+export function ConvertButton({ label = "Convert CCT → CCPT" }: { amount: number; onDone?: () => void; label?: string }) {
   return (
-    <Button onClick={convert} disabled={loading} variant="outline" size="sm">
-      {loading ? "Converting…" : label}
+    <Button disabled variant="outline" size="sm" title="A verified conversion quote is required">
+      {label}
     </Button>
   );
 }
