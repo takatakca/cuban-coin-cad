@@ -55,12 +55,19 @@ test("database chooses merchant currency and performs a trusted risk assessment"
   assert.match(sql, /REVOKE ALL ON FUNCTION public\.purchase_product\([\s\S]*?FROM PUBLIC, anon;/);
 });
 
-test("transaction UI refuses unverified step-up and routes Canadian payments to CCT", () => {
+test("transaction UI relies on authoritative server quotes and refuses unverified step-up", () => {
   const transfer = read("src/routes/transfer.tsx");
   const review = read("src/components/TransactionReview.tsx");
-  assert.match(transfer, /country === "CA" \? "CCT"/);
-  assert.match(transfer, /country === "CU" \? "CCPT"/);
+  assert.match(transfer, /"issue_transaction_quote" as never/);
+  assert.match(transfer, /"execute_transaction_quote" as never/);
+  assert.match(transfer, /nextQuote\.merchant_id !== product\.merchant_id/);
+  assert.match(transfer, /Date\.parse\(nextQuote\.expires_at\) <= Date\.now\(\)/);
+  assert.match(transfer, /p_amount: nextQuote\.debit_amount/);
+  assert.match(transfer, /p_token: nextQuote\.debit_token/);
+  assert.doesNotMatch(transfer, /supabase\.rpc\("convert_cct_to_ccpt"/);
+  assert.doesNotMatch(transfer, /supabase\.rpc\("purchase_product"/);
   assert.match(transfer, /risk\.decision !== "allow"/);
+  assert.match(review, /quoteExpired/);
   assert.match(review, /const blocked = risk\?\.decision !== "allow"/);
 });
 
@@ -407,15 +414,17 @@ test("merchant fulfillment policies are public only after approval and editable 
 });
 
 
-test("unquoted conversion and CA/CU merchant reviews remain closed", () => {
+test("unquoted transfer reviews fail closed without invented transaction terms", () => {
   const review = read("src/components/TransactionReview.tsx");
   const transfer = read("src/routes/transfer.tsx");
   const legacy = read("src/components/ConvertButton.tsx");
   assert.ok(review.includes('!details.rate?.trim() || !details.fee?.trim()'));
   assert.ok(review.includes('disabled={busy || blocked || !risk}'));
-  assert.ok(transfer.includes('country === "CA" ? "CCT"'));
-  assert.ok(transfer.includes('country === "CU" ? "CCPT"'));
+  assert.ok(transfer.includes('"Server quote pending"'));
+  assert.ok(transfer.includes('"Not confirmed"'));
+  assert.ok(transfer.includes("The debit token, amount, fees and recipient binding are confirmed only by the server quote at review."));
   assert.ok(!transfer.includes('>None</dd>'));
+  assert.ok(!transfer.includes('paymentToken'));
   assert.ok(legacy.includes('<Button disabled'));
   assert.ok(!legacy.includes('supabase.rpc'));
 });
@@ -443,4 +452,18 @@ test("transaction quotes are server-authored, single-use and close legacy money 
   assert.match(harness, /quote-concurrency-test\.sh/);
   assert.match(race, /both executions succeeded/);
   assert.match(race, /Quote already consumed/);
+});
+
+
+test("quote UI binds displayed amount, rate, fee, recipient and expiry to the server response", () => {
+  const transfer = read("src/routes/transfer.tsx");
+  const review = read("src/components/TransactionReview.tsx");
+  assert.match(transfer, /youSend: \{ amount: quote\.debit_amount, token: quote\.debit_token \}/);
+  assert.match(transfer, /theyReceive: \{ amount: quote\.credit_amount, token: quote\.credit_token \}/);
+  assert.match(transfer, /rate: `\$\{quote\.rate\} \$\{quote\.credit_token\} per \$\{quote\.debit_token\}`/);
+  assert.match(transfer, /fee: `\$\{quote\.fee\} \$\{quote\.fee_token\}`/);
+  assert.match(transfer, /expiresAt: quote\.expires_at/);
+  assert.match(transfer, /quote && product\?\.merchants\?\.business_name/);
+  assert.match(review, /Quote expires/);
+  assert.match(review, /current, unexpired server quote/);
 });
