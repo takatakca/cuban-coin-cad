@@ -21,7 +21,7 @@ trap cleanup EXIT
 INSERT INTO auth.users(id,email,created_at)
 VALUES ('$BUYER','quote-race@test.invalid',now()-interval '30 days');
 UPDATE public.profiles SET phone_verified=true,email_verified=true WHERE id='$BUYER';
-INSERT INTO public.kyc_cases(user_id,status,risk_level) VALUES ('$BUYER','approved','low');
+UPDATE public.kyc_cases SET status='approved',risk_level='low' WHERE user_id='$BUYER';
 INSERT INTO public.app_settings(key,value) VALUES
  ('transaction_quote_ttl_seconds',to_jsonb(120)),
  ('transaction_quote_conversion_fee',to_jsonb(0)),
