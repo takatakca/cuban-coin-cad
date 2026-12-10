@@ -8,8 +8,9 @@ INSERT INTO auth.users (id,email,created_at) VALUES
 UPDATE public.profiles SET phone_verified=true, email_verified=true
  WHERE id IN ('00000000-0000-4000-8000-0000000000d1','00000000-0000-4000-8000-0000000000d2');
 
-INSERT INTO public.kyc_cases(user_id,status,risk_level)
- VALUES ('00000000-0000-4000-8000-0000000000d1','approved','low');
+UPDATE public.kyc_cases
+   SET status='approved', risk_level='low'
+ WHERE user_id='00000000-0000-4000-8000-0000000000d1';
 
 INSERT INTO public.app_settings(key,value) VALUES
  ('transaction_quote_ttl_seconds',to_jsonb(120)),
