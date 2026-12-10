@@ -62,7 +62,7 @@ SELECT public.execute_transaction_quote(:'q_cu'::uuid);
 DO $$
 BEGIN
  BEGIN
-   PERFORM public.execute_transaction_quote(:'q_convert'::uuid);
+   PERFORM public.execute_transaction_quote((SELECT id FROM public.transaction_quotes WHERE user_id='00000000-0000-4000-8000-0000000000d1' AND intent='convert' AND consumed_at IS NOT NULL ORDER BY created_at LIMIT 1));
    RAISE EXCEPTION 'QF replay unexpectedly succeeded' USING ERRCODE='XX001';
  EXCEPTION WHEN raise_exception THEN
    IF SQLERRM <> 'Quote already consumed' THEN RAISE; END IF;
