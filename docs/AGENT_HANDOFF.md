@@ -1,3 +1,13 @@
+## Quote UI continuation — 2026-12-10
+
+PR #5 remains DRAFT and unmerged. Exact UI/test SHA `458d23579ff3385649ab5d62761ed8460fcb3604` passed Actions #289 / run `48633869094`: off-server build/security/HMAC PASS; all 40 migrations on disposable PostgreSQL 16 PASS; functional quote tests PASS for conversion, Canadian merchant and Cuban merchant; real concurrency single-use quote test PASS; finance preflight, ledger reconciliation and non-disposable database guard PASS; deployment job SKIPPED.
+
+The transfer UI no longer chooses a payment token/corridor locally for execution and no longer invokes `convert_cct_to_ccpt` or `purchase_product` directly. It requests `issue_transaction_quote`, rejects malformed/mismatched/expired quotes, binds the selected product and merchant to the server quote, runs the UI risk assessment from quoted debit amount/token, displays only server-returned debit, credit, rate, fee and expiry, and confirms only through `execute_transaction_quote`. Missing or expired quotes fail closed. No rate, fee, country, corridor, PSP or beneficiary was invented.
+
+Google Drive sync is still BLOCKED: the existing audit Doc fetch and append both returned an internal connector error again after CI #289. Do not claim Drive is synchronized. Retry the existing audit document first when the connector recovers.
+
+Open owner/runtime gates are unchanged: production Coolify PostgreSQL + restore-tested backup, B-01/B-02 architecture, CUBA vs CCT+CCPT, TAKATAK `cct` identity and transaction-bound MFA, PSP/legal/FINTRAC/sanctions, SMTP/runtime/LIVE. No production database access, merge, deployment or real payment occurred.
+
 ## Transaction quote continuation — 2026-12-10
 
 PR #5 is a DRAFT and MUST NOT be merged or deployed without Matt's approval. Exact code/test SHA `bfa947bc8f7076c68d2fac26a51605acf650905e` passed GitHub Actions #284 (run 48625029029): build/security/HMAC passed; all 40 migrations applied on disposable PostgreSQL 16; functional quote tests passed for CCT→CCPT conversion, Canadian merchant CCT payment, and Cuban merchant CCPT payment; expired/replayed quotes fail; legacy direct purchase/conversion RPC execution is revoked from authenticated and service_role; real concurrent double execution produced exactly one conversion and the loser received `Quote already consumed`; finance preflight, ledger reconciliation, and non-disposable database refusal passed. Deployment job was skipped.
