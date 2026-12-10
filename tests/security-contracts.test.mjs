@@ -419,3 +419,28 @@ test("unquoted conversion and CA/CU merchant reviews remain closed", () => {
   assert.ok(legacy.includes('<Button disabled'));
   assert.ok(!legacy.includes('supabase.rpc'));
 });
+
+
+test("transaction quotes are server-authored, single-use and close legacy money RPCs", () => {
+  const sql = read("supabase/migrations/20261210130000_transaction_quote_storage.sql");
+  const harness = read("scripts/postgres-selfhosted/apply-migrations.sh");
+  const race = read("scripts/postgres-selfhosted/quote-concurrency-test.sh");
+  assert.match(sql, /CREATE TABLE public\.transaction_quotes/);
+  assert.match(sql, /user_id uuid NOT NULL REFERENCES auth\.users/);
+  assert.match(sql, /expires_at timestamptz NOT NULL/);
+  assert.match(sql, /FOR UPDATE/);
+  assert.match(sql, /clock_timestamp\(\) >= q\.expires_at/);
+  assert.match(sql, /q\.consumed_at IS NOT NULL/);
+  assert.match(sql, /transaction_quote_conversion_fee/);
+  assert.match(sql, /transaction_quote_marketplace_fee/);
+  assert.match(sql, /Non-zero conversion fee settlement is not approved/);
+  assert.match(sql, /Non-zero marketplace fee settlement is not approved/);
+  assert.match(sql, /REVOKE ALL ON FUNCTION public\.convert_cct_to_ccpt\(numeric,text\)[\s\S]*?authenticated, service_role/);
+  assert.match(sql, /REVOKE ALL ON FUNCTION public\.purchase_product\(uuid,integer,public\.token_symbol\)[\s\S]*?authenticated, service_role/);
+  assert.match(sql, /GRANT EXECUTE ON FUNCTION public\.issue_transaction_quote/);
+  assert.match(sql, /GRANT EXECUTE ON FUNCTION public\.execute_transaction_quote/);
+  assert.match(harness, /quote-functional-tests\.sql/);
+  assert.match(harness, /quote-concurrency-test\.sh/);
+  assert.match(race, /both executions succeeded/);
+  assert.match(race, /Quote already consumed/);
+});
