@@ -1,3 +1,13 @@
+## Transaction quote continuation — 2026-12-10
+
+PR #5 is a DRAFT and MUST NOT be merged or deployed without Matt's approval. Exact code/test SHA `bfa947bc8f7076c68d2fac26a51605acf650905e` passed GitHub Actions #284 (run 48625029029): build/security/HMAC passed; all 40 migrations applied on disposable PostgreSQL 16; functional quote tests passed for CCT→CCPT conversion, Canadian merchant CCT payment, and Cuban merchant CCPT payment; expired/replayed quotes fail; legacy direct purchase/conversion RPC execution is revoked from authenticated and service_role; real concurrent double execution produced exactly one conversion and the loser received `Quote already consumed`; finance preflight, ledger reconciliation, and non-disposable database refusal passed. Deployment job was skipped.
+
+The quote contract is server-authored, user-bound, timestamped and expiring, locks the quote `FOR UPDATE`, revalidates current product/merchant/token/rate/fee terms, and consumes in the same transaction as financial execution. No production quote TTL or fee value is seeded. Missing settings fail closed; non-zero fees are refused until an approved fee-settlement ledger exists. No rate was fabricated in this work; conversion uses the repository's configured `cct_to_ccpt_rate`, while same-token merchant payments use the mathematical identity ratio 1:1.
+
+Remaining before any LIVE use: wire the UI to issue/display/execute quotes; production Coolify PostgreSQL access and restore-tested backup; B-01/B-02 architecture decision; CUBA vs CCT+CCPT product decision; TAKATAK `cct` identity and transaction-bound MFA; PSP/legal/FINTRAC/sanctions approvals; SMTP/runtime/LIVE verification. No production DB was accessed or mutated; no payment or deployment occurred.
+
+Google Drive synchronization is BLOCKED by connector failure: fetch of the existing Cuban Coin audit document, append to it, and fallback native-Doc creation all returned an internal connector error on 2026-12-10. Do not claim Drive notes are synchronized. First retry the existing audit document when connector access returns, append this exact checkpoint, and read it back.
+
 ## Post-merge handoff — 2026-12-06
 
 PR #1 is merged. Current main SHA: `c4b69d0358b8a3321fe27af65bd836b877cae246`. Run #259 on the exact PR head succeeded: TanStack build, security/HMAC checks, 39 SQL migrations on disposable PostgreSQL 16, T1–T9, finance preflight, ledger reconciliation and negative non-disposable database guard. Pilot/deployment job skipped. Main push CI #260 was running at the last status check.
