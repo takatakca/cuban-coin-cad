@@ -1,3 +1,13 @@
+## Supervisor continuation — 2026-12-11 14:43 EST
+
+PR #5 remains DRAFT and unmerged. Exact source-hardening SHA `d8bacbb52b1ff4cf109bcdd575b2c96f3c59a691` passed Actions #302 / run `48861473131`: 36/36 source/security tests, HMAC and production build PASS; all 40 migrations plus quote functional/concurrency, role tests, finance preflight and ledger reconciliation passed on disposable PostgreSQL 16; non-disposable DB refusal passed; deployment was SKIPPED.
+
+Autonomous source hardening completed without financial/runtime decisions: compliance Reports and Metrics CSV downloads now fail closed unless the admin-only `log_report_export` RPC succeeds first; Metrics now supplies the complete RPC signature instead of a best-effort partial call. Payment webhook ingestion failure logs no longer include the externally supplied event ID. Provider configuration remains browser-restricted by the committed migration/preflight. Production retention/log-sink verification remains a runtime gate, not claimed here.
+
+Public LIVE proof is still unavailable. Fresh read-only web checks found no accessible/indexed `canadatoken.ca` or `/api/health` response and no indexed `canadatoken-pilot` workers.dev origin. Do not claim a deployed SHA. B-01/B-02, real PostgreSQL/restore-tested backup, CUBA-vs-CCT+CCPT, TAKATAK identity/MFA, PSP/legal/FINTRAC/sanctions and runtime SMTP/LIVE gates remain owner/external.
+
+Per owner instruction, Google Drive and expired connector cards were not invoked or reconnected in this continuation. Drive notes remain unsynchronized until Matt restores access. GitHub is the only updated note surface for this pass. No merge, deployment, payment, Coolify access, reset, purchase, logout, email or other external send occurred.
+
 ## B-01/B-02 autonomous preparation — 2026-12-10
 
 PR #5 remains DRAFT and unmerged. Re-verification of the pre-preparation head `644fae3d5e8943d4120e3c6fecb13e7023999acb` confirmed Actions #290 SUCCESS and deployment SKIPPED. The next decision-neutral preparation step was completed without Coolify or production access: `scripts/postgres-selfhosted/inventory-supabase-dependencies.mjs` now runs in CI and `docs/B01_B02_DEPENDENCY_INVENTORY_2026-12-10.md` records the current architecture surface.
