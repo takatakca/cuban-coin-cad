@@ -418,6 +418,8 @@ test("unquoted conversion and CA/CU merchant reviews remain closed", () => {
   assert.ok(!transfer.includes('>None</dd>'));
   assert.ok(legacy.includes('<Button disabled'));
   assert.ok(!legacy.includes('supabase.rpc'));
+});
+
 test("order fulfillment timeline is owner-only, forward-only, append-only and never touches money", () => {
   const sql = read("supabase/migrations/20261209090000_order_fulfillment_timeline.sql");
   assert.match(sql, /REVOKE ALL ON TABLE public\.order_fulfillment_events FROM PUBLIC, anon, authenticated/);
