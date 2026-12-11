@@ -1,3 +1,11 @@
+## Relève — 2026-12-11 18 h 45 HNE (Taktak, Claude Opus 5.5)
+
+- État relu : `main` `41629c7` inchangé ; PR #3 `3cefe69`, #4 `453b65f`, #6 `251f7c9` vertes et `clean` ; #5 (autre agent) brouillon `1d46f83` CI SUCCESS ; #2 brouillon `dirty`.
+- **Fusion répétée** sans rien fusionner : branche `taktak/merge-rehearsal-3-4-6` (squash #3→#4→#6 sur `main`), CI manuelle run #306 (`48894456466`) SUCCESS ; procédure exacte et pièges de conflit dans `docs/MERGE_SEQUENCE_2026-12-11.md`. #5 testée par-dessus en local : 42 migrations, QF/QC OK ; deux anciens tests de `main` renommés par #5 à retirer lors de sa fusion.
+- **Dossiers de conformité en préparation** : `docs/COMPLIANCE_PACKETS_2026-12-11.md` (FINTRAC, sanctions/Arrêté de 1992, LAPDR Banque du Canada, 2FA liée au devis, client TAKATAK `cct`). Rien déposé, signé ni envoyé.
+- Compétences demandées (`coordination_taktak`, `github_taktak`, `verification_deploiement`, `suivi_sessions_dev`) : absentes de cette session ; règles du dépôt suivies.
+- Aucun courriel, fusion, déploiement, Coolify/DNS/base, secret, paiement ni signature.
+
 ## Post-merge handoff — 2026-12-06
 
 PR #1 is merged. Current main SHA: `c4b69d0358b8a3321fe27af65bd836b877cae246`. Run #259 on the exact PR head succeeded: TanStack build, security/HMAC checks, 39 SQL migrations on disposable PostgreSQL 16, T1–T9, finance preflight, ledger reconciliation and negative non-disposable database guard. Pilot/deployment job skipped. Main push CI #260 was running at the last status check.
