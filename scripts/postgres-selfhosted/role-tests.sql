@@ -366,4 +366,52 @@ BEGIN
 END $$;
 ROLLBACK TO SAVEPOINT t10;
 
+-- ---------- T11 : notifications diffusées en temps réel, RLS intacte (2026-12-11, Taktak)
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_publication WHERE pubname = 'supabase_realtime')
+     AND NOT EXISTS (SELECT 1 FROM pg_publication_tables
+                      WHERE pubname = 'supabase_realtime'
+                        AND schemaname = 'public' AND tablename = 'notifications') THEN
+    RAISE EXCEPTION 'T11 ÉCHEC : public.notifications absente de la publication supabase_realtime';
+  END IF;
+  IF NOT (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.notifications'::regclass) THEN
+    RAISE EXCEPTION 'T11 ÉCHEC : RLS désactivée sur public.notifications';
+  END IF;
+END $$;
+SAVEPOINT t11;
+INSERT INTO public.notifications (user_id, title, message, type)
+VALUES ('00000000-0000-4000-8000-00000000000a', 'Privé A', 'ne doit pas fuiter', 'info');
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}', true);
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM public.notifications WHERE title = 'Privé A') THEN
+    RAISE EXCEPTION 'T11 ÉCHEC : un utilisateur lit les notifications d''un autre';
+  END IF;
+END $$;
+SELECT set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}', true);
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM public.notifications WHERE title = 'Privé A') THEN
+    RAISE EXCEPTION 'T11 ÉCHEC : le destinataire ne lit pas sa propre notification';
+  END IF;
+END $$;
+RESET ROLE;
+SET LOCAL ROLE anon;
+-- Jeton anonyme réaliste : aucun « sub ».
+SELECT set_config('request.jwt.claims', '{"role":"anon"}', true);
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM public.notifications) THEN
+    RAISE EXCEPTION 'T11 ÉCHEC : anon lit des notifications';
+  END IF;
+EXCEPTION WHEN insufficient_privilege THEN NULL;
+END $$;
+RESET ROLE;
+DO $$ BEGIN RAISE NOTICE 'T11 OK : notifications publiées pour le temps réel (si la publication existe), lecture limitée au destinataire, anon exclu'; END $$;
+ROLLBACK TO SAVEPOINT t11;
+
 ROLLBACK;

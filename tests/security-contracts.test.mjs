@@ -439,3 +439,18 @@ test("order fulfillment timeline is owner-only, forward-only, append-only and ne
   assert.match(ui, /rpc\("merchant_advance_order_stage"/);
   assert.doesNotMatch(read("src/components/OrderFulfillmentTimeline.tsx"), /\.(insert|update|upsert|delete)\(/);
 });
+
+test("notifications reach users live without widening access, and never leak across accounts", () => {
+  const sql = read("supabase/migrations/20261211220000_notifications_realtime_publication.sql");
+  assert.match(sql, /ALTER PUBLICATION supabase_realtime ADD TABLE public\.notifications/);
+  assert.match(sql, /IF EXISTS \(SELECT 1 FROM pg_publication WHERE pubname = 'supabase_realtime'\)/);
+  assert.doesNotMatch(sql, /\bGRANT\b|DISABLE ROW LEVEL SECURITY|CREATE POLICY/);
+  const panel = read("src/components/NotificationsPanel.tsx");
+  assert.match(panel, /setItems\(\[\]\); \/\/ never show the previous account's notifications/);
+  assert.match(panel, /forGeneration !== generation\.current/);
+  assert.match(panel, /channel\(`notifications:\$\{userId\}`\)/);
+  assert.match(panel, /filter: `user_id=eq\.\$\{userId\}`/);
+  assert.match(panel, /clearInterval\(timer\)/);
+  assert.match(panel, /removeChannel\(ch\)/);
+  assert.match(read("scripts/postgres-selfhosted/role-tests.sql"), /T11 OK/);
+});
