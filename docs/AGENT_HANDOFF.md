@@ -1,3 +1,11 @@
+## Relève — 2026-12-11 17 h 50 HNE (Taktak, Claude Opus 5.5)
+
+- **Revérifié en direct** : `canadatoken.ca` (Firecrawl, `maxAge 0`, 2026-12-11 ≈ 17 h 40 HNE) sert toujours « FairTrade Crypto » (0,87 $, 87,2 M$, 24 582 détenteurs, 12,5 % APY, BUY NOW). Note Drive « clones-ppp-partout-2026-12-11 » (autre agent) : l'application Coolify **static-sites** `g3v2a2r0xohtcpsdnmkjk4ip` sert `canadatoken.ca` (gardée intacte) → c'est là que la page d'attente de la PR #3 doit remplacer le contenu (B-03, décision de Matt).
+- `main` `41629c7` (CI #280 SUCCESS), inchangé depuis le 10. PR #3 `3cefe69` et #4 `453b65f` : CI SUCCESS, `clean`, non fusionnées. PR #5 (autre agent) mise à jour 19 h 47 UTC, non touchée. PR #2 brouillon `dirty`.
+- Registre Drive « Supabase Exit » (décision Matt/Taktak 2026-12-09) : migrer tous les projets sauf takatak-v1 et ALKAO vers PostgreSQL sur Coolify ; ne précise pas A (Supabase auto-hébergé) ou B (PostgreSQL seul) pour CCT → B-01 reste à confirmer.
+- **Fait (branche `taktak/notifications-realtime-20261211`)** : point ouvert du registre — `public.notifications` n'était dans aucune publication Realtime. Migration non appliquée `20261211220000` (idempotente ; sans effet sur PostgreSQL seul) ; `NotificationsPanel` : état vidé au changement de compte, réponses périmées ignorées, canal par utilisateur, relecture 60 s si le temps réel est indisponible. T11 (publication + RLS destinataire, autre utilisateur et anon exclus) ; banc PASS avec et sans publication ; preuve négative (sans la migration, T11 échoue).
+- Aucun courriel, aucune fusion, aucun déploiement, aucune mutation de base réelle.
+
 ## Post-merge handoff — 2026-12-06
 
 PR #1 is merged. Current main SHA: `c4b69d0358b8a3321fe27af65bd836b877cae246`. Run #259 on the exact PR head succeeded: TanStack build, security/HMAC checks, 39 SQL migrations on disposable PostgreSQL 16, T1–T9, finance preflight, ledger reconciliation and negative non-disposable database guard. Pilot/deployment job skipped. Main push CI #260 was running at the last status check.

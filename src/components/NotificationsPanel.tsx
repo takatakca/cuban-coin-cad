@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -22,37 +22,55 @@ const COLORS: Record<Notif["type"], string> = {
   danger: "border-l-destructive",
 };
 
+// Fallback refresh when Realtime is unavailable (e.g. PostgreSQL-only Coolify
+// target without the supabase_realtime publication — migration 20261211220000).
+const POLL_MS = 60_000;
+
 export function NotificationsPanel() {
   const { user } = useAuth();
   const [items, setItems] = useState<Notif[]>([]);
+  // Increments on every account change so late responses for a previous
+  // account are ignored instead of overwriting the current one.
+  const generation = useRef(0);
 
-  async function load() {
-    if (!user) return;
-    const { data } = await supabase
+  async function load(forGeneration = generation.current, userId = user?.id) {
+    if (!userId) return;
+    const { data, error } = await supabase
       .from("notifications")
       .select("*")
-      .eq("user_id", user.id)
+      .eq("user_id", userId)
       .order("created_at", { ascending: false })
       .limit(20);
+    if (forGeneration !== generation.current || error) return;
     setItems((data ?? []) as Notif[]);
   }
 
   useEffect(() => {
-    load();
-    if (!user) return;
+    const gen = ++generation.current;
+    setItems([]); // never show the previous account's notifications
+    const userId = user?.id;
+    if (!userId) return;
+    load(gen, userId);
+    let realtimeOk = false;
     const ch = supabase
-      .channel("notifications")
+      .channel(`notifications:${userId}`)
       .on(
         "postgres_changes",
-        { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${user.id}` },
-        () => load(),
+        { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` },
+        () => load(gen, userId),
       )
-      .subscribe();
+      .subscribe((status) => {
+        realtimeOk = status === "SUBSCRIBED";
+      });
+    const timer = window.setInterval(() => {
+      if (!realtimeOk && document.visibilityState === "visible") load(gen, userId);
+    }, POLL_MS);
     return () => {
+      window.clearInterval(timer);
       supabase.removeChannel(ch);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user]);
+  }, [user?.id]);
 
   const unread = items.filter((i) => !i.read_at).length;
 
