@@ -419,3 +419,23 @@ test("unquoted conversion and CA/CU merchant reviews remain closed", () => {
   assert.ok(legacy.includes('<Button disabled'));
   assert.ok(!legacy.includes('supabase.rpc'));
 });
+
+test("order fulfillment timeline is owner-only, forward-only, append-only and never touches money", () => {
+  const sql = read("supabase/migrations/20261209090000_order_fulfillment_timeline.sql");
+  assert.match(sql, /REVOKE ALL ON TABLE public\.order_fulfillment_events FROM PUBLIC, anon, authenticated/);
+  assert.match(sql, /GRANT SELECT ON TABLE public\.order_fulfillment_events TO authenticated/);
+  assert.doesNotMatch(sql, /GRANT (INSERT|UPDATE|DELETE|ALL)[^;]*order_fulfillment_events/);
+  assert.match(sql, /SECURITY DEFINER\s+SET search_path = public/);
+  assert.match(sql, /v_merchant\.owner_user_id IS DISTINCT FROM v_uid/);
+  assert.match(sql, /v_order\.status <> 'paid'/);
+  assert.match(sql, /stage must move forward/);
+  assert.match(sql, /fulfillment already closed/);
+  assert.match(sql, /REVOKE ALL ON FUNCTION public\.merchant_advance_order_stage[\s\S]*?FROM PUBLIC, anon;/);
+  // Informational only: no financial table is written by this migration.
+  assert.doesNotMatch(sql, /UPDATE\s+public\.(orders|wallet_balances|merchant_balances|token_transactions|refunds|settlement)/i);
+  const harness = read("scripts/postgres-selfhosted/role-tests.sql");
+  assert.match(harness, /T10 OK/);
+  const ui = read("src/components/MerchantOrderStageControl.tsx");
+  assert.match(ui, /rpc\("merchant_advance_order_stage"/);
+  assert.doesNotMatch(read("src/components/OrderFulfillmentTimeline.tsx"), /\.(insert|update|upsert|delete)\(/);
+});

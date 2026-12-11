@@ -1,3 +1,8 @@
+## État vérifié — 2026-12-09 (Taktak, Claude Opus 5.5)
+
+- **Vérifié en direct le 2026-12-09 ≈ 09 h 10 HNE** : `main` `983de6e`, CI #271 verte. `canadatoken.ca` et `www` → **209.145.49.63 = vps2 Coolify** (fichier Drive d'hébergement) ; la page « FairTrade Crypto » trompeuse (prix, capitalisation, staking, `BUY NOW`) est **toujours en ligne**, `/api/health` 404. PR #3 (page d'attente) **non fusionnée** — remise à jour sur `main`. PR #2 (autre agent) en brouillon.
+- Base CCT : projet Supabase `nndsraaxbmfqkcruxobl` absent du compte connecté (constat du 2026-12-06) ; aucun accès PostgreSQL Coolify ; aucune mutation.
+- Ajout (branche `taktak/order-fulfillment-timeline-20261209`) : analyse concurrent **Katapulk** + suivi de livraison des commandes (migration non appliquée `20261209090000`, RPC propriétaire, frise client, contrôle commerçant, T10 + preuve négative). 40 migrations, banc local T1–T10 + preflight + réconciliation PASS.
 ## État LIVE — 2026-12-06 (Taktak)
 
 - **Vérifié en direct le 2026-12-06 ≈ 13 h 15 HNE (Taktak)** : `canadatoken.ca` → 209.145.49.63 (nginx/1.27.5, serveur distinct du Coolify de Food Hub 31.220.96.134). `/` = HTTP 200 page « FairTrade Crypto » **hors dépôt**, avec prix/capitalisation/détenteurs/staking non vérifiés et bouton « BUY NOW ». `/api/health` = **404** : l'application CCT n'est **pas** déployée.

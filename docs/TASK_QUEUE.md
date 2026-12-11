@@ -1,3 +1,12 @@
+## Mise à jour — 2026-12-09 (Taktak)
+
+| Priorité | Tâche | État vérifié | Prochaine action |
+| --- | --- | --- | --- |
+| **P0** | B-03 page trompeuse sur `canadatoken.ca` (vps2 Coolify 209.145.49.63) | Toujours en ligne le 2026-12-09 | Matt : fusionner PR #3 puis remplacer le contenu dans Coolify vps2, ou jeton Coolify temporaire (O-19) |
+| P1 | Suivi de livraison des commandes (écart Katapulk) | Code + T10 prêts, migration non appliquée | Appliquer avec les autres migrations après B-01/B-02 |
+| P2 | Avis SMS/WhatsApp par étape | Non fait | Oui de Matt + fournisseur |
+| P2 | Photo de preuve de livraison | Non fait | Stockage privé Coolify (B-01/B-02) |
+| P2 | Panier multi-commerçants | Non fait | Conception du règlement par commerçant |
 ## Mise à jour LIVE — 2026-12-06 (Taktak)
 
 | Priorité | Tâche | État vérifié | Prochaine action |

@@ -1,3 +1,6 @@
+## ADR-040 — Suivi de livraison informatif, sans effet financier (2026-12-09, Taktak)
+
+Les étapes de livraison (accepté, en préparation, en livraison, livré, échec) sont un journal en ajout seul saisi par le seul commerçant propriétaire, pour les commandes payées, en avant seulement. Elles ne modifient jamais `orders.status`, les soldes, le journal CCT, les remboursements ni les règlements ; « livré » ne déclenche aucun paiement au commerçant. Les avis sont in-app ; tout avis SMS/WhatsApp/courriel exige l'accord de Matt. Origine : écart concurrentiel Katapulk (`docs/COMPETITOR_GAP_ANALYSIS.md`).
 ## ADR-039 — Aucune revendication financière publique non vérifiée (2026-12-06, Taktak)
 
 Aucune page publique liée à CCT/CCPT ne doit afficher de prix, capitalisation, volume, nombre de détenteurs, rendement, staking ou bouton d'achat tant que les portes PSP / réglementaires ne sont pas franchies. La page d'attente `deploy/holding-page/` est la seule surface publique conforme proposée ; un test CI (`tests/holding-page.test.mjs`) empêche d'y réintroduire ces éléments. Sa publication reste une décision de Matt (B-03).
