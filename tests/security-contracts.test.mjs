@@ -467,3 +467,29 @@ test("quote UI binds displayed amount, rate, fee, recipient and expiry to the se
   assert.match(review, /Quote expires/);
   assert.match(review, /current, unexpired server quote/);
 });
+
+
+test("admin CSV exports require a durable audit record before download", () => {
+  const reports = read("src/components/admin/ReportsTab.tsx");
+  const metrics = read("src/components/admin/MetricsTab.tsx");
+
+  const reportsAudit = reports.indexOf('await sb.rpc("log_report_export"');
+  const reportsDownload = reports.indexOf("a.click()");
+  assert.ok(reportsAudit !== -1 && reportsDownload > reportsAudit, "Compliance export must audit before download");
+  assert.match(reports, /if \(auditError\)[\s\S]*?No file was downloaded/);
+
+  const metricsAudit = metrics.indexOf('await sb.rpc("log_report_export"');
+  const metricsDownload = metrics.indexOf("a.click()");
+  assert.ok(metricsAudit !== -1 && metricsDownload > metricsAudit, "Metrics export must audit before download");
+  assert.match(metrics, /p_date_from: sinceISO\(win\)/);
+  assert.match(metrics, /p_date_to: new Date\(\)\.toISOString\(\)/);
+  assert.match(metrics, /p_file_name: fileName/);
+  assert.match(metrics, /if \(auditError\)[\s\S]*?No file was downloaded/);
+  assert.doesNotMatch(metrics, /\.then\(\(\) => \{\}, \(\) => \{\}\)/);
+});
+
+test("payment webhook errors do not log external event identifiers", () => {
+  const route = read("src/routes/api/webhooks/payments.$provider.ts");
+  assert.match(route, /Verified event ingestion failed", \{ provider, code: error\.code \}/);
+  assert.doesNotMatch(route, /Verified event ingestion failed", \{ provider, eventId/);
+});
