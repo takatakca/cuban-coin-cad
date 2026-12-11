@@ -51,13 +51,10 @@ export function ReportsTab() {
       const rows = data ?? [];
       const csv = toCsv(rows);
       const fileName = `${r.key}_${new Date().toISOString().slice(0,10)}.csv`;
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url; a.download = fileName; a.click();
-      URL.revokeObjectURL(url);
 
-      await sb.rpc("log_report_export", {
+      // Compliance exports fail closed: establish the durable audit record
+      // before allowing sensitive rows to leave the browser.
+      const { error: auditError } = await sb.rpc("log_report_export", {
         p_report_type: r.key,
         p_date_from: from ? new Date(from).toISOString() : null,
         p_date_to: to ? new Date(to + "T23:59:59").toISOString() : null,
@@ -65,6 +62,15 @@ export function ReportsTab() {
         p_file_name: fileName,
         p_row_count: rows.length,
       });
+      if (auditError) {
+        throw new Error("Export audit log unavailable. No file was downloaded.");
+      }
+
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = fileName; a.click();
+      URL.revokeObjectURL(url);
       toast.success(`${r.label}: ${rows.length} rows exported`);
     } catch (e: any) {
       toast.error(e.message ?? "Export failed");
