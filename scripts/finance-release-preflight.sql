@@ -17,6 +17,8 @@ DECLARE
   v_refund regprocedure;
   v_purchase regprocedure;
   v_conversion regprocedure;
+  v_quote_issue regprocedure;
+  v_quote_execute regprocedure;
   v_settlement regprocedure;
   v_mark_paid regprocedure;
   v_confirm_deposit regprocedure;
@@ -36,6 +38,8 @@ BEGIN
   v_ingest := to_regprocedure('public.ingest_payment_webhook(text,text,text,text,jsonb,text,numeric,text)');
   v_purchase := to_regprocedure('public.purchase_product(uuid,integer,public.token_symbol)');
   v_conversion := to_regprocedure('public.convert_cct_to_ccpt(numeric,text)');
+  v_quote_issue := to_regprocedure('public.issue_transaction_quote(text,numeric,uuid,integer)');
+  v_quote_execute := to_regprocedure('public.execute_transaction_quote(uuid)');
   v_settlement := to_regprocedure('public.request_settlement(uuid,public.token_symbol,numeric,public.settlement_destination,jsonb)');
   v_mark_paid := to_regprocedure('public.admin_mark_settlement_paid(uuid,text,text)');
   v_confirm_deposit := to_regprocedure('public.confirm_deposit(uuid)');
@@ -51,7 +55,7 @@ BEGIN
   v_protected_guard := to_regprocedure('public.guard_bypass()');
   v_merchant_solana_wallet := to_regprocedure('public.merchant_set_solana_wallet(uuid,text)');
 
-  IF v_ingest IS NULL OR v_purchase IS NULL OR v_conversion IS NULL
+  IF v_ingest IS NULL OR v_purchase IS NULL OR v_conversion IS NULL OR v_quote_issue IS NULL OR v_quote_execute IS NULL
      OR v_refund IS NULL OR v_settlement IS NULL OR v_mark_paid IS NULL
      OR v_confirm_deposit IS NULL OR v_deposit_recon IS NULL OR v_match_event IS NULL OR v_phone_verified IS NULL
      OR v_solana_verify IS NULL OR v_solana_confirm IS NULL
@@ -109,6 +113,28 @@ BEGIN
      OR has_function_privilege('anon',v_refund,'EXECUTE')
      OR has_function_privilege('anon',v_settlement,'EXECUTE') THEN
     RAISE EXCEPTION 'Unauthenticated role can invoke a money-moving RPC';
+  END IF;
+
+  IF has_function_privilege('authenticated',v_purchase,'EXECUTE')
+     OR has_function_privilege('authenticated',v_conversion,'EXECUTE')
+     OR has_function_privilege('service_role',v_purchase,'EXECUTE')
+     OR has_function_privilege('service_role',v_conversion,'EXECUTE') THEN
+    RAISE EXCEPTION 'Legacy purchase/conversion RPC bypasses the transaction quote contract';
+  END IF;
+
+  IF has_function_privilege('anon',v_quote_issue,'EXECUTE')
+     OR has_function_privilege('anon',v_quote_execute,'EXECUTE')
+     OR NOT has_function_privilege('authenticated',v_quote_issue,'EXECUTE')
+     OR NOT has_function_privilege('authenticated',v_quote_execute,'EXECUTE') THEN
+    RAISE EXCEPTION 'Transaction quote RPC permissions are incorrect';
+  END IF;
+
+  IF has_table_privilege('anon','public.transaction_quotes','SELECT')
+     OR has_table_privilege('authenticated','public.transaction_quotes','SELECT')
+     OR has_table_privilege('authenticated','public.transaction_quotes','INSERT')
+     OR has_table_privilege('authenticated','public.transaction_quotes','UPDATE')
+     OR has_table_privilege('authenticated','public.transaction_quotes','DELETE') THEN
+    RAISE EXCEPTION 'Browser role can read or mutate authoritative transaction quotes directly';
   END IF;
 
   IF has_column_privilege('anon','public.payment_providers','config','SELECT')

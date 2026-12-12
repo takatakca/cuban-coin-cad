@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { toast } from "sonner";
 
 const sb = supabase as any;
 
@@ -155,7 +156,7 @@ export function MetricsTab() {
     return Math.round((m.kycApprovedTotal / m.kycSubmittedTotal) * 100);
   }, [m]);
 
-  function exportCSV() {
+  async function exportCSV() {
     if (!m) return;
     const rows: [string, string | number][] = [
       ["window_days", win],
@@ -185,15 +186,30 @@ export function MetricsTab() {
       ["disputes_open", m.disputesOpen],
     ];
     const csv = "metric,value\n" + rows.map(([k, v]) => `${k},${v}`).join("\n");
+    const fileName = `cct-metrics-${win}d-${new Date().toISOString().slice(0, 10)}.csv`;
+
+    // Metrics exports use the same durable audit RPC as compliance exports.
+    // Pass the complete function signature and block the download on failure.
+    const { error: auditError } = await sb.rpc("log_report_export", {
+      p_report_type: "metrics_dashboard",
+      p_date_from: sinceISO(win),
+      p_date_to: new Date().toISOString(),
+      p_filters: { window_days: win },
+      p_file_name: fileName,
+      p_row_count: rows.length,
+    });
+    if (auditError) {
+      toast.error("Export audit log unavailable. No file was downloaded.");
+      return;
+    }
+
     const blob = new Blob([csv], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `cct-metrics-${win}d-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = fileName;
     a.click();
     URL.revokeObjectURL(url);
-    // Best-effort audit log (admin RPC). Non-blocking; ignore errors silently.
-    sb.rpc("log_report_export", { p_report_type: "metrics_dashboard", p_filters: { window_days: win }, p_row_count: rows.length }).then(() => {}, () => {});
   }
 
   if (loading) return <Card className="p-6 text-sm text-muted-foreground">Loading metrics…</Card>;

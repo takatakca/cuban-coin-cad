@@ -157,7 +157,7 @@ export const Route = createFileRoute("/api/webhooks/payments/$provider")({
           }
 
           // Never expose database error text or sensitive account details.
-          console.error("[payments] Verified event ingestion failed", { provider, eventId, code: error.code });
+          console.error("[payments] Verified event ingestion failed", { provider, code: error.code });
           return json({ error: "Unable to process payment event" }, 500);
         }
 
