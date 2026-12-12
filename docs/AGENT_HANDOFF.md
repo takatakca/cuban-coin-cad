@@ -1,3 +1,43 @@
+## Supervisor continuation — 2026-12-11 14:43 EST
+
+PR #5 remains DRAFT and unmerged. Exact source-hardening SHA `d8bacbb52b1ff4cf109bcdd575b2c96f3c59a691` passed Actions #302 / run `48861473131`: 36/36 source/security tests, HMAC and production build PASS; all 40 migrations plus quote functional/concurrency, role tests, finance preflight and ledger reconciliation passed on disposable PostgreSQL 16; non-disposable DB refusal passed; deployment was SKIPPED.
+
+Autonomous source hardening completed without financial/runtime decisions: compliance Reports and Metrics CSV downloads now fail closed unless the admin-only `log_report_export` RPC succeeds first; Metrics now supplies the complete RPC signature instead of a best-effort partial call. Payment webhook ingestion failure logs no longer include the externally supplied event ID. Provider configuration remains browser-restricted by the committed migration/preflight. Production retention/log-sink verification remains a runtime gate, not claimed here.
+
+Public LIVE proof is still unavailable. Fresh read-only web checks found no accessible/indexed `canadatoken.ca` or `/api/health` response and no indexed `canadatoken-pilot` workers.dev origin. Do not claim a deployed SHA. B-01/B-02, real PostgreSQL/restore-tested backup, CUBA-vs-CCT+CCPT, TAKATAK identity/MFA, PSP/legal/FINTRAC/sanctions and runtime SMTP/LIVE gates remain owner/external.
+
+Per owner instruction, Google Drive and expired connector cards were not invoked or reconnected in this continuation. Drive notes remain unsynchronized until Matt restores access. GitHub is the only updated note surface for this pass. No merge, deployment, payment, Coolify access, reset, purchase, logout, email or other external send occurred.
+
+## B-01/B-02 autonomous preparation — 2026-12-10
+
+PR #5 remains DRAFT and unmerged. Re-verification of the pre-preparation head `644fae3d5e8943d4120e3c6fecb13e7023999acb` confirmed Actions #290 SUCCESS and deployment SKIPPED. The next decision-neutral preparation step was completed without Coolify or production access: `scripts/postgres-selfhosted/inventory-supabase-dependencies.mjs` now runs in CI and `docs/B01_B02_DEPENDENCY_INVENTORY_2026-12-10.md` records the current architecture surface.
+
+Actions #291 inventory result: 146 source files; 45 Supabase client/server integration files; 5 service/admin-client files; 43 distinct RPC names, all defined in committed migrations; 43 relations, with only `mcp_access_logs` absent from committed relations; 7 auth methods; one Realtime consumer (`NotificationsPanel.tsx`); zero Supabase Storage consumers. This refresh neither selects Option A/B nor invents an adapter/runtime. It performs no database access or backup.
+
+No further B-01/B-02 preparation can truthfully cross the owner/runtime boundary: B-01 requires Matt's architecture decision; B-02 requires the real PostgreSQL service plus an authorized restore-tested backup. CUBA-vs-CCT+CCPT, TAKATAK identity/MFA, PSP/legal/FINTRAC/sanctions and LIVE gates also remain owner/external. Do not infer or fabricate rate, fee, corridor, PSP or beneficiary configuration.
+
+Google Drive remains BLOCKED: search/fetch of the Cuban Coin audit document and append retry returned an internal connector error again on 2026-12-10. Sync this checkpoint first when the connector recovers; do not claim Drive is current.
+
+## Quote UI continuation — 2026-12-10
+
+PR #5 remains DRAFT and unmerged. Exact UI/test SHA `458d23579ff3385649ab5d62761ed8460fcb3604` passed Actions #289 / run `48633869094`: off-server build/security/HMAC PASS; all 40 migrations on disposable PostgreSQL 16 PASS; functional quote tests PASS for conversion, Canadian merchant and Cuban merchant; real concurrency single-use quote test PASS; finance preflight, ledger reconciliation and non-disposable database guard PASS; deployment job SKIPPED.
+
+The transfer UI no longer chooses a payment token/corridor locally for execution and no longer invokes `convert_cct_to_ccpt` or `purchase_product` directly. It requests `issue_transaction_quote`, rejects malformed/mismatched/expired quotes, binds the selected product and merchant to the server quote, runs the UI risk assessment from quoted debit amount/token, displays only server-returned debit, credit, rate, fee and expiry, and confirms only through `execute_transaction_quote`. Missing or expired quotes fail closed. No rate, fee, country, corridor, PSP or beneficiary was invented.
+
+Google Drive sync is still BLOCKED: the existing audit Doc fetch and append both returned an internal connector error again after CI #289. Do not claim Drive is synchronized. Retry the existing audit document first when the connector recovers.
+
+Open owner/runtime gates are unchanged: production Coolify PostgreSQL + restore-tested backup, B-01/B-02 architecture, CUBA vs CCT+CCPT, TAKATAK `cct` identity and transaction-bound MFA, PSP/legal/FINTRAC/sanctions, SMTP/runtime/LIVE. No production database access, merge, deployment or real payment occurred.
+
+## Transaction quote continuation — 2026-12-10
+
+PR #5 is a DRAFT and MUST NOT be merged or deployed without Matt's approval. Exact code/test SHA `bfa947bc8f7076c68d2fac26a51605acf650905e` passed GitHub Actions #284 (run 48625029029): build/security/HMAC passed; all 40 migrations applied on disposable PostgreSQL 16; functional quote tests passed for CCT→CCPT conversion, Canadian merchant CCT payment, and Cuban merchant CCPT payment; expired/replayed quotes fail; legacy direct purchase/conversion RPC execution is revoked from authenticated and service_role; real concurrent double execution produced exactly one conversion and the loser received `Quote already consumed`; finance preflight, ledger reconciliation, and non-disposable database refusal passed. Deployment job was skipped.
+
+The quote contract is server-authored, user-bound, timestamped and expiring, locks the quote `FOR UPDATE`, revalidates current product/merchant/token/rate/fee terms, and consumes in the same transaction as financial execution. No production quote TTL or fee value is seeded. Missing settings fail closed; non-zero fees are refused until an approved fee-settlement ledger exists. No rate was fabricated in this work; conversion uses the repository's configured `cct_to_ccpt_rate`, while same-token merchant payments use the mathematical identity ratio 1:1.
+
+Remaining before any LIVE use: wire the UI to issue/display/execute quotes; production Coolify PostgreSQL access and restore-tested backup; B-01/B-02 architecture decision; CUBA vs CCT+CCPT product decision; TAKATAK `cct` identity and transaction-bound MFA; PSP/legal/FINTRAC/sanctions approvals; SMTP/runtime/LIVE verification. No production DB was accessed or mutated; no payment or deployment occurred.
+
+Google Drive synchronization is BLOCKED by connector failure: fetch of the existing Cuban Coin audit document, append to it, and fallback native-Doc creation all returned an internal connector error on 2026-12-10. Do not claim Drive notes are synchronized. First retry the existing audit document when connector access returns, append this exact checkpoint, and read it back.
+
 ## Relève — 2026-12-11 17 h 50 HNE (Taktak, Claude Opus 5.5)
 
 - **Revérifié en direct** : `canadatoken.ca` (Firecrawl, `maxAge 0`, 2026-12-11 ≈ 17 h 40 HNE) sert toujours « FairTrade Crypto » (0,87 $, 87,2 M$, 24 582 détenteurs, 12,5 % APY, BUY NOW). Note Drive « clones-ppp-partout-2026-12-11 » (autre agent) : l'application Coolify **static-sites** `g3v2a2r0xohtcpsdnmkjk4ip` sert `canadatoken.ca` (gardée intacte) → c'est là que la page d'attente de la PR #3 doit remplacer le contenu (B-03, décision de Matt).
