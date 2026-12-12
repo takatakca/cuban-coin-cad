@@ -559,3 +559,27 @@ test("sanctions screening is server-only, name-based, fail-closed on matches and
   assert.doesNotMatch(names, /country/);
   assert.match(read("scripts/postgres-selfhosted/role-tests.sql"), /T12 OK/);
 });
+
+test("activity dates filter financial history in PostgreSQL, not just the visible list", () => {
+  const source = read("src/lib/activity.ts");
+  const page = read("src/routes/activity.tsx");
+  assert.match(source, /export function activityBounds\(/);
+  assert.match(source, /\.setDate\(next\.getDate\(\) \+ 1\)/);
+  assert.match(source, /filtered\.gte\("created_at", from\)/);
+  assert.match(source, /filtered\.lt\("created_at", until\)/);
+  assert.match(source, /Transaction history is temporarily unavailable/);
+  assert.match(source, /merchants\?\.country === "CU" \? "CCPT" : "CCT"/);
+  assert.match(page, /fetchActivity\(user\.id, \{ from: from \|\| undefined, to: to \|\| undefined \}\)/);
+  assert.match(page, /id="activity-from"/);
+  assert.match(page, /id="activity-to"/);
+  assert.match(page, /Clear dates/);
+  assert.match(page, /role="alert"/);
+  assert.match(page, /50 most recent records per activity type/);
+  assert.match(source, /query\.eq\("id", exact\.id\)\.limit\(1\)/);
+  assert.match(source, /exact\.kind === kind/);
+  assert.match(source, /fetchActivity\(userId, \{\}, \{ kind: kind as ActivityItem\["kind"\], id \}\)/);
+  assert.match(source, /\^\(deposit\|conversion\|order\|refund\|solana\)_/);
+  const receipt = read("src/routes/activity.$transactionId.tsx");
+  assert.match(receipt, /Receipt temporarily unavailable/);
+  assert.match(receipt, /setRetryCount\(\(n\) => n \+ 1\)/);
+});
