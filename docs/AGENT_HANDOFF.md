@@ -1,3 +1,11 @@
+## Relève — 2026-12-11 20 h HNE (Taktak, Claude Opus 5.5) — correctif de sécurité
+
+- Branche `taktak/fix-security-definer-guards-20261211` : migration non appliquée `20261212020000_fix_security_definer_guards.sql`.
+- **Faille prouvée sur le banc** : `guard_kyc_admin_fields` / `guard_dispute_admin_fields` sont `SECURITY DEFINER` et testent `current_user` (= propriétaire) → jamais actives. Un client modifie son KYC (`level`, `risk_level`, `risk_score`, `reviewed_by`, `reviewed_at`) ; un commerçant peut écrire `status`/`admin_resolution`/`resolved_at` d'un litige et réécrire le message du client ; un client peut insérer un litige dans un état forgé.
+- **Bogue prouvé** : `open_dispute` échoue à chaque appel (`orders.status = 'disputed'` hors énumération) → aucun litige ne peut être ouvert (sauf valeur ajoutée hors migrations dans la vraie base, non vérifiable).
+- Correctif : gardes en `SECURITY INVOKER`, plus d'écriture directe navigateur sur `kyc_cases`/`disputes` (l'application n'écrit que par RPC), `open_dispute` sans changement de statut de commande. T13 + preuves négatives.
+- À vérifier sur la vraie base quand l'accès existera : existence éventuelle de `'disputed'` dans `order_status` et historique des dossiers KYC modifiés par leurs titulaires (`reviewed_by = user_id`).
+
 ## Post-merge handoff — 2026-12-06
 
 PR #1 is merged. Current main SHA: `c4b69d0358b8a3321fe27af65bd836b877cae246`. Run #259 on the exact PR head succeeded: TanStack build, security/HMAC checks, 39 SQL migrations on disposable PostgreSQL 16, T1–T9, finance preflight, ledger reconciliation and negative non-disposable database guard. Pilot/deployment job skipped. Main push CI #260 was running at the last status check.
