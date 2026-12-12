@@ -416,6 +416,171 @@ DO $$ BEGIN RAISE NOTICE 'T11 OK : notifications publiées pour le temps réel (
 ROLLBACK TO SAVEPOINT t11;
 
 
+-- ---------- T12 : filtrage des sanctions + garde-fous canadiens (2026-12-11, Taktak)
+SAVEPOINT t12;
+-- Noms légaux KYC (dossiers créés à l'inscription).
+UPDATE public.kyc_cases SET legal_first_name = 'José', legal_last_name = 'Pérez-García'
+ WHERE user_id = '00000000-0000-4000-8000-00000000000b';
+UPDATE public.kyc_cases SET legal_first_name = 'Marie', legal_last_name = 'Tremblay', status = 'in_review'
+ WHERE user_id = '00000000-0000-4000-8000-00000000000a';
+UPDATE public.kyc_cases SET status = 'in_review'
+ WHERE user_id = '00000000-0000-4000-8000-00000000000b';
+-- Commerçant situé à Cuba : le pays ne doit jamais déclencher de correspondance.
+UPDATE public.merchants SET country = 'CU'
+ WHERE id = '00000000-0000-4000-8000-0000000000e1';
+
+-- a) Normalisation (accents, tirets, casse, espaces).
+DO $$
+BEGIN
+  IF public.sanctions_normalize_name('  José  PÉREZ-García ') <> 'jose perez garcia' THEN
+    RAISE EXCEPTION 'T12 ÉCHEC : normalisation incorrecte (%)', public.sanctions_normalize_name('  José  PÉREZ-García ');
+  END IF;
+END $$;
+
+-- b) Sans liste active : filtrage impossible (jamais « clear » par défaut).
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-8000-00000000000c","role":"authenticated"}', true);
+DO $$
+BEGIN
+  PERFORM public.screen_subject('user', '00000000-0000-4000-8000-00000000000b');
+  RAISE EXCEPTION 'T12 ÉCHEC : filtrage sans liste active';
+EXCEPTION WHEN object_not_in_prerequisite_state THEN NULL;
+END $$;
+RESET ROLE;
+
+-- c) Arrêté de 1992 : liste étrangère refusée sans avis juridique.
+DO $$
+BEGIN
+  INSERT INTO public.sanctions_list_versions (source, is_foreign, version_label, source_sha256, active)
+  VALUES ('US_OFAC_SDN', true, 'test', repeat('a', 64), true);
+  RAISE EXCEPTION 'T12 ÉCHEC : liste étrangère chargée sans avis juridique';
+EXCEPTION WHEN insufficient_privilege THEN NULL;
+END $$;
+
+-- Liste canadienne fictive de test (aucune donnée réelle).
+INSERT INTO public.sanctions_list_versions (id, source, is_foreign, version_label, source_sha256, active)
+VALUES ('00000000-0000-4000-8000-00000000c501', 'CA_TEST_LIST', false, 'test-2026-12-11', repeat('b', 64), true);
+INSERT INTO public.sanctions_list_entries (version_id, entity_kind, primary_name, aliases)
+VALUES ('00000000-0000-4000-8000-00000000c501', 'person', 'Garcia Perez Jose', '{}'),
+       ('00000000-0000-4000-8000-00000000c501', 'entity', 'Empresa Ficticia Prohibida', '{"EFP SA"}');
+
+-- d) Un client ne peut ni filtrer, ni lire les listes, ni écrire de résultat.
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}', true);
+DO $$
+BEGIN
+  PERFORM public.screen_subject('user', '00000000-0000-4000-8000-00000000000b');
+  RAISE EXCEPTION 'T12 ÉCHEC : un client a lancé un filtrage';
+EXCEPTION WHEN insufficient_privilege THEN NULL;
+END $$;
+DO $$
+BEGIN
+  PERFORM 1 FROM public.sanctions_list_entries;
+  RAISE EXCEPTION 'T12 ÉCHEC : un client lit les entrées de listes';
+EXCEPTION WHEN insufficient_privilege THEN NULL;
+END $$;
+DO $$
+BEGIN
+  INSERT INTO public.sanctions_screenings (subject_type, subject_id, status, screened_names, list_version_ids)
+  VALUES ('user', auth.uid(), 'clear', '{x}', '{}');
+  RAISE EXCEPTION 'T12 ÉCHEC : un client a forgé un résultat « clear »';
+EXCEPTION WHEN insufficient_privilege THEN NULL;
+END $$;
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM public.sanctions_screenings) OR EXISTS (SELECT 1 FROM public.sanctions_list_versions) THEN
+    RAISE EXCEPTION 'T12 ÉCHEC : un client lit des résultats ou versions de listes';
+  END IF;
+END $$;
+
+-- e) Admin : B correspond (ordre des mots, accents, tiret) ; commerçant à Cuba = clear.
+SELECT set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-8000-00000000000c","role":"authenticated"}', true);
+SELECT public.screen_subject('user', '00000000-0000-4000-8000-00000000000b');
+SELECT public.screen_subject('merchant', '00000000-0000-4000-8000-0000000000e1');
+RESET ROLE;
+DO $$
+BEGIN
+  IF (SELECT status FROM public.sanctions_screenings
+       WHERE subject_id = '00000000-0000-4000-8000-00000000000b' ORDER BY seq DESC LIMIT 1) <> 'potential_match' THEN
+    RAISE EXCEPTION 'T12 ÉCHEC : correspondance non détectée';
+  END IF;
+  IF (SELECT status FROM public.sanctions_screenings
+       WHERE subject_id = '00000000-0000-4000-8000-0000000000e1' ORDER BY seq DESC LIMIT 1) <> 'clear' THEN
+    RAISE EXCEPTION 'T12 ÉCHEC : un commerçant à Cuba est signalé pour son pays';
+  END IF;
+END $$;
+
+-- f) Toujours (réglage désactivé) : une correspondance possible bloque l'approbation KYC.
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-8000-00000000000c","role":"authenticated"}', true);
+DO $$
+BEGIN
+  PERFORM public.approve_kyc_case((SELECT id FROM public.kyc_cases WHERE user_id = '00000000-0000-4000-8000-00000000000b'));
+  RAISE EXCEPTION 'T12 ÉCHEC : KYC approuvé malgré une correspondance possible';
+EXCEPTION WHEN insufficient_privilege THEN NULL;
+END $$;
+-- Revue : note obligatoire, puis faux positif → approbation possible.
+DO $$
+BEGIN
+  PERFORM public.review_sanctions_screening(
+    (SELECT id FROM public.sanctions_screenings WHERE subject_id = '00000000-0000-4000-8000-00000000000b' LIMIT 1),
+    'false_positive', '   ');
+  RAISE EXCEPTION 'T12 ÉCHEC : revue sans note acceptée';
+EXCEPTION WHEN invalid_parameter_value THEN NULL;
+END $$;
+SAVEPOINT t12_fp;
+SELECT public.review_sanctions_screening(
+  (SELECT id FROM public.sanctions_screenings WHERE subject_id = '00000000-0000-4000-8000-00000000000b' LIMIT 1),
+  'false_positive', 'Date de naissance et pièce différentes de l''entrée listée');
+SELECT public.approve_kyc_case((SELECT id FROM public.kyc_cases WHERE user_id = '00000000-0000-4000-8000-00000000000b'));
+ROLLBACK TO SAVEPOINT t12_fp;
+-- Confirmé → bloqué.
+SELECT public.review_sanctions_screening(
+  (SELECT id FROM public.sanctions_screenings WHERE subject_id = '00000000-0000-4000-8000-00000000000b' LIMIT 1),
+  'confirmed_match', 'Identité confirmée par revue documentaire');
+DO $$
+BEGIN
+  PERFORM public.approve_kyc_case((SELECT id FROM public.kyc_cases WHERE user_id = '00000000-0000-4000-8000-00000000000b'));
+  RAISE EXCEPTION 'T12 ÉCHEC : KYC approuvé malgré une correspondance confirmée';
+EXCEPTION WHEN insufficient_privilege THEN NULL;
+END $$;
+
+-- g) Réglage activé : sans filtrage « clear », pas d'approbation ; avec, approbation.
+RESET ROLE;
+UPDATE public.platform_settings SET value = 'true'::jsonb WHERE key = 'sanctions_screening_required';
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-8000-00000000000c","role":"authenticated"}', true);
+DO $$
+BEGIN
+  PERFORM public.approve_kyc_case((SELECT id FROM public.kyc_cases WHERE user_id = '00000000-0000-4000-8000-00000000000a'));
+  RAISE EXCEPTION 'T12 ÉCHEC : KYC approuvé sans filtrage alors que le filtrage est exigé';
+EXCEPTION WHEN insufficient_privilege THEN NULL;
+END $$;
+SELECT public.screen_subject('user', '00000000-0000-4000-8000-00000000000a');
+SELECT public.approve_kyc_case((SELECT id FROM public.kyc_cases WHERE user_id = '00000000-0000-4000-8000-00000000000a'));
+SELECT public.approve_merchant('00000000-0000-4000-8000-0000000000e1');
+RESET ROLE;
+DO $$
+BEGIN
+  IF (SELECT status FROM public.kyc_cases WHERE user_id = '00000000-0000-4000-8000-00000000000a') <> 'approved'
+     OR (SELECT status FROM public.merchants WHERE id = '00000000-0000-4000-8000-0000000000e1') <> 'approved' THEN
+    RAISE EXCEPTION 'T12 ÉCHEC : approbation refusée malgré un filtrage « clear »';
+  END IF;
+END $$;
+
+-- h) Avec avis juridique enregistré, une liste étrangère devient chargeable.
+UPDATE public.platform_settings SET value = 'true'::jsonb WHERE key = 'sanctions_foreign_lists_counsel_approved';
+INSERT INTO public.sanctions_list_versions (source, is_foreign, version_label, source_sha256)
+VALUES ('US_OFAC_SDN', true, 'test-after-counsel', repeat('c', 64));
+DO $$ BEGIN RAISE NOTICE 'T12 OK : listes en service_role seulement, aucune liste étrangère sans avis (Arrêté 1992), noms seulement (pays CU ignoré), correspondance bloque toujours, revue notée, filtrage exigé si réglage actif'; END $$;
+ROLLBACK TO SAVEPOINT t12;
+
+
 -- ---------- T13 : gardes KYC et litiges réellement actives (2026-12-11, Taktak)
 SAVEPOINT t13;
 DO $$
