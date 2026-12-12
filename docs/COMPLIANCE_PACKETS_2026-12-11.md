@@ -1,3 +1,17 @@
+# Mise à jour prioritaire — 2026-12-12, tranche 16 h EST
+
+Cette mise à jour **supersède les états obsolètes** plus bas qui parlent encore d'un choix produit ouvert, d'absence de filtrage sanctions ou d'une approbation Matt par fusion.
+
+1. **Produit tranché** : le canon est désormais **CCT + CCPT en circuit fermé**; CUBA SPL est historique et ne doit déclencher ni mint, mainnet, liquidité, cotation, cash-out ou conversion implicite.
+2. **Sanctions source** : le filtrage a été implémenté et fusionné (`20261212010000_sanctions_screening.sql`, T12, `docs/SANCTIONS_SCREENING.md`). Il reste volontairement **désactivé/fail-closed** tant qu'aucune liste officielle choisie et aucun avis juridique écrit sur l'Arrêté de 1992/listes étrangères ne sont disponibles.
+3. **Identité TAKATAK `cct`** : revalidée le 2026-12-12 contre `takatak-v1` courant. `MASTER_API_SCOPES = ["1lv","on2go","foodhub"]`; `cct` est absent. Aucune autorisation/secret client `cct` n'a été retrouvé dans Drive.
+4. **MFA transactionnelle** : le code actuel refuse `step_up`, `manual_review` et `block` lors de l'exécution. Une vérification de téléphone générale existe mais **n'est pas une MFA liée au devis**. Le facteur maître ne doit pas être inventé avant l'autorité d'identité `cct`.
+5. **PSP** : l'endpoint CCT vérifie seulement une signature canonique HMAC CCT après normalisation. Aucun adaptateur de signature native ni contrat PSP réel n'a été retrouvé; l'auto-crédit reste interdit.
+6. **Preuves réglementaires** : la recherche Drive de cette tranche n'a retrouvé **aucune** preuve signée d'inscription/qualification FINTRAC, Banque du Canada, avis Canada–Cuba/sanctions, contrat PSP ou choix de liste officielle. Les dossiers ci-dessous restent des dossiers de préparation, pas des approbations.
+
+**Conséquence release** : ne pas activer paiements réels, dépôts auto-crédités, règlements, sanctions obligatoires ou opérations mainnet tant que ces preuves externes et le runtime LIVE ne sont pas vérifiés.
+
+---
 # Dossiers de conformité en préparation — FINTRAC, sanctions, 2FA, identité TAKATAK
 
 _Signé Taktak, 2026-12-11. **EN PRÉPARATION — rien n'a été déposé, signé, envoyé

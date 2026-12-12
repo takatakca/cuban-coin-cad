@@ -1,3 +1,19 @@
+# État courant — 2026-12-12, tranche 16 h EST — Taktak / GPT-5.6 Sol
+
+**Verdict : source/CI verte; 100 % LIVE non certifiable à cause de blocages externes d'accès et de preuves.**
+
+- START de relève `1c0bd1b84b856fa1db6520517cc85cf425a26ed7` → Actions #335 **SUCCESS**.
+- B-01 **résolu** (option A, Supabase-compatible sur Coolify/PostgreSQL) et produit **résolu** (CCT+CCPT fermé).
+- B-02 **bloqué matériellement** : aucune action Coolify/SSH/PostgreSQL CCT authentifiée disponible; aucun `CCT_DATABASE_URL` réel; aucun projet CCT dans le compte Supabase connecté.
+- B-03 **bloqué matériellement** : holding page présente en source; `static-sites` est partagé; aucune mutation authentifiée disponible. Publication aveugle interdite.
+- Réseau public : `canadatoken.ca` et `/api/health` non accessibles depuis les canaux de cette tranche; runner sans résolution DNS. **Aucun SHA LIVE inventé.**
+- TAKATAK `cct` : absent de la liste actuelle des scopes maîtres; donc pas d'autorité d'identité/MFA transactionnelle CCT activable ici.
+- Transactions : quote server-bound, single-use et risk checks restent fail-closed. `step_up` n'est pas transformé en simple case à cocher.
+- PSP : ingress canonique HMAC sécurisé existe; la signature native du fournisseur et le contrat réel n'existent pas dans les preuves disponibles.
+- Conformité : aucune preuve signée/registrée retrouvée pour FINTRAC, Banque du Canada, conseil sanctions/Arrêté 1992 ou contrat PSP. Le code ne doit pas présenter ces gates comme clos.
+- Aucun RESET, email, paiement, OTP/code, signature ou secret; `inntime.ca` et Délices d'Aden non touchés.
+
+---
 ## État consolidé — 2026-12-12 (Taktak)
 
 - Source utile consolidée en `main` via les PR d'intégration #10, #11, #12, #13 et #14, plus #3.

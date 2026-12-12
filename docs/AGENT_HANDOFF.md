@@ -1,3 +1,22 @@
+# Checkpoint prioritaire — 2026-12-12, tranche 16 h EST — Taktak / GPT-5.6 Sol
+
+Ce bloc supersède les formulations plus anciennes qui demandaient encore un choix B-01, un choix CUBA/CCT ou une approbation de fusion par opération.
+
+- **GitHub/source** : START de relève `1c0bd1b84b856fa1db6520517cc85cf425a26ed7`, Actions **#335 SUCCESS**. Avant cette relève, la consolidation fonctionnelle était `d6b15b168ffd7ef11d79942ee8dd00c4c09147f1`, Actions #334 SUCCESS.
+- **B-01** : résolu = pile Supabase-compatible auto-hébergée sur Coolify/PostgreSQL (option A).
+- **Produit canonique** : **CCT + CCPT fermé**. Le CUBA SPL historique ne déclenche aucun mint/mainnet/liquidité/cash-out.
+- **B-02 — HARD BLOCKER d'accès** : aucun connecteur/action Coolify, SSH ou PostgreSQL CCT authentifié n'est exposé dans cette session; aucun `CCT_DATABASE_URL` réel n'existe dans le dépôt; le projet Supabase historique CCT n'est pas dans le compte connecté. Ne jamais substituer FoodHub/ALKAO/TAKATAK.
+- **B-03 — HARD BLOCKER de publication** : `deploy/holding-page/` est fusionné, mais `static-sites` (`g3v2a2r0xohtcpsdnmkjk4ip`) est une application partagée et aucun chemin d'écriture authentifié n'est disponible. Ne pas écraser globalement le service.
+- **LIVE public** : `canadatoken.ca` et `/api/health` ne sont pas accessibles depuis les canaux disponibles; DNS non résolu depuis le runner et fetch web indisponible. Aucun SHA LIVE ne peut être certifié.
+- **Identité TAKATAK** : `takatak-v1` autorise actuellement uniquement `1lv`, `on2go`, `foodhub` dans `MASTER_API_SCOPES`; **`cct` absent**. C'est une dépendance inter-projet, pas une permission à inventer ici.
+- **MFA transactionnelle** : sûre par défaut mais incomplète. Les décisions `step_up`, `manual_review` ou `block` échouent fermées; aucun checkbox ne les contourne. Le facteur transactionnel lié au devis dépend de l'autorité d'identité `cct`/facteur maître.
+- **PSP** : la route CCT accepte un événement canonique HMAC serveur; elle n'implémente pas la signature native d'un PSP. Aucun contrat/adaptateur natif signé n'a été retrouvé.
+- **Conformité externe** : aucun document Drive/GitHub ne prouve une inscription/qualification FINTRAC, une inscription/qualification Banque du Canada, un avis juridique sanctions/Arrêté de 1992, ni un contrat PSP. Le filtrage sanctions source existe et reste fail-closed/non activé sans source officielle + avis.
+- **Interdits** : aucun RESET, courriel, paiement, OTP/code Matt, signature ou secret. Ne pas toucher `inntime.ca` ni Délices d'Aden.
+
+**Prochaine action exacte dès restauration d'un accès Coolify/PostgreSQL autorisé** : backup réel → restauration dans une base jetable → migrations + banc d'acceptation → publication isolée de la holding page pour `canadatoken.ca` seulement → `/api/health` avec SHA exact → contrôles RLS/RPC/ledger/sanctions sur LIVE. Tant que l'accès n'existe pas, conserver les flux financiers désactivés/fail-closed.
+
+---
 ## Relève finale autonome — 2026-12-12 (Taktak / GPT-5.6 Sol)
 
 ### Source consolidée en main

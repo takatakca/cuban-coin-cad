@@ -1,3 +1,19 @@
+# File d'attente prioritaire — checkpoint 2026-12-12, tranche 16 h EST
+
+| Priorité | Gate | État vérifié maintenant | Action exacte |
+| --- | --- | --- | --- |
+| P0 | B-02 PostgreSQL Coolify + backup restaurable | **HARD BLOCKER** : aucun accès/action Coolify/SSH/PG CCT authentifié; aucun URL réel dans le dépôt; projet Supabase CCT absent du compte connecté | Dès accès: backup réel, restore jetable, puis banc/migrations |
+| P0 | B-03 publication `canadatoken.ca` | Source holding page fusionnée; app `static-sites` partagée; **aucun write path authentifié** | Publier/routage **isolé au seul domaine**; ne pas écraser l'app partagée |
+| P0 | Preuve LIVE | `canadatoken.ca` + `/api/health` non accessibles depuis canaux disponibles; DNS non résolu côté runner | Après publication: HTTP 200 + health + SHA exact |
+| P0 | Identité TAKATAK `cct` | **ABSENT** de `MASTER_API_SCOPES` (`1lv`,`on2go`,`foodhub`) | Travail dans la gouvernance/TAKATAK, puis config du secret côté runtime; ne pas inventer ici |
+| P0 | MFA liée au devis | **FAIL-CLOSED** mais facteur maître absent | Après `cct`: défi usage unique lié au quote/user/montant/expiry, tests rejeu/concurrence |
+| P0 | PSP signature native | Canonical HMAC CCT présent; **adaptateur natif/contrat PSP absent** | Contrat/format de signature fournisseur réel, puis adaptateur + tests réels |
+| P0 | FINTRAC / Banque du Canada / sanctions | **Preuves externes signées absentes** dans Drive/GitHub | Obtenir qualification/inscription/avis réel; charger une liste officielle seulement ensuite |
+| P1 | Sanctions source | Migration + T12 fusionnés, réglage désactivé par défaut | Activer seulement après liste officielle + avis juridique, puis prouver sur LIVE |
+
+B-01 et le choix produit ne sont plus des gates ouverts : **option A** et **CCT+CCPT fermé** sont actés dans les décisions du dépôt.
+
+---
 ## Mise à jour autorité/LIVE — 2026-12-12 (Taktak)
 
 | Priorité | Tâche | État vérifié | Prochaine action |
