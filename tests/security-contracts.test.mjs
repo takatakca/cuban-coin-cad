@@ -429,6 +429,10 @@ test("sanctions screening is server-only, name-based, fail-closed on matches and
   assert.match(sql, /'sanctions_foreign_lists_counsel_approved', 'false'::jsonb/);
   assert.match(sql, /'sanctions_screening_required', 'false'::jsonb/);
   assert.match(sql, /IF FOUND AND v_last\.status <> 'clear' THEN\s+RETURN false;/);
+  // Latest result is chosen by a strict write order, never by a timestamp tie.
+  assert.match(sql, /seq\s+bigint GENERATED ALWAYS AS IDENTITY UNIQUE/);
+  assert.match(sql, /ORDER BY seq DESC LIMIT 1/);
+  assert.doesNotMatch(sql, /ORDER BY created_at DESC, id DESC/);
   assert.match(sql, /auth\.role\(\) IS DISTINCT FROM 'service_role' AND NOT public\.has_role\(v_uid, 'admin'\)/);
   // Matching uses names only: the subject-name function never reads a country column.
   const names = sql.slice(sql.indexOf("FUNCTION public.sanctions_subject_names"), sql.indexOf("FUNCTION public.screen_subject"));

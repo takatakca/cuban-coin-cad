@@ -114,6 +114,9 @@ CREATE TRIGGER sanctions_guard_foreign_list
 -- ---------- Journal de filtrage (ajout seul) -----------------------------
 CREATE TABLE IF NOT EXISTS public.sanctions_screenings (
   id               uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  -- Ordre d'écriture strict : now() est constant dans une transaction, donc
+  -- created_at ne suffit pas à désigner le dernier résultat d'un sujet.
+  seq              bigint GENERATED ALWAYS AS IDENTITY UNIQUE,
   subject_type     text NOT NULL CHECK (subject_type IN ('user', 'merchant')),
   subject_id       uuid NOT NULL,
   status           text NOT NULL CHECK (status IN ('clear', 'potential_match', 'confirmed_match')),
@@ -126,7 +129,7 @@ CREATE TABLE IF NOT EXISTS public.sanctions_screenings (
   created_at       timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS sanctions_screenings_subject_idx
-  ON public.sanctions_screenings (subject_type, subject_id, created_at DESC);
+  ON public.sanctions_screenings (subject_type, subject_id, seq DESC);
 
 ALTER TABLE public.sanctions_list_versions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.sanctions_list_entries  ENABLE ROW LEVEL SECURITY;
@@ -268,7 +271,7 @@ DECLARE
 BEGIN
   SELECT * INTO v_last FROM public.sanctions_screenings
    WHERE subject_type = p_subject_type AND subject_id = p_subject_id
-   ORDER BY created_at DESC, id DESC LIMIT 1;
+   ORDER BY seq DESC LIMIT 1;
   -- Toujours : une correspondance connue bloque.
   IF FOUND AND v_last.status <> 'clear' THEN
     RETURN false;

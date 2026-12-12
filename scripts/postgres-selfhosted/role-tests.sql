@@ -356,11 +356,11 @@ RESET ROLE;
 DO $$
 BEGIN
   IF (SELECT status FROM public.sanctions_screenings
-       WHERE subject_id = '00000000-0000-4000-8000-00000000000b' ORDER BY created_at DESC LIMIT 1) <> 'potential_match' THEN
+       WHERE subject_id = '00000000-0000-4000-8000-00000000000b' ORDER BY seq DESC LIMIT 1) <> 'potential_match' THEN
     RAISE EXCEPTION 'T12 ÉCHEC : correspondance non détectée';
   END IF;
   IF (SELECT status FROM public.sanctions_screenings
-       WHERE subject_id = '00000000-0000-4000-8000-0000000000e1' ORDER BY created_at DESC LIMIT 1) <> 'clear' THEN
+       WHERE subject_id = '00000000-0000-4000-8000-0000000000e1' ORDER BY seq DESC LIMIT 1) <> 'clear' THEN
     RAISE EXCEPTION 'T12 ÉCHEC : un commerçant à Cuba est signalé pour son pays';
   END IF;
 END $$;
