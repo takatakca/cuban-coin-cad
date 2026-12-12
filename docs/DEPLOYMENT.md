@@ -1,3 +1,7 @@
+## 2026-12-09 (Taktak)
+
+`canadatoken.ca` est servi par **vps2 Coolify (209.145.49.63)**, pas par MochaHost (contrairement à O-18 du fichier Drive du 2026-11-04). Le retrait de la page trompeuse se fait donc dans Coolify vps2. Migration à appliquer en plus : `20261209090000_order_fulfillment_timeline.sql` (sans effet financier). Aucun déploiement effectué.
+
 ## Constat LIVE — 2026-12-06 (Taktak)
 
 `canadatoken.ca` (209.145.49.63, nginx) sert une ancienne page « FairTrade Crypto » hors dépôt ; `/api/health` = 404. Une page d'attente conforme est prête dans `deploy/holding-page/` (procédure et vérification dans son README). Ne rien publier sans l'accord de Matt.
