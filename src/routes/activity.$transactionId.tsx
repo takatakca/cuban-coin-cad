@@ -34,13 +34,24 @@ function Receipt() {
   const { user } = useAuth();
   const [item, setItem] = useState<ActivityItem | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
-    if (!user) return;
+    let cancelled = false;
+    if (!user?.id) {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    setLoadError(false);
+    setItem(null);
     fetchActivityItem(user.id, transactionId)
-      .then(setItem)
-      .finally(() => setLoading(false));
-  }, [user, transactionId]);
+      .then((result) => { if (!cancelled) setItem(result); })
+      .catch(() => { if (!cancelled) setLoadError(true); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [user?.id, transactionId, retryCount]);
 
   function download() {
     if (!item) return;
@@ -69,6 +80,16 @@ function Receipt() {
       <div className="container mx-auto max-w-xl px-4 py-8 sm:py-12">
         {loading ? (
           <Skeleton className="h-80 w-full" />
+        ) : loadError ? (
+          <Card role="alert" className="p-8 text-center">
+            <h1 className="text-lg font-semibold text-foreground">Receipt temporarily unavailable</h1>
+            <p className="mt-2 text-sm text-muted-foreground">
+              The transaction service could not be reached. No receipt status has been confirmed.
+            </p>
+            <Button variant="outline" className="mt-5" onClick={() => setRetryCount((n) => n + 1)}>
+              Try again
+            </Button>
+          </Card>
         ) : !item ? (
           <Card className="p-8 text-center">
             <h1 className="text-lg font-semibold text-foreground">Receipt not available</h1>

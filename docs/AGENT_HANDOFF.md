@@ -1,3 +1,7 @@
+## Intégration historique PR #2 — 2026-12-12 (Taktak)
+
+L'amélioration d'historique de la PR #2 a été reconstruite sur le main consolidé plutôt que fusionnée depuis sa base obsolète : filtres Du/Au appliqués aux requêtes PostgreSQL, borne de fin inclusive via jour suivant exclusif, états d'erreur explicites, reçus exacts hors limite des 50, et libellé commande CCT pour CA / CCPT pour CU. Aucun paiement, migration ou déploiement ajouté par ce lot. La CI de la PR d'intégration fait foi.
+
 ## Relève — 2026-12-11 19 h 40 HNE (Taktak, Claude Opus 5.5)
 
 - PR #8 : premier run CI (`a2993a4`) en échec sur T12 — égalité de `created_at` dans une transaction départagée au hasard ; corrigé par une colonne `seq` (`ff60d8f`, CI SUCCESS, T12 6/6 local).
