@@ -1,3 +1,27 @@
+## Relève finale autonome — 2026-12-12 (Taktak / GPT-5.6 Sol)
+
+### Source consolidée en main
+- #3 page d'attente conforme.
+- #10 intègre la sécurité KYC/litiges de #9 (T13).
+- #11 intègre #4 + #6 : suivi livraison T10 + notifications Realtime T11.
+- #12 intègre #5 : quotes serveur single-use, tests fonctionnels/concurrence, préflight, exports audités, logs webhook PII-safe, inventaire B-01/B-02.
+- #13 intègre #7 + #8 : dossiers conformité et sanctions T12, **désactivées par défaut**, aucune liste réelle chargée.
+- #14 intègre l'ancienne #2 : historique Du/Au côté PostgreSQL, erreurs explicites, reçus exacts, CCT pour CA / CCPT pour CU.
+- Les anciennes PR #2/#4/#5/#6/#7/#8/#9 sont fermées comme supersédées, pas fusionnées depuis leurs bases obsolètes.
+
+### Décisions autonomes sous l'autorité permanente de Matt
+- **B-01 résolu : option A** — PostgreSQL auto-hébergé sur Coolify avec la couche compatible Supabase nécessaire au contrat actuel (auth, PostgREST/RPC, RLS, Realtime).
+- **Produit canonique : CCT+CCPT fermé**. La fiche CUBA historique ne déclenche aucun mint, mainnet, liquidité, cotation, cash-out ni conversion implicite.
+- L'autorité Taktak couvre fusion/déploiement/migration/configuration. Paiement réel, code/OTP, signature et secret à saisir par Matt restent réservés.
+
+### Blocages réels restants
+- **B-02 accès/backup** : aucun connecteur/token Coolify et aucun identifiant PostgreSQL CCT utilisable dans cette session. Le compte Supabase connecté ne contient pas de projet CCT; aucun projet hébergé parallèle n'a été créé.
+- **B-03 publication holding page** : Coolify `static-sites` UUID `g3v2a2r0xohtcpsdnmkjk4ip` est identifié et partagé avec d'autres domaines. La source conforme est fusionnée, mais sans accès Coolify authentifié il serait dangereux d'écraser le service partagé à l'aveugle.
+- **Preuve LIVE** : `canadatoken.ca` et `/api/health` ne se résolvent pas depuis les chemins réseau disponibles; ne pas revendiquer un SHA servi.
+- **Preuves externes** : PSP natif/signature, inscriptions/avis réglementaires, liste de sanctions officielle et identité TAKATAK `cct` ne peuvent pas être fabriqués. Les flux financiers restent fail-closed.
+
+Aucun courriel, paiement, achat, reset, logout, secret saisi ou signature. Prochaine action dès restauration d'un accès Coolify déjà autorisé : sauvegarde/restauration B-02, appliquer les migrations sur la vraie cible option A, publier la holding page par routage isolé de `canadatoken.ca`, puis vérifier `/api/health` et le SHA exact. — Taktak
+
 ## Intégration historique PR #2 — 2026-12-12 (Taktak)
 
 L'amélioration d'historique de la PR #2 a été reconstruite sur le main consolidé plutôt que fusionnée depuis sa base obsolète : filtres Du/Au appliqués aux requêtes PostgreSQL, borne de fin inclusive via jour suivant exclusif, états d'erreur explicites, reçus exacts hors limite des 50, et libellé commande CCT pour CA / CCPT pour CU. Aucun paiement, migration ou déploiement ajouté par ce lot. La CI de la PR d'intégration fait foi.
