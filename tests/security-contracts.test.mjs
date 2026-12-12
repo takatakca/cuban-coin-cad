@@ -583,3 +583,10 @@ test("activity dates filter financial history in PostgreSQL, not just the visibl
   assert.match(receipt, /Receipt temporarily unavailable/);
   assert.match(receipt, /setRetryCount\(\(n\) => n \+ 1\)/);
 });
+
+
+test("quote concurrency harness cannot misread a successful grep under pipefail", () => {
+  const script = read("scripts/postgres-selfhosted/quote-concurrency-test.sh");
+  assert.match(script, /grep -q "Quote already consumed" "\$o1" "\$o2"/);
+  assert.doesNotMatch(script, /cat "\$o1" "\$o2" \| grep -q/);
+});
