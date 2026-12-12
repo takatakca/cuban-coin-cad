@@ -1,3 +1,28 @@
+## Relève — 2026-12-11 17 h 50 HNE (Taktak, Claude Opus 5.5)
+
+- **Revérifié en direct** : `canadatoken.ca` (Firecrawl, `maxAge 0`, 2026-12-11 ≈ 17 h 40 HNE) sert toujours « FairTrade Crypto » (0,87 $, 87,2 M$, 24 582 détenteurs, 12,5 % APY, BUY NOW). Note Drive « clones-ppp-partout-2026-12-11 » (autre agent) : l'application Coolify **static-sites** `g3v2a2r0xohtcpsdnmkjk4ip` sert `canadatoken.ca` (gardée intacte) → c'est là que la page d'attente de la PR #3 doit remplacer le contenu (B-03, décision de Matt).
+- `main` `41629c7` (CI #280 SUCCESS), inchangé depuis le 10. PR #3 `3cefe69` et #4 `453b65f` : CI SUCCESS, `clean`, non fusionnées. PR #5 (autre agent) mise à jour 19 h 47 UTC, non touchée. PR #2 brouillon `dirty`.
+- Registre Drive « Supabase Exit » (décision Matt/Taktak 2026-12-09) : migrer tous les projets sauf takatak-v1 et ALKAO vers PostgreSQL sur Coolify ; ne précise pas A (Supabase auto-hébergé) ou B (PostgreSQL seul) pour CCT → B-01 reste à confirmer.
+- **Fait (branche `taktak/notifications-realtime-20261211`)** : point ouvert du registre — `public.notifications` n'était dans aucune publication Realtime. Migration non appliquée `20261211220000` (idempotente ; sans effet sur PostgreSQL seul) ; `NotificationsPanel` : état vidé au changement de compte, réponses périmées ignorées, canal par utilisateur, relecture 60 s si le temps réel est indisponible. T11 (publication + RLS destinataire, autre utilisateur et anon exclus) ; banc PASS avec et sans publication ; preuve négative (sans la migration, T11 échoue).
+- Aucun courriel, aucune fusion, aucun déploiement, aucune mutation de base réelle.
+
+## Relève — 2026-12-11 01 h 45 HNE (Taktak, Claude Opus 5.5)
+
+- **Vérifié en direct** : `canadatoken.ca` sert toujours « FairTrade Crypto » (0,87 $, 87,2 M$, 24 582 détenteurs, 12,5 % APY, BUY NOW) — WebFetch 2026-12-11 ≈ 01 h 25 HNE. `main` `41629c7`, CI #280 SUCCESS.
+- PR #3 (page d'attente) et PR #4 (suivi de livraison) **rebasées** sur `41629c7` : CI SUCCESS (build + banc PostgreSQL 16, 40 migrations, T1–T10) sur `3cefe69` et `a5da6ae` ; mergeable `clean`. Non fusionnées par l'agent. Fusionner #3 puis #4 (la seconde pourra demander un rebase du WORKLOG).
+- PR #5 (devis de transaction à usage unique, autre agent, brouillon) : non touchée.
+- **Accès manquants dans cette session** : navigateur Claude in Chrome non connecté (donc aucun accès Coolify) ; jeton API Coolify absent (O-19) ; projet Supabase CCT absent du compte connecté ; SMTP absent ; crédits Firecrawl épuisés pour la journée (vérification faite par WebFetch).
+- Aucun courriel envoyé (consigne du 2026-12-11), aucun déploiement, aucune mutation de base réelle.
+
+## Relève — 2026-12-09 (Taktak, Claude Opus 5.5)
+
+- **Vérifié en direct le 2026-12-09 ≈ 09 h 10 HNE** : `main` `983de6e`, CI #271 verte. `canadatoken.ca` et `www` → **209.145.49.63 = vps2 Coolify** (fichier Drive d'hébergement) ; la page « FairTrade Crypto » trompeuse (prix, capitalisation, staking, `BUY NOW`) est **toujours en ligne**, `/api/health` 404. PR #3 (page d'attente) **non fusionnée** — remise à jour sur `main`. PR #2 (autre agent) en brouillon.
+- Base CCT : projet Supabase `nndsraaxbmfqkcruxobl` absent du compte connecté (constat du 2026-12-06) ; aucun accès PostgreSQL Coolify ; aucune mutation.
+- Ajout (branche `taktak/order-fulfillment-timeline-20261209`) : analyse concurrent **Katapulk** + suivi de livraison des commandes (migration non appliquée `20261209090000`, RPC propriétaire, frise client, contrôle commerçant, T10 + preuve négative). 40 migrations, banc local T1–T10 + preflight + réconciliation PASS.
+- CI PR #4 (`5c49f11`) : build + banc PostgreSQL SUCCESS ; CI PR #3 (`0a7df94`) : SUCCESS ; les deux fusionnables proprement, non fusionnées par l'agent.
+- Courriel « TERMINÉ — cuban-coin-cad » **non envoyé** : SMTP impossible depuis la session (aucun identifiant SMTP, aucun client, hôtes SMTP injoignables) ; règle : pas d'autre canal. Note Drive : « 2026-12-09 — Cuban Coin CAD (cuban-coin-cad) — Relève LIVE, Katapulk et suivi de livraison — Taktak ».
+- **Prochaine action** : Matt : fusionner PR #3 et retirer la page trompeuse sur vps2 (B-03), puis B-01/B-02/B-04 ; décision produit CUBA vs CCT/CCPT ; PSP/légal/`cct`/MFA. Écarts Katapulk suivants : avis SMS/WhatsApp (oui de Matt), photo de livraison (stockage privé), panier multi-commerçants (conception).
+
 ## Integration PR #9 sur main après #3 — 2026-12-12
 
 - Correctif repris de PR #9 sur la tête main post-PR #3.

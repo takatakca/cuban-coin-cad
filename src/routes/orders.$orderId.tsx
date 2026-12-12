@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
+import { OrderFulfillmentTimeline } from "@/components/OrderFulfillmentTimeline";
 
 export const Route = createFileRoute("/orders/$orderId")({
   head: () => ({ meta: [{ title: "Order — Canada Coin Token" }] }),
@@ -102,6 +103,8 @@ function OrderDetail() {
             </div>
           </div>
         </Card>
+
+        <OrderFulfillmentTimeline orderId={orderId} orderStatus={order.status} />
 
         {isOwner && order.status === "pending" && (
           <Card className="mt-4 border-primary/30 p-4">

@@ -433,3 +433,38 @@ test("KYC and dispute guards run as the caller and browsers cannot write those t
     assert.doesNotMatch(read(f), /from\("(kyc_cases|disputes)"\)[^;]*\.(insert|update|upsert|delete)\(/);
   }
 });
+
+test("order fulfillment timeline is owner-only, forward-only, append-only and never touches money", () => {
+  const sql = read("supabase/migrations/20261209090000_order_fulfillment_timeline.sql");
+  assert.match(sql, /REVOKE ALL ON TABLE public\.order_fulfillment_events FROM PUBLIC, anon, authenticated/);
+  assert.match(sql, /GRANT SELECT ON TABLE public\.order_fulfillment_events TO authenticated/);
+  assert.doesNotMatch(sql, /GRANT (INSERT|UPDATE|DELETE|ALL)[^;]*order_fulfillment_events/);
+  assert.match(sql, /SECURITY DEFINER\s+SET search_path = public/);
+  assert.match(sql, /v_merchant\.owner_user_id IS DISTINCT FROM v_uid/);
+  assert.match(sql, /v_order\.status <> 'paid'/);
+  assert.match(sql, /stage must move forward/);
+  assert.match(sql, /fulfillment already closed/);
+  assert.match(sql, /REVOKE ALL ON FUNCTION public\.merchant_advance_order_stage[\s\S]*?FROM PUBLIC, anon;/);
+  // Informational only: no financial table is written by this migration.
+  assert.doesNotMatch(sql, /UPDATE\s+public\.(orders|wallet_balances|merchant_balances|token_transactions|refunds|settlement)/i);
+  const harness = read("scripts/postgres-selfhosted/role-tests.sql");
+  assert.match(harness, /T10 OK/);
+  const ui = read("src/components/MerchantOrderStageControl.tsx");
+  assert.match(ui, /rpc\("merchant_advance_order_stage"/);
+  assert.doesNotMatch(read("src/components/OrderFulfillmentTimeline.tsx"), /\.(insert|update|upsert|delete)\(/);
+});
+
+test("notifications reach users live without widening access, and never leak across accounts", () => {
+  const sql = read("supabase/migrations/20261211220000_notifications_realtime_publication.sql");
+  assert.match(sql, /ALTER PUBLICATION supabase_realtime ADD TABLE public\.notifications/);
+  assert.match(sql, /IF EXISTS \(SELECT 1 FROM pg_publication WHERE pubname = 'supabase_realtime'\)/);
+  assert.doesNotMatch(sql, /\bGRANT\b|DISABLE ROW LEVEL SECURITY|CREATE POLICY/);
+  const panel = read("src/components/NotificationsPanel.tsx");
+  assert.match(panel, /setItems\(\[\]\); \/\/ never show the previous account's notifications/);
+  assert.match(panel, /forGeneration !== generation\.current/);
+  assert.match(panel, /channel\(`notifications:\$\{userId\}`\)/);
+  assert.match(panel, /filter: `user_id=eq\.\$\{userId\}`/);
+  assert.match(panel, /clearInterval\(timer\)/);
+  assert.match(panel, /removeChannel\(ch\)/);
+  assert.match(read("scripts/postgres-selfhosted/role-tests.sql"), /T11 OK/);
+});
