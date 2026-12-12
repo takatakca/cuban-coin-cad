@@ -74,7 +74,7 @@ if [[ $r1 -ne 0 && $r2 -ne 0 ]]; then
   echo "quote concurrency: both executions failed" >&2
   exit 1
 fi
-if ! cat "$o1" "$o2" | grep -q "Quote already consumed"; then
+if ! grep -q "Quote already consumed" "$o1" "$o2"; then
   cat "$o1" "$o2" >&2
   echo "quote concurrency: loser did not fail as already consumed" >&2
   exit 1
