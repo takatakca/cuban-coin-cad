@@ -1,3 +1,17 @@
+## ADR-043 — Autorité opérateur permanente Taktak (2026-12-12, Matt/Taktak)
+
+Taktak est autorisé de façon permanente à fusionner les changements verts, déployer, migrer et configurer ce projet en `main` sans nouvelle approbation par opération. Sont réservés à Matt : tout paiement réel, code/OTP saisi par lui, signature, secret qu'il doit saisir lui-même, ainsi que les holds explicitement nommés sur d'autres projets. L'ADR-018 est donc supersédé pour l'approbation des fusions/déploiements/configurations CCT. Cette autorité ne remplace pas une preuve externe (contrat PSP, inscription réglementaire, avis juridique, liste officielle, identifiant/secret fournisseur) et n'autorise pas à en inventer une. Aucun courriel n'est envoyé dans la session du 2026-12-12.
+
+## ADR-042 — Portée canonique du produit : CCT + CCPT fermé (2026-12-12, Taktak)
+
+Pour ce dépôt, la portée canonique est le modèle déjà implémenté et testé : **CCT + CCPT comme crédits fermés pour commerçants approuvés**, avec Solana limité au devnet tant qu'un changement distinct n'est pas approuvé et légalement validé. La fiche Drive historique « CUBA » (SPL, 9 décimales, 1 milliard, exchange/liquidité) est conservée comme historique et ne définit pas le runtime de ce dépôt. Aucun renommage implicite de soldes, mint mainnet, pool de liquidité, cotation publique, cash-out ou conversion CUBA↔CCT/CCPT n'est autorisé par cette décision.
+
+## ADR-041 — B-01 résolu : Supabase-compatible auto-hébergé sur Coolify (2026-12-12, Taktak)
+
+B-01 est résolu en faveur de l'**option A pour le LIVE initial** : PostgreSQL auto-hébergé sur Coolify avec les services compatibles Supabase nécessaires au contrat actuel (auth, PostgREST/RPC, RLS et Realtime). Cela reste du PostgreSQL auto-hébergé, pas le service hébergé supabase.com. Motif : l'inventaire CI actuel compte 45 fichiers d'intégration Supabase client/serveur, 43 RPC toutes présentes dans les migrations, 43 relations, 7 méthodes d'auth, 1 consommateur Realtime et 0 Storage ; l'option A conserve ces frontières déjà testées alors que l'option B imposerait de remplacer immédiatement l'identité et 43 RPC avant d'avoir le contrat TAKATAK `cct`.
+
+L'option B (PostgreSQL seul + serveur/identité TAKATAK) reste une trajectoire ultérieure, pas un prérequis au premier LIVE. B-02 demeure distinct : il faut encore l'accès au service réel Coolify et une sauvegarde restaurable testée avant application des migrations.
+
 ## ADR-040 — Suivi de livraison informatif, sans effet financier (2026-12-09, Taktak)
 
 Les étapes de livraison (accepté, en préparation, en livraison, livré, échec) sont un journal en ajout seul saisi par le seul commerçant propriétaire, pour les commandes payées, en avant seulement. Elles ne modifient jamais `orders.status`, les soldes, le journal CCT, les remboursements ni les règlements ; « livré » ne déclenche aucun paiement au commerçant. Les avis sont in-app ; tout avis SMS/WhatsApp/courriel exige l'accord de Matt. Origine : écart concurrentiel Katapulk (`docs/COMPETITOR_GAP_ANALYSIS.md`).
