@@ -1,3 +1,9 @@
+## Autorité et cible courantes — 2026-12-12
+
+Matt a donné à Taktak une autorité permanente pour fusionner les changements verts, déployer, migrer et configurer. L'ancien besoin d'un « oui par SHA » est donc supersédé pour ces opérations. Le job historique `deploy_pilot` Cloudflare reste néanmoins volontairement désactivé : la cible LIVE décidée est **Coolify/PostgreSQL option A**, et activer un Worker Cloudflare ne constituerait pas le déploiement demandé. La publication réelle attend un accès Coolify authentifié existant et, pour la base, B-02 (sauvegarde restaurable testée).
+
+Paiement réel, code/OTP, signature et secret que Matt doit saisir restent hors autorité autonome. Aucune de ces valeurs ne doit être inventée ou stockée dans le dépôt.
+
 ## 2026-12-09 (Taktak)
 
 `canadatoken.ca` est servi par **vps2 Coolify (209.145.49.63)**, pas par MochaHost (contrairement à O-18 du fichier Drive du 2026-11-04). Le retrait de la page trompeuse se fait donc dans Coolify vps2. Migration à appliquer en plus : `20261209090000_order_fulfillment_timeline.sql` (sans effet financier). Aucun déploiement effectué.
