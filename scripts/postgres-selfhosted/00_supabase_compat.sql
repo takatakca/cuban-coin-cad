@@ -111,3 +111,16 @@ $$;
 
 GRANT EXECUTE ON FUNCTION auth.uid(), auth.role(), auth.jwt()
   TO anon, authenticated, service_role;
+
+-- Supabase crée une publication logique vide « supabase_realtime » que le
+-- service Realtime lit (ajouté 2026-12-11, Taktak, test T11). Sur un
+-- PostgreSQL seul (option B), elle n'existe pas : la migration
+-- 20261211220000 est alors sans effet, ce que le banc vérifie aussi.
+DO $$
+BEGIN
+  IF current_setting('cct.harness_without_realtime', true) IS DISTINCT FROM 'on'
+     AND NOT EXISTS (SELECT 1 FROM pg_publication WHERE pubname = 'supabase_realtime') THEN
+    CREATE PUBLICATION supabase_realtime;
+  END IF;
+END
+$$;
