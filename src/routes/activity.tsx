@@ -52,13 +52,36 @@ function Activity() {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<ActivityCategory | "all">("all");
   const [q, setQ] = useState("");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!user) return;
-    fetchActivity(user.id)
-      .then(setItems)
-      .finally(() => setLoading(false));
-  }, [user]);
+    let cancelled = false;
+    if (!user?.id) {
+      setLoading(false);
+      setItems([]);
+      return;
+    }
+    if (from && to && from > to) {
+      setError("The start date must be on or before the end date.");
+      setItems([]);
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    fetchActivity(user.id, { from: from || undefined, to: to || undefined })
+      .then((results) => { if (!cancelled) setItems(results); })
+      .catch(() => {
+        if (!cancelled) {
+          setItems([]);
+          setError("Your transaction history could not be loaded. Please try again.");
+        }
+      })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [user?.id, from, to]);
 
   const groups = useMemo(() => {
     const needle = q.trim().toLowerCase();
@@ -90,6 +113,29 @@ function Activity() {
               className="cc-hairline h-11 w-full rounded-full border bg-background pl-10 pr-4 text-sm outline-none focus:border-ring"
             />
           </div>
+          <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
+            <label className="block text-xs font-medium text-muted-foreground" htmlFor="activity-from">
+              From date
+              <input id="activity-from" type="date" value={from} max={to || undefined}
+                onChange={(e) => setFrom(e.target.value)}
+                className="cc-hairline mt-1 block h-11 w-full rounded-xl border bg-background px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+              />
+            </label>
+            <label className="block text-xs font-medium text-muted-foreground" htmlFor="activity-to">
+              To date
+              <input id="activity-to" type="date" value={to} min={from || undefined}
+                onChange={(e) => setTo(e.target.value)}
+                className="cc-hairline mt-1 block h-11 w-full rounded-xl border bg-background px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+              />
+            </label>
+            <Button type="button" variant="outline" className="h-11" onClick={() => { setFrom(""); setTo(""); }}
+              disabled={!from && !to}>
+              Clear dates
+            </Button>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Dates use your local time. Up to 50 most recent records per activity type are shown for the selected period.
+          </p>
           <div className="flex flex-wrap gap-2">
             {FILTERS.map((f) => (
               <button
@@ -111,7 +157,11 @@ function Activity() {
         </div>
 
         <div className="mt-6 space-y-6">
-          {loading ? (
+          {error ? (
+            <div role="alert" className="rounded-xl border border-destructive/40 bg-background p-5 text-sm text-destructive">
+              {error}
+            </div>
+          ) : loading ? (
             <div className="space-y-3">
               {[0, 1, 2, 3].map((i) => (
                 <Skeleton key={i} className="h-16 w-full rounded-2xl" />
@@ -119,12 +169,14 @@ function Activity() {
             </div>
           ) : groups.length === 0 ? (
             <div className="cc-hairline rounded-2xl border bg-background p-12 text-center">
-              <p className="text-sm text-muted-foreground">No activity to show yet.</p>
-              <Button className="mt-4" asChild>
-                <Link to="/transfer" search={{ intent: "add_money" } as never}>
-                  Add money to get started
-                </Link>
-              </Button>
+              <p className="text-sm text-muted-foreground">
+                {from || to || q || filter !== "all" ? "No transactions match these filters." : "No activity to show yet."}
+              </p>
+              {(from || to || q || filter !== "all") && (
+                <Button variant="outline" className="mt-4" onClick={() => { setFrom(""); setTo(""); setQ(""); setFilter("all"); }}>
+                  Clear all filters
+                </Button>
+              )}
             </div>
           ) : (
             groups.map(([label, rows]) => (
