@@ -55,6 +55,12 @@ echo "== $count migrations appliquées sans erreur."
 echo "== Tests de rôles et de garde-fous financiers"
 "${PSQL[@]}" -f "$HERE/role-tests.sql"
 
+echo "== Tests fonctionnels des cotations (conversion, Canada, Cuba)"
+"${PSQL[@]}" -f "$HERE/quote-functional-tests.sql"
+
+echo "== Test de concurrence des cotations"
+PGURL="$PGURL" bash "$HERE/quote-concurrency-test.sh"
+
 echo "== Preflight financier (lecture seule)"
 "${PSQL[@]}" -f "$ROOT/scripts/finance-release-preflight.sql"
 
