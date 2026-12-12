@@ -1,3 +1,18 @@
+# FINAL de tranche — portes restant réellement ouvertes
+
+| Gate | Verdict final de cette tranche | Reprise exacte |
+| --- | --- | --- |
+| B-02 PostgreSQL/backup | **HARD EXTERNAL BLOCKER** — aucun accès PG/Coolify authentifié | backup réel → restore jetable → banc/migrations |
+| B-03 holding LIVE | **HARD EXTERNAL BLOCKER** — app partagée, aucun write path | publication/routage isolé à `canadatoken.ca` |
+| Preuve LIVE | **NON PROUVÉE** — domaine/health inaccessibles, DNS runner non résolu | HTTP 200 + `/api/health` + SHA exact |
+| Identité TAKATAK `cct` | **ABSENTE** du scope maître courant | autoriser réellement `cct`, config runtime, tests |
+| MFA transactionnelle | **FAIL-CLOSED / facteur absent** | défi lié au quote après autorité `cct` |
+| PSP natif | **ABSENT** | contrat réel + vérification signature native + tests |
+| FINTRAC/BdC/sanctions | **PREUVES EXTERNES ABSENTES** | qualification/inscription/avis/liste officielle réels |
+
+Tout le reste de cette tranche est fermé côté source/CI; aucune PR n'est ouverte.
+
+---
 # File d'attente prioritaire — checkpoint 2026-12-12, tranche 16 h EST
 
 | Priorité | Gate | État vérifié maintenant | Action exacte |

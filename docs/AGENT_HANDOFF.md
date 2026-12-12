@@ -1,3 +1,23 @@
+# FINAL de tranche — 2026-12-12, successeur 16 h EST — Taktak / GPT-5.6 Sol
+
+**Résultat : tout ce qui est autonome et prouvable dans cette session est poussé; le projet reste NON certifiable 100 % LIVE pour des blocages externes démontrés, pas pour une tâche GitHub ouverte.**
+
+- `main` avant ce FINAL : `0ff3d3c7a8c0457d5e31aaf757589a7e68b7cda0`; Actions **#336 SUCCESS**.
+- Jobs #336 : build off-server SUCCESS; toutes les migrations + tests rôles/finance sur PostgreSQL 16 jetable SUCCESS; déploiement pilote SKIPPED par garde; **0 PR ouverte**.
+- B-02 : aucun accès/action Coolify/SSH/PostgreSQL CCT authentifié et aucun URL DB réel disponible. Le navigateur connecté a été retenté et échoue encore `Sheep MCP session closed: RPC INTERNAL`.
+- B-03 : holding page prête en source; `static-sites` UUID `g3v2a2r0xohtcpsdnmkjk4ip` est partagé; aucun write path authentifié, donc aucun overwrite global.
+- LIVE : `canadatoken.ca` et `/api/health` non accessibles depuis les canaux disponibles; DNS non résolu côté runner. Aucun SHA LIVE certifié.
+- Supabase : aucun projet CCT dans le compte connecté; ne jamais réutiliser un projet voisin.
+- TAKATAK : `cct` absent de `MASTER_API_SCOPES` courant (`1lv`, `on2go`, `foodhub`).
+- MFA : le code bloque correctement `step_up/manual_review/block`; pas de facteur transactionnel lié au quote sans autorité `cct`.
+- PSP : frontière HMAC canonique sécurisée présente, mais aucun adaptateur natif ni contrat de signature fournisseur réel.
+- Réglementaire/sanctions : aucun justificatif signé retrouvé pour FINTRAC, Banque du Canada, avis Canada–Cuba/Arrêté 1992, liste officielle ou contrat PSP. Le filtrage sanctions source reste désactivé jusqu'aux preuves requises.
+- B-01 et produit : **clos** = option A Supabase-compatible sur Coolify/PostgreSQL; **CCT+CCPT fermé**.
+- Interdits respectés : zéro RESET, courriel, paiement, code/OTP, signature ou secret; aucun toucher à `inntime.ca` ou Délices d'Aden.
+
+**Point de reprise exact** : dès qu'un accès Coolify/PostgreSQL authentifié est réellement exposé, exécuter backup réel → restauration jetable → migrations + banc → publication isolée de la holding page sur `canadatoken.ca` seulement → `/api/health` + SHA exact → contrôles RLS/RPC/ledger/sanctions sur LIVE. Ensuite seulement fermer les gates identité `cct`, PSP natif et conformité sur preuves externes réelles.
+
+---
 # Checkpoint prioritaire — 2026-12-12, tranche 16 h EST — Taktak / GPT-5.6 Sol
 
 Ce bloc supersède les formulations plus anciennes qui demandaient encore un choix B-01, un choix CUBA/CCT ou une approbation de fusion par opération.

@@ -1,3 +1,12 @@
+# FINAL successeur — 2026-12-12, tranche 16 h EST
+
+**Source : VERTE. LIVE : NON CERTIFIÉ, hard blockers externes documentés.**
+
+`0ff3d3c7a8c0457d5e31aaf757589a7e68b7cda0` a passé Actions #336 : build et banc PostgreSQL 16 complet SUCCESS; déploiement gated SKIPPED; aucune PR ouverte. La finalisation ne peut pas franchir sans fabrication les gates B-02/B-03/LIVE, identité `cct`, signature PSP native et preuves réglementaires. Tous les chemins financiers sensibles restent fail-closed. Les notes GitHub/Drive ont été réconciliées et les anciens états obsolètes (B-01/choix produit/sanctions absentes) ont été corrigés.
+
+Aucun RESET, email, paiement, OTP/code, signature ou secret. `inntime.ca` et Délices d'Aden n'ont pas été touchés.
+
+---
 # État courant — 2026-12-12, tranche 16 h EST — Taktak / GPT-5.6 Sol
 
 **Verdict : source/CI verte; 100 % LIVE non certifiable à cause de blocages externes d'accès et de preuves.**
