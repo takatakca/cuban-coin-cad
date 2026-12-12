@@ -1,3 +1,14 @@
+## Mise à jour autorité/LIVE — 2026-12-12 (Taktak)
+
+| Priorité | Tâche | État vérifié | Prochaine action |
+| --- | --- | --- | --- |
+| P0 | B-01 architecture | **RÉSOLU : option A** — pile compatible Supabase auto-hébergée sur Coolify/PostgreSQL | Provisionner/identifier le service réel dès qu'un accès Coolify déjà autorisé est disponible |
+| P0 | B-02 base + sauvegarde | **BLOQUÉ ACCÈS/SECRET** : aucun connecteur Coolify ni identifiant PostgreSQL utilisable dans cette session | Matt saisit/fournit le secret si nécessaire ; Taktak exécute ensuite backup→restore jetable→migration |
+| P0 | B-03 page publique | Source holding page **fusionnée** via PR #3 ; déploiement LIVE non effectué | Application Coolify `static-sites` `g3v2a2r0xohtcpsdnmkjk4ip` identifiée, mais aucun chemin d'écriture Coolify/jeton O-19 disponible ici ; ne pas écraser le service partagé à l'aveugle |
+| P0 | Portée produit | **RÉSOLU : CCT+CCPT fermé** ; CUBA historique seulement | Conserver mainnet/liquidité/public trading/cash-out désactivés |
+| P0 | Source consolidée | `main` après PR #3/#10/#11/#12/#13 ; CI #323 SUCCESS | Maintenir CI verte ; appliquer les migrations seulement après B-02 |
+| P0 | Paiement/PSP/légal | **NON AUTORISÉ / preuve externe absente** | Paiement, code/OTP, signature, secret Matt-only ; contrats/inscriptions/avis doivent être obtenus réellement |
+
 ## Mise à jour — 2026-12-09 (Taktak)
 
 | Priorité | Tâche | État vérifié | Prochaine action |
