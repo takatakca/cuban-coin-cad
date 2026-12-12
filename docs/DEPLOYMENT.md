@@ -1,3 +1,7 @@
+## Constat LIVE — 2026-12-06 (Taktak)
+
+`canadatoken.ca` (209.145.49.63, nginx) sert une ancienne page « FairTrade Crypto » hors dépôt ; `/api/health` = 404. Une page d'attente conforme est prête dans `deploy/holding-page/` (procédure et vérification dans son README). Ne rien publier sans l'accord de Matt.
+
 ## Marketplace fulfillment transparency — 2026-12-06
 
 Migration `20261206100000_merchant_fulfillment_profiles.sql` adds an owner-maintained, public-read-only-for-approved-merchants fulfillment profile. It is included in the disposable PostgreSQL migration harness and must pass the exact PR SHA CI and role test T9 before review. It is **not applied to the live database**. After B-01/B-02 are resolved, include it in the controlled backup/migration plan; verify owner-only write and public approved-merchant read policies against the actual Coolify database before deployment.

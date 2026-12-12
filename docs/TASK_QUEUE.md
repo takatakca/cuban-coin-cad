@@ -1,3 +1,11 @@
+## Mise à jour LIVE — 2026-12-06 (Taktak)
+
+| Priorité | Tâche | État vérifié | Prochaine action |
+| --- | --- | --- | --- |
+| **P0** | **B-03** Page publique `canadatoken.ca` trompeuse (chiffres de marché et achat inexistants) | En ligne maintenant (HTTP 200, 209.145.49.63) | Matt : publier `deploy/holding-page/index.html` ou couper le site |
+| P0 | B-04 Accès au projet de base CCT | `nndsraaxbmfqkcruxobl` absent du compte Supabase connecté | Matt : donner l'accès ou confirmer la base Coolify (lié à B-02) |
+| P0 | Déployer l'application CCT | Non déployée (`/api/health` 404) ; déploiement verrouillé (`false &&`) | Après B-01/B-02/PSP/légal, accord de Matt par SHA |
+
 ## P0 — Resolve product/token identity mismatch from source documents (2026-12-06)
 
 Drive's legacy CubaCoin specification names a Solana token **CUBA**, 9 decimals, 1,000,000,000 initial supply, with payment/exchange/loyalty use cases. Current GitHub README and ADRs define **CCT + CCPT** as approved-merchant closed-loop balances, with fixed CAD/USD/EUR conversion ratios and Solana devnet only. These are materially different product/token contracts. Do not mint, deploy mainnet, create liquidity, or silently rename/convert balances. Matt must confirm the canonical product scope, token symbols/supply/decimals, custody model and legal pathway before a live chain action.

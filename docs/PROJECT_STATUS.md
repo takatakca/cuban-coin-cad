@@ -1,3 +1,9 @@
+## État LIVE — 2026-12-06 (Taktak)
+
+- **Vérifié en direct le 2026-12-06 ≈ 13 h 15 HNE (Taktak)** : `canadatoken.ca` → 209.145.49.63 (nginx/1.27.5, serveur distinct du Coolify de Food Hub 31.220.96.134). `/` = HTTP 200 page « FairTrade Crypto » **hors dépôt**, avec prix/capitalisation/détenteurs/staking non vérifiés et bouton « BUY NOW ». `/api/health` = **404** : l'application CCT n'est **pas** déployée.
+- Base : le projet Supabase CCT `nndsraaxbmfqkcruxobl` **n'apparaît pas** parmi les 5 projets du compte Supabase connecté (FESTI ICE, takatak-foodhub, TAKATAK STAGING, TAKATAK User Official Dashboard V1, ALKAO) → aucune vérification des migrations réellement appliquées possible ; aucune mutation.
+- `main` `60512a7` : CI #265 verte. PR #1 fusionnée (`c4b69d0`, 2026-12-06 15 h 48 UTC).
+
 ## Post-merge status — 2026-12-06
 
 - PR #1 merged to `main`: `c4b69d0358b8a3321fe27af65bd836b877cae246`. Main now contains 39 migrations, direct financial-write revocation, PostgreSQL 16 disposable harness, merchant fulfillment transparency, MCP marketplace fix and TropiPay gap review.
