@@ -268,6 +268,154 @@ END $$;
 RESET ROLE;
 ROLLBACK TO SAVEPOINT t9;
 
+-- ---------- T10 : suivi de livraison (2026-12-09, Taktak) -------------
+SAVEPOINT t10;
+-- Approbation par l'admin C (le garde des champs protégés exige un admin).
+SELECT set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-8000-00000000000c","role":"authenticated"}', true);
+UPDATE public.merchants SET status = 'approved'
+ WHERE id = '00000000-0000-4000-8000-0000000000e1';
+INSERT INTO public.orders (id, customer_user_id, merchant_id, total_cct, status) VALUES
+  ('00000000-0000-4000-8000-0000000000f1', '00000000-0000-4000-8000-00000000000b',
+   '00000000-0000-4000-8000-0000000000e1', 10, 'paid'),
+  ('00000000-0000-4000-8000-0000000000f2', '00000000-0000-4000-8000-00000000000b',
+   '00000000-0000-4000-8000-0000000000e1', 10, 'pending');
+
+-- Le client (B) ne peut pas faire avancer sa propre commande.
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}', true);
+DO $$
+BEGIN
+  PERFORM public.merchant_advance_order_stage('00000000-0000-4000-8000-0000000000f1', 'delivered');
+  RAISE EXCEPTION 'T10 ÉCHEC : le client a marqué sa commande livrée';
+EXCEPTION WHEN insufficient_privilege THEN NULL;
+END $$;
+
+-- Le propriétaire (A) avance : accepted -> preparing -> delivered.
+SELECT set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}', true);
+SELECT public.merchant_advance_order_stage('00000000-0000-4000-8000-0000000000f1', 'accepted');
+SELECT public.merchant_advance_order_stage('00000000-0000-4000-8000-0000000000f1', 'preparing', '  Commande en préparation  ');
+DO $$
+BEGIN
+  PERFORM public.merchant_advance_order_stage('00000000-0000-4000-8000-0000000000f1', 'accepted');
+  RAISE EXCEPTION 'T10 ÉCHEC : retour en arrière accepté';
+EXCEPTION WHEN invalid_parameter_value THEN NULL;
+END $$;
+SELECT public.merchant_advance_order_stage('00000000-0000-4000-8000-0000000000f1', 'delivered');
+DO $$
+BEGIN
+  PERFORM public.merchant_advance_order_stage('00000000-0000-4000-8000-0000000000f1', 'delivery_failed');
+  RAISE EXCEPTION 'T10 ÉCHEC : étape ajoutée après clôture';
+EXCEPTION WHEN invalid_parameter_value THEN NULL;
+END $$;
+DO $$
+BEGIN
+  PERFORM public.merchant_advance_order_stage('00000000-0000-4000-8000-0000000000f2', 'accepted');
+  RAISE EXCEPTION 'T10 ÉCHEC : commande non payée avancée';
+EXCEPTION WHEN invalid_parameter_value THEN NULL;
+END $$;
+DO $$
+BEGIN
+  INSERT INTO public.order_fulfillment_events (order_id, stage, created_by)
+  VALUES ('00000000-0000-4000-8000-0000000000f2', 'delivered', auth.uid());
+  RAISE EXCEPTION 'T10 ÉCHEC : écriture directe dans le journal';
+EXCEPTION WHEN insufficient_privilege THEN NULL;
+END $$;
+
+-- Lecture : le client voit ses 3 étapes ; un utilisateur sans lien n'en voit aucune.
+SELECT set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}', true);
+DO $$
+BEGIN
+  IF (SELECT count(*) FROM public.order_fulfillment_events
+       WHERE order_id = '00000000-0000-4000-8000-0000000000f1') <> 3 THEN
+    RAISE EXCEPTION 'T10 ÉCHEC : le client ne voit pas ses 3 étapes';
+  END IF;
+END $$;
+SELECT set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-8000-0000000000dd","role":"authenticated"}', true);
+DO $$
+BEGIN
+  IF (SELECT count(*) FROM public.order_fulfillment_events) <> 0 THEN
+    RAISE EXCEPTION 'T10 ÉCHEC : un tiers voit les étapes d''une commande';
+  END IF;
+END $$;
+RESET ROLE;
+DO $$
+DECLARE o public.orders;
+BEGIN
+  SELECT * INTO o FROM public.orders WHERE id = '00000000-0000-4000-8000-0000000000f1';
+  IF o.status <> 'paid' THEN
+    RAISE EXCEPTION 'T10 ÉCHEC : le suivi a modifié le statut financier de la commande';
+  END IF;
+  IF (SELECT note FROM public.order_fulfillment_events
+       WHERE order_id = o.id AND stage = 'preparing') <> 'Commande en préparation' THEN
+    RAISE EXCEPTION 'T10 ÉCHEC : note non nettoyée';
+  END IF;
+  IF (SELECT count(*) FROM public.notifications
+       WHERE user_id = '00000000-0000-4000-8000-00000000000b' AND title = 'Order update') <> 3 THEN
+    RAISE EXCEPTION 'T10 ÉCHEC : le client n''a pas reçu un avis par étape';
+  END IF;
+  IF has_function_privilege('anon',
+       'public.merchant_advance_order_stage(uuid,public.order_fulfillment_stage,text)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'T10 ÉCHEC : anon peut appeler la RPC de suivi';
+  END IF;
+  RAISE NOTICE 'T10 OK : suivi propriétaire seulement, en avant seulement, payé seulement, lecture parties seulement, statut financier intact, 1 avis par étape';
+END $$;
+ROLLBACK TO SAVEPOINT t10;
+
+
+-- ---------- T11 : notifications diffusées en temps réel, RLS intacte (2026-12-11, Taktak)
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_publication WHERE pubname = 'supabase_realtime')
+     AND NOT EXISTS (SELECT 1 FROM pg_publication_tables
+                      WHERE pubname = 'supabase_realtime'
+                        AND schemaname = 'public' AND tablename = 'notifications') THEN
+    RAISE EXCEPTION 'T11 ÉCHEC : public.notifications absente de la publication supabase_realtime';
+  END IF;
+  IF NOT (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.notifications'::regclass) THEN
+    RAISE EXCEPTION 'T11 ÉCHEC : RLS désactivée sur public.notifications';
+  END IF;
+END $$;
+SAVEPOINT t11;
+INSERT INTO public.notifications (user_id, title, message, type)
+VALUES ('00000000-0000-4000-8000-00000000000a', 'Privé A', 'ne doit pas fuiter', 'info');
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}', true);
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM public.notifications WHERE title = 'Privé A') THEN
+    RAISE EXCEPTION 'T11 ÉCHEC : un utilisateur lit les notifications d''un autre';
+  END IF;
+END $$;
+SELECT set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}', true);
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM public.notifications WHERE title = 'Privé A') THEN
+    RAISE EXCEPTION 'T11 ÉCHEC : le destinataire ne lit pas sa propre notification';
+  END IF;
+END $$;
+RESET ROLE;
+SET LOCAL ROLE anon;
+-- Jeton anonyme réaliste : aucun « sub ».
+SELECT set_config('request.jwt.claims', '{"role":"anon"}', true);
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM public.notifications) THEN
+    RAISE EXCEPTION 'T11 ÉCHEC : anon lit des notifications';
+  END IF;
+EXCEPTION WHEN insufficient_privilege THEN NULL;
+END $$;
+RESET ROLE;
+DO $$ BEGIN RAISE NOTICE 'T11 OK : notifications publiées pour le temps réel (si la publication existe), lecture limitée au destinataire, anon exclu'; END $$;
+ROLLBACK TO SAVEPOINT t11;
+
+
 -- ---------- T13 : gardes KYC et litiges réellement actives (2026-12-11, Taktak)
 SAVEPOINT t13;
 DO $$
