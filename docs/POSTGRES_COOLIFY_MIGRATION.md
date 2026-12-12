@@ -2,7 +2,7 @@
 
 Current source dependencies are now inventoried automatically by `scripts/postgres-selfhosted/inventory-supabase-dependencies.mjs` in CI. Run #291 reported 45 Supabase client/server integration files, 5 service/admin-client files, 43 RPC names (all present in committed migrations), 43 relations, 7 auth methods, 1 Realtime consumer, 0 Storage consumers, and one relation not defined in migrations: `mcp_access_logs` (already treated as optional/unconfigured by the admin UI). Full decision-neutral evidence: `docs/B01_B02_DEPENDENCY_INVENTORY_2026-12-10.md`.
 
-This refresh does not change B-01 or B-02: Matt still chooses architecture A/B and authorizes the real PostgreSQL service plus restore-tested backup. No Coolify access, backup, migration or production change was performed.
+**Décision 2026-12-12 — B-01 résolu par Taktak sous autorité permanente de Matt : option A.** Le LIVE initial utilisera PostgreSQL auto-hébergé sur Coolify avec la couche compatible Supabase nécessaire à l'auth, PostgREST/RPC, RLS et Realtime. Le choix réduit le risque de migration en conservant le contrat déjà testé. B-02 reste ouvert : accès au service réel et sauvegarde restaurable testée avant migration.
 
 ## Post-merge status — 2026-12-06
 
@@ -86,7 +86,7 @@ réel), mais une seule brique à exploiter.
 
 Recommandation technique : **A pour le pilote** (risque minimal, code déjà
 testé), **B à long terme** quand le contrat d'identité TAKATAK `cct` existera.
-Matt choisit ; rien n'est déployé avant.
+Décision prise le 2026-12-12 : **Option A pour le LIVE initial**. L'option B reste la trajectoire de simplification après disponibilité du contrat d'identité TAKATAK `cct`. Le déploiement et la migration réels restent soumis aux preuves B-02 (service cible identifié, sauvegarde restaurable testée) et aux secrets/identifiants déjà configurés ; aucun secret n'est inventé.
 
 ## 5. Exécuter le banc
 
