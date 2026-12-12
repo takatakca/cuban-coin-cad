@@ -1,3 +1,13 @@
+## État consolidé — 2026-12-12 (Taktak)
+
+- Source utile consolidée en `main` via les PR d'intégration #10, #11, #12, #13 et #14, plus #3.
+- B-01 : **résolu option A** (pile Supabase-compatible auto-hébergée sur Coolify/PostgreSQL).
+- Produit : **CCT+CCPT fermé** est canonique pour ce dépôt; CUBA reste historique.
+- Base LIVE : **non vérifiée/non migrée** faute d'accès Coolify/PostgreSQL CCT et de sauvegarde restaurable B-02.
+- Page publique : holding page conforme fusionnée en source; publication sur `static-sites` non effectuée faute d'accès Coolify authentifié et parce que l'application est partagée.
+- Paiements/mainnet : désactivés/fail-closed; aucun paiement réel, secret, OTP, signature ou preuve réglementaire n'a été inventé.
+- Le compte Supabase connecté ne contient aucun projet CCT; ne pas utiliser un projet TAKATAK/FoodHub/ALKAO voisin comme substitut.
+
 ## État vérifié — 2026-12-09 (Taktak, Claude Opus 5.5)
 
 - **Vérifié en direct le 2026-12-09 ≈ 09 h 10 HNE** : `main` `983de6e`, CI #271 verte. `canadatoken.ca` et `www` → **209.145.49.63 = vps2 Coolify** (fichier Drive d'hébergement) ; la page « FairTrade Crypto » trompeuse (prix, capitalisation, staking, `BUY NOW`) est **toujours en ligne**, `/api/health` 404. PR #3 (page d'attente) **non fusionnée** — remise à jour sur `main`. PR #2 (autre agent) en brouillon.
