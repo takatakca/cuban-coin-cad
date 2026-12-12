@@ -1,3 +1,11 @@
+## Relève — 2026-12-11 18 h 45 HNE (Taktak, Claude Opus 5.5)
+
+- État relu : `main` `41629c7` inchangé ; PR #3 `3cefe69`, #4 `453b65f`, #6 `251f7c9` vertes et `clean` ; #5 (autre agent) brouillon `1d46f83` CI SUCCESS ; #2 brouillon `dirty`.
+- **Fusion répétée** sans rien fusionner : branche `taktak/merge-rehearsal-3-4-6` (squash #3→#4→#6 sur `main`), CI manuelle run #306 (`48894456466`) SUCCESS ; procédure exacte et pièges de conflit dans `docs/MERGE_SEQUENCE_2026-12-11.md`. #5 testée par-dessus en local : 42 migrations, QF/QC OK ; deux anciens tests de `main` renommés par #5 à retirer lors de sa fusion.
+- **Dossiers de conformité en préparation** : `docs/COMPLIANCE_PACKETS_2026-12-11.md` (FINTRAC, sanctions/Arrêté de 1992, LAPDR Banque du Canada, 2FA liée au devis, client TAKATAK `cct`). Rien déposé, signé ni envoyé.
+- Compétences demandées (`coordination_taktak`, `github_taktak`, `verification_deploiement`, `suivi_sessions_dev`) : absentes de cette session ; règles du dépôt suivies.
+- Aucun courriel, fusion, déploiement, Coolify/DNS/base, secret, paiement ni signature.
+
 ## Supervisor continuation — 2026-12-11 14:43 EST
 
 PR #5 remains DRAFT and unmerged. Exact source-hardening SHA `d8bacbb52b1ff4cf109bcdd575b2c96f3c59a691` passed Actions #302 / run `48861473131`: 36/36 source/security tests, HMAC and production build PASS; all 40 migrations plus quote functional/concurrency, role tests, finance preflight and ledger reconciliation passed on disposable PostgreSQL 16; non-disposable DB refusal passed; deployment was SKIPPED.
