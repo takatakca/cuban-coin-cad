@@ -1,3 +1,9 @@
+## Relève — 2026-12-11 19 h 40 HNE (Taktak, Claude Opus 5.5)
+
+- **Filtrage des sanctions préparé** (branche `taktak/sanctions-screening-20261211`) : migration non appliquée `20261212010000_sanctions_screening.sql`, conception `docs/SANCTIONS_SCREENING.md`, T12 + preuves négatives. Aucune liste réelle chargée, aucun fournisseur contacté.
+- **Faille trouvée pendant ce travail (non corrigée ici, PR séparée à suivre)** : `guard_kyc_admin_fields` et `guard_dispute_admin_fields` sont `SECURITY DEFINER` et testent `current_user IN ('authenticated','anon')` — dans une fonction définisseur, `current_user` vaut le propriétaire, donc ces gardes ne se déclenchent jamais. Prouvé sur le banc : un client modifie son propre dossier KYC (`level`, `risk_level`, `risk_score`, `reviewed_by`, `reviewed_at`) tant qu'il est `not_started`/`rejected`.
+- Aucun courriel, fusion, déploiement, Coolify/DNS/base, secret, paiement ni signature.
+
 ## Post-merge handoff — 2026-12-06
 
 PR #1 is merged. Current main SHA: `c4b69d0358b8a3321fe27af65bd836b877cae246`. Run #259 on the exact PR head succeeded: TanStack build, security/HMAC checks, 39 SQL migrations on disposable PostgreSQL 16, T1–T9, finance preflight, ledger reconciliation and negative non-disposable database guard. Pilot/deployment job skipped. Main push CI #260 was running at the last status check.

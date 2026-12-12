@@ -419,3 +419,19 @@ test("unquoted conversion and CA/CU merchant reviews remain closed", () => {
   assert.ok(legacy.includes('<Button disabled'));
   assert.ok(!legacy.includes('supabase.rpc'));
 });
+
+test("sanctions screening is server-only, name-based, fail-closed on matches and guarded by the 1992 FEMA order", () => {
+  const sql = read("supabase/migrations/20261212010000_sanctions_screening.sql");
+  assert.match(sql, /REVOKE ALL ON TABLE public\.sanctions_list_versions, public\.sanctions_list_entries,\s+public\.sanctions_screenings FROM PUBLIC, anon, authenticated/);
+  assert.doesNotMatch(sql, /GRANT [^;]*sanctions_list_entries[^;]*TO authenticated/);
+  assert.doesNotMatch(sql, /GRANT (INSERT|UPDATE|DELETE|ALL)[^;]*TO (anon|authenticated)/);
+  assert.match(sql, /foreign sanctions list % refused: counsel approval required/);
+  assert.match(sql, /'sanctions_foreign_lists_counsel_approved', 'false'::jsonb/);
+  assert.match(sql, /'sanctions_screening_required', 'false'::jsonb/);
+  assert.match(sql, /IF FOUND AND v_last\.status <> 'clear' THEN\s+RETURN false;/);
+  assert.match(sql, /auth\.role\(\) IS DISTINCT FROM 'service_role' AND NOT public\.has_role\(v_uid, 'admin'\)/);
+  // Matching uses names only: the subject-name function never reads a country column.
+  const names = sql.slice(sql.indexOf("FUNCTION public.sanctions_subject_names"), sql.indexOf("FUNCTION public.screen_subject"));
+  assert.doesNotMatch(names, /country/);
+  assert.match(read("scripts/postgres-selfhosted/role-tests.sql"), /T12 OK/);
+});
