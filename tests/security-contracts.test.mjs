@@ -55,12 +55,19 @@ test("database chooses merchant currency and performs a trusted risk assessment"
   assert.match(sql, /REVOKE ALL ON FUNCTION public\.purchase_product\([\s\S]*?FROM PUBLIC, anon;/);
 });
 
-test("transaction UI refuses unverified step-up and routes Canadian payments to CCT", () => {
+test("transaction UI relies on authoritative server quotes and refuses unverified step-up", () => {
   const transfer = read("src/routes/transfer.tsx");
   const review = read("src/components/TransactionReview.tsx");
-  assert.match(transfer, /country === "CA" \? "CCT"/);
-  assert.match(transfer, /country === "CU" \? "CCPT"/);
+  assert.match(transfer, /"issue_transaction_quote" as never/);
+  assert.match(transfer, /"execute_transaction_quote" as never/);
+  assert.match(transfer, /nextQuote\.merchant_id !== product\.merchant_id/);
+  assert.match(transfer, /Date\.parse\(nextQuote\.expires_at\) <= Date\.now\(\)/);
+  assert.match(transfer, /p_amount: nextQuote\.debit_amount/);
+  assert.match(transfer, /p_token: nextQuote\.debit_token/);
+  assert.doesNotMatch(transfer, /supabase\.rpc\("convert_cct_to_ccpt"/);
+  assert.doesNotMatch(transfer, /supabase\.rpc\("purchase_product"/);
   assert.match(transfer, /risk\.decision !== "allow"/);
+  assert.match(review, /quoteExpired/);
   assert.match(review, /const blocked = risk\?\.decision !== "allow"/);
 });
 
@@ -407,33 +414,85 @@ test("merchant fulfillment policies are public only after approval and editable 
 });
 
 
-test("unquoted conversion and CA/CU merchant reviews remain closed", () => {
+test("unquoted transfer reviews fail closed without invented transaction terms", () => {
   const review = read("src/components/TransactionReview.tsx");
   const transfer = read("src/routes/transfer.tsx");
   const legacy = read("src/components/ConvertButton.tsx");
   assert.ok(review.includes('!details.rate?.trim() || !details.fee?.trim()'));
   assert.ok(review.includes('disabled={busy || blocked || !risk}'));
-  assert.ok(transfer.includes('country === "CA" ? "CCT"'));
-  assert.ok(transfer.includes('country === "CU" ? "CCPT"'));
+  assert.ok(transfer.includes('"Server quote pending"'));
+  assert.ok(transfer.includes('"Not confirmed"'));
+  assert.ok(transfer.includes("The debit token, amount, fees and recipient binding are confirmed only by the server quote at review."));
   assert.ok(!transfer.includes('>None</dd>'));
+  assert.ok(!transfer.includes('paymentToken'));
   assert.ok(legacy.includes('<Button disabled'));
   assert.ok(!legacy.includes('supabase.rpc'));
 });
 
 
-test("KYC and dispute guards run as the caller and browsers cannot write those tables directly", () => {
-  const sql = read("supabase/migrations/20261212020000_fix_security_definer_guards.sql");
-  assert.match(sql, /ALTER FUNCTION public\.guard_kyc_admin_fields\(\) SECURITY INVOKER;/);
-  assert.match(sql, /ALTER FUNCTION public\.guard_dispute_admin_fields\(\) SECURITY INVOKER;/);
-  assert.match(sql, /REVOKE INSERT, UPDATE, DELETE ON TABLE public\.kyc_cases, public\.disputes\s+FROM PUBLIC, anon, authenticated;/);
-  const fn = sql.slice(sql.indexOf("CREATE OR REPLACE FUNCTION public.open_dispute"));
-  assert.doesNotMatch(fn, /status='disputed'/);
-  assert.match(read("scripts/postgres-selfhosted/role-tests.sql"), /T13 OK/);
-  for (const f of ["src/routes/kyc.tsx", "src/routes/disputes.tsx", "src/routes/orders.$orderId.tsx", "src/routes/admin.tsx"]) {
-    assert.doesNotMatch(read(f), /from\("(kyc_cases|disputes)"\)[^;]*\.(insert|update|upsert|delete)\(/);
-  }
+test("transaction quotes are server-authored, single-use and close legacy money RPCs", () => {
+  const sql = read("supabase/migrations/20261210130000_transaction_quote_storage.sql");
+  const harness = read("scripts/postgres-selfhosted/apply-migrations.sh");
+  const race = read("scripts/postgres-selfhosted/quote-concurrency-test.sh");
+  assert.match(sql, /CREATE TABLE public\.transaction_quotes/);
+  assert.match(sql, /user_id uuid NOT NULL REFERENCES auth\.users/);
+  assert.match(sql, /expires_at timestamptz NOT NULL/);
+  assert.match(sql, /FOR UPDATE/);
+  assert.match(sql, /clock_timestamp\(\) >= q\.expires_at/);
+  assert.match(sql, /q\.consumed_at IS NOT NULL/);
+  assert.match(sql, /transaction_quote_conversion_fee/);
+  assert.match(sql, /transaction_quote_marketplace_fee/);
+  assert.match(sql, /Non-zero conversion fee settlement is not approved/);
+  assert.match(sql, /Non-zero marketplace fee settlement is not approved/);
+  assert.match(sql, /REVOKE ALL ON FUNCTION public\.convert_cct_to_ccpt\(numeric,text\)[\s\S]*?authenticated, service_role/);
+  assert.match(sql, /REVOKE ALL ON FUNCTION public\.purchase_product\(uuid,integer,public\.token_symbol\)[\s\S]*?authenticated, service_role/);
+  assert.match(sql, /GRANT EXECUTE ON FUNCTION public\.issue_transaction_quote/);
+  assert.match(sql, /GRANT EXECUTE ON FUNCTION public\.execute_transaction_quote/);
+  assert.match(harness, /quote-functional-tests\.sql/);
+  assert.match(harness, /quote-concurrency-test\.sh/);
+  assert.match(race, /both executions succeeded/);
+  assert.match(race, /Quote already consumed/);
 });
 
+
+test("quote UI binds displayed amount, rate, fee, recipient and expiry to the server response", () => {
+  const transfer = read("src/routes/transfer.tsx");
+  const review = read("src/components/TransactionReview.tsx");
+  assert.match(transfer, /youSend: \{ amount: quote\.debit_amount, token: quote\.debit_token \}/);
+  assert.match(transfer, /theyReceive: \{ amount: quote\.credit_amount, token: quote\.credit_token \}/);
+  assert.match(transfer, /rate: `\$\{quote\.rate\} \$\{quote\.credit_token\} per \$\{quote\.debit_token\}`/);
+  assert.match(transfer, /fee: `\$\{quote\.fee\} \$\{quote\.fee_token\}`/);
+  assert.match(transfer, /expiresAt: quote\.expires_at/);
+  assert.match(transfer, /quote && product\?\.merchants\?\.business_name/);
+  assert.match(review, /Quote expires/);
+  assert.match(review, /current, unexpired server quote/);
+});
+
+
+test("admin CSV exports require a durable audit record before download", () => {
+  const reports = read("src/components/admin/ReportsTab.tsx");
+  const metrics = read("src/components/admin/MetricsTab.tsx");
+
+  const reportsAudit = reports.indexOf('await sb.rpc("log_report_export"');
+  const reportsDownload = reports.indexOf("a.click()");
+  assert.ok(reportsAudit !== -1 && reportsDownload > reportsAudit, "Compliance export must audit before download");
+  assert.match(reports, /if \(auditError\)[\s\S]*?No file was downloaded/);
+
+  const metricsAudit = metrics.indexOf('await sb.rpc("log_report_export"');
+  const metricsDownload = metrics.indexOf("a.click()");
+  assert.ok(metricsAudit !== -1 && metricsDownload > metricsAudit, "Metrics export must audit before download");
+  assert.match(metrics, /p_date_from: sinceISO\(win\)/);
+  assert.match(metrics, /p_date_to: new Date\(\)\.toISOString\(\)/);
+  assert.match(metrics, /p_file_name: fileName/);
+  assert.match(metrics, /if \(auditError\)[\s\S]*?No file was downloaded/);
+  assert.doesNotMatch(metrics, /\.then\(\(\) => \{\}, \(\) => \{\}\)/);
+});
+
+test("payment webhook errors do not log external event identifiers", () => {
+  const route = read("src/routes/api/webhooks/payments.$provider.ts");
+  assert.match(route, /Verified event ingestion failed", \{ provider, code: error\.code \}/);
+  assert.doesNotMatch(route, /Verified event ingestion failed", \{ provider, eventId/);
+});
 test("order fulfillment timeline is owner-only, forward-only, append-only and never touches money", () => {
   const sql = read("supabase/migrations/20261209090000_order_fulfillment_timeline.sql");
   assert.match(sql, /REVOKE ALL ON TABLE public\.order_fulfillment_events FROM PUBLIC, anon, authenticated/);
@@ -453,7 +512,6 @@ test("order fulfillment timeline is owner-only, forward-only, append-only and ne
   assert.match(ui, /rpc\("merchant_advance_order_stage"/);
   assert.doesNotMatch(read("src/components/OrderFulfillmentTimeline.tsx"), /\.(insert|update|upsert|delete)\(/);
 });
-
 test("notifications reach users live without widening access, and never leak across accounts", () => {
   const sql = read("supabase/migrations/20261211220000_notifications_realtime_publication.sql");
   assert.match(sql, /ALTER PUBLICATION supabase_realtime ADD TABLE public\.notifications/);
@@ -467,4 +525,17 @@ test("notifications reach users live without widening access, and never leak acr
   assert.match(panel, /clearInterval\(timer\)/);
   assert.match(panel, /removeChannel\(ch\)/);
   assert.match(read("scripts/postgres-selfhosted/role-tests.sql"), /T11 OK/);
+});
+test("KYC and dispute guards run as the caller and browsers cannot write those tables directly", () => {
+  const sql = read("supabase/migrations/20261212020000_fix_security_definer_guards.sql");
+  assert.match(sql, /ALTER FUNCTION public\.guard_kyc_admin_fields\(\) SECURITY INVOKER;/);
+  assert.match(sql, /ALTER FUNCTION public\.guard_dispute_admin_fields\(\) SECURITY INVOKER;/);
+  assert.match(sql, /REVOKE INSERT, UPDATE, DELETE ON TABLE public\.kyc_cases, public\.disputes\s+FROM PUBLIC, anon, authenticated;/);
+  const fn = sql.slice(sql.indexOf("CREATE OR REPLACE FUNCTION public.open_dispute"));
+  assert.doesNotMatch(fn, /status='disputed'/);
+  assert.match(read("scripts/postgres-selfhosted/role-tests.sql"), /T13 OK/);
+  // The application only writes these tables through SECURITY DEFINER RPCs.
+  for (const f of ["src/routes/kyc.tsx", "src/routes/disputes.tsx", "src/routes/orders.$orderId.tsx", "src/routes/admin.tsx"]) {
+    assert.doesNotMatch(read(f), /from\("(kyc_cases|disputes)"\)[^;]*\.(insert|update|upsert|delete)\(/);
+  }
 });
