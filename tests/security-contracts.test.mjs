@@ -419,3 +419,17 @@ test("unquoted conversion and CA/CU merchant reviews remain closed", () => {
   assert.ok(legacy.includes('<Button disabled'));
   assert.ok(!legacy.includes('supabase.rpc'));
 });
+
+
+test("KYC and dispute guards run as the caller and browsers cannot write those tables directly", () => {
+  const sql = read("supabase/migrations/20261212020000_fix_security_definer_guards.sql");
+  assert.match(sql, /ALTER FUNCTION public\.guard_kyc_admin_fields\(\) SECURITY INVOKER;/);
+  assert.match(sql, /ALTER FUNCTION public\.guard_dispute_admin_fields\(\) SECURITY INVOKER;/);
+  assert.match(sql, /REVOKE INSERT, UPDATE, DELETE ON TABLE public\.kyc_cases, public\.disputes\s+FROM PUBLIC, anon, authenticated;/);
+  const fn = sql.slice(sql.indexOf("CREATE OR REPLACE FUNCTION public.open_dispute"));
+  assert.doesNotMatch(fn, /status='disputed'/);
+  assert.match(read("scripts/postgres-selfhosted/role-tests.sql"), /T13 OK/);
+  for (const f of ["src/routes/kyc.tsx", "src/routes/disputes.tsx", "src/routes/orders.$orderId.tsx", "src/routes/admin.tsx"]) {
+    assert.doesNotMatch(read(f), /from\("(kyc_cases|disputes)"\)[^;]*\.(insert|update|upsert|delete)\(/);
+  }
+});
