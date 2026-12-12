@@ -13,6 +13,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { MerchantSettlementSection } from "@/components/MerchantSettlementSection";
 import { PilotTasksWidget } from "@/components/PilotTasksWidget";
 import { toast } from "sonner";
+import { MerchantOrderStageControl } from "@/components/MerchantOrderStageControl";
+import type { FulfillmentStage } from "@/lib/order-fulfillment";
 
 export const Route = createFileRoute("/merchant/")({
   head: () => ({ meta: [{ title: "Merchant dashboard — Canada Coin Token" }] }),
@@ -28,6 +30,7 @@ function MerchantDashboard() {
   const [merchant, setMerchant] = useState<any>(null);
   const [products, setProducts] = useState<any[]>([]);
   const [orders, setOrders] = useState<any[]>([]);
+  const [stagesByOrder, setStagesByOrder] = useState<Record<string, FulfillmentStage[]>>({});
   const [title, setTitle] = useState("");
   const [price, setPrice] = useState("");
   const [desc, setDesc] = useState("");
@@ -65,6 +68,18 @@ function MerchantDashboard() {
       setProducts(p ?? []);
       const { data: o } = await supabase.from("orders").select("*").eq("merchant_id", m.id).order("created_at", { ascending: false }).limit(20);
       setOrders(o ?? []);
+      // Delivery steps (table absent until migration 20261209090000 is applied: ignore errors).
+      const ids = (o ?? []).map((x: any) => x.id);
+      if (ids.length) {
+        const { data: ev, error: evErr } = await (supabase as any)
+          .from("order_fulfillment_events")
+          .select("order_id,stage,created_at")
+          .in("order_id", ids)
+          .order("created_at", { ascending: true });
+        const map: Record<string, FulfillmentStage[]> = {};
+        if (!evErr) for (const e of ev ?? []) (map[e.order_id] ??= []).push(e.stage);
+        setStagesByOrder(map);
+      }
     }
   }
 
@@ -209,13 +224,21 @@ function MerchantDashboard() {
           ) : (
             <table className="mt-4 w-full text-sm">
               <thead className="text-left text-xs uppercase text-muted-foreground">
-                <tr><th className="py-2">Order</th><th>Status</th><th>Date</th><th className="text-right">Total</th></tr>
+                <tr><th className="py-2">Order</th><th>Status</th><th>Delivery</th><th>Date</th><th className="text-right">Total</th></tr>
               </thead>
               <tbody>
                 {orders.map((o) => (
                   <tr key={o.id} className="border-t border-border">
                     <td className="py-3 font-mono text-xs">{o.id.slice(0, 8)}</td>
                     <td className="capitalize">{o.status}</td>
+                    <td>
+                      <MerchantOrderStageControl
+                        orderId={o.id}
+                        orderStatus={o.status}
+                        recorded={stagesByOrder[o.id] ?? []}
+                        onUpdated={load}
+                      />
+                    </td>
                     <td>{new Date(o.created_at).toLocaleDateString()}</td>
                     <td className="text-right font-semibold">{Number(o.total_cct).toFixed(2)} CCT</td>
                   </tr>
