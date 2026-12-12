@@ -268,4 +268,70 @@ END $$;
 RESET ROLE;
 ROLLBACK TO SAVEPOINT t9;
 
+-- ---------- T13 : gardes KYC et litiges réellement actives (2026-12-11, Taktak)
+SAVEPOINT t13;
+DO $$
+BEGIN
+  IF (SELECT bool_or(prosecdef) FROM pg_proc
+       WHERE proname IN ('guard_kyc_admin_fields', 'guard_dispute_admin_fields')
+         AND pronamespace = 'public'::regnamespace) THEN
+    RAISE EXCEPTION 'T13 ÉCHEC : une garde est encore SECURITY DEFINER (current_user = propriétaire)';
+  END IF;
+END $$;
+UPDATE public.merchants SET status = 'approved'
+ WHERE id = '00000000-0000-4000-8000-0000000000e1';
+INSERT INTO public.orders (id, customer_user_id, merchant_id, total_cct, status) VALUES
+  ('00000000-0000-4000-8000-0000000000d1', '00000000-0000-4000-8000-00000000000b',
+   '00000000-0000-4000-8000-0000000000e1', 10, 'paid');
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}', true);
+DO $$
+BEGIN
+  UPDATE public.kyc_cases SET level = 'enhanced', risk_level = 'low', risk_score = 0, reviewed_at = now()
+   WHERE user_id = auth.uid();
+  RAISE EXCEPTION 'T13 ÉCHEC : un client a modifié directement son dossier KYC';
+EXCEPTION WHEN insufficient_privilege THEN NULL;
+END $$;
+SELECT public.submit_kyc_case('{"legal_first_name":"Bea","legal_last_name":"Client","level":"basic"}'::jsonb);
+DO $$
+BEGIN
+  INSERT INTO public.disputes (order_id, user_id, merchant_id, status, admin_resolution, reason)
+  VALUES ('00000000-0000-4000-8000-0000000000d1', auth.uid(),
+          '00000000-0000-4000-8000-0000000000e1', 'resolved', 'forgé', 'x');
+  RAISE EXCEPTION 'T13 ÉCHEC : un client a inséré un litige dans un état forgé';
+EXCEPTION WHEN insufficient_privilege THEN NULL;
+END $$;
+SELECT public.open_dispute('00000000-0000-4000-8000-0000000000d1', 'not_received', 'Rien reçu');
+SELECT set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}', true);
+DO $$
+BEGIN
+  UPDATE public.disputes SET status = 'rejected', admin_resolution = 'forgé', resolved_at = now(),
+         customer_message = 'réécrit'
+   WHERE order_id = '00000000-0000-4000-8000-0000000000d1';
+  RAISE EXCEPTION 'T13 ÉCHEC : un commerçant a résolu directement un litige';
+EXCEPTION WHEN insufficient_privilege THEN NULL;
+END $$;
+SELECT public.merchant_respond_dispute(
+  (SELECT id FROM public.disputes WHERE order_id = '00000000-0000-4000-8000-0000000000d1'),
+  'Livré le 2026-12-10, preuve disponible');
+RESET ROLE;
+DO $$
+DECLARE d public.disputes; k public.kyc_cases;
+BEGIN
+  SELECT * INTO d FROM public.disputes WHERE order_id = '00000000-0000-4000-8000-0000000000d1';
+  IF d.status <> 'merchant_responded' OR d.admin_resolution IS NOT NULL
+     OR d.customer_message <> 'Rien reçu' THEN
+    RAISE EXCEPTION 'T13 ÉCHEC : état du litige incorrect (%/%)', d.status, d.admin_resolution;
+  END IF;
+  SELECT * INTO k FROM public.kyc_cases WHERE user_id = '00000000-0000-4000-8000-00000000000b';
+  IF k.level <> 'basic' OR k.reviewed_at IS NOT NULL OR k.legal_first_name <> 'Bea' THEN
+    RAISE EXCEPTION 'T13 ÉCHEC : dossier KYC incorrect (level=%, reviewed_at=%)', k.level, k.reviewed_at;
+  END IF;
+  RAISE NOTICE 'T13 OK : gardes en SECURITY INVOKER, aucune écriture directe KYC/litiges, RPC submit/open/respond intactes';
+END $$;
+ROLLBACK TO SAVEPOINT t13;
+
 ROLLBACK;

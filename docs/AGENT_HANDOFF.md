@@ -1,3 +1,10 @@
+## Integration PR #9 sur main après #3 — 2026-12-12
+
+- Correctif repris de PR #9 sur la tête main post-PR #3.
+- Migration `20261212020000_fix_security_definer_guards.sql`: gardes KYC/litiges en `SECURITY INVOKER`, écritures navigateur directes révoquées sur `kyc_cases`/`disputes`, `open_dispute` réparée sans introduire un statut de commande inexistant.
+- T13 prouve le refus des écritures directes et le maintien des RPC submit/open/respond.
+- À appliquer à la vraie base uniquement après sauvegarde restaurable; vérifier l'historique KYC suspect et toute valeur hors migrations sur `order_status`.
+
 ## Relève LIVE — 2026-12-06 13 h (Taktak, Claude Opus 5.5)
 
 - **Vérifié en direct le 2026-12-06 ≈ 13 h 15 HNE (Taktak)** : `canadatoken.ca` → 209.145.49.63 (nginx/1.27.5, serveur distinct du Coolify de Food Hub 31.220.96.134). `/` = HTTP 200 page « FairTrade Crypto » **hors dépôt**, avec prix/capitalisation/détenteurs/staking non vérifiés et bouton « BUY NOW ». `/api/health` = **404** : l'application CCT n'est **pas** déployée.
