@@ -1,3 +1,9 @@
+## Dependency inventory refresh — 2026-12-10 (PR #5)
+
+Current source dependencies are now inventoried automatically by `scripts/postgres-selfhosted/inventory-supabase-dependencies.mjs` in CI. Run #291 reported 45 Supabase client/server integration files, 5 service/admin-client files, 43 RPC names (all present in committed migrations), 43 relations, 7 auth methods, 1 Realtime consumer, 0 Storage consumers, and one relation not defined in migrations: `mcp_access_logs` (already treated as optional/unconfigured by the admin UI). Full decision-neutral evidence: `docs/B01_B02_DEPENDENCY_INVENTORY_2026-12-10.md`.
+
+This refresh does not change B-01 or B-02: Matt still chooses architecture A/B and authorizes the real PostgreSQL service plus restore-tested backup. No Coolify access, backup, migration or production change was performed.
+
 ## Post-merge status — 2026-12-06
 
 PR #1 has been merged into `main` as `c4b69d0358b8a3321fe27af65bd836b877cae246`. The branch contains 39 migrations and T1–T9; exact PR CI #259 passed the PostgreSQL 16 disposable harness and app build. This still does not migrate or prove the real Coolify database. B-01 and B-02 remain owner gates; no deployment was made.
