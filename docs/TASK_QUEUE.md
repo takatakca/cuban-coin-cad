@@ -1,3 +1,10 @@
+# ADDENDUM — gate infrastructure GitHub Actions
+
+| Gate | État | Action |
+| --- | --- | --- |
+| GitHub Actions runner/logs | **HARD EXTERNAL BLOCKER** : #337 tentative 1 + retry = build/PG failure avec 0 step et logs BlobNotFound | Ne pas modifier le code pour un test qui n'a jamais démarré; reprendre CI quand un runner est alloué. Dernier checkpoint exécuté #336 SUCCESS. |
+
+---
 # FINAL de tranche — portes restant réellement ouvertes
 
 | Gate | Verdict final de cette tranche | Reprise exacte |

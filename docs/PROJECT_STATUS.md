@@ -1,3 +1,8 @@
+# ADDENDUM CI — 2026-12-12
+
+Le run #337 du commit docs-only `525c876…` a échoué deux fois **avant exécution** : tentative initiale et retry des failed jobs, chacun avec 0 step sur build et PostgreSQL et aucun log disponible (`BlobNotFound`). Le diff depuis le checkpoint vert `0ff3d3c…` ne touche que quatre fichiers de documentation. Le dernier résultat d'exécution valide reste Actions #336 SUCCESS. Ce défaut est classé **infrastructure GitHub Actions / allocation runner-logs**, pas échec du code ni du banc.
+
+---
 # FINAL successeur — 2026-12-12, tranche 16 h EST
 
 **Source : VERTE. LIVE : NON CERTIFIÉ, hard blockers externes documentés.**

@@ -1,3 +1,16 @@
+# ADDENDUM FINAL — GitHub Actions exécuteur indisponible — 2026-12-12
+
+- Commit docs FINAL `525c87627427200f9ad7085ca2e4607e73d191fe`, run **#337**.
+- Tentative 1 : `Verify off-server build` et `Apply all migrations on disposable PostgreSQL 16 + role tests` = **failure avant toute étape** (`steps=[]`). Les deux téléchargements de logs échouent `BlobNotFound`. Déploiement gated = skipped.
+- Retry autonome des seuls jobs échoués effectué. Tentative 2 : mêmes deux jobs, nouveaux IDs, **même failure avant toute étape**, `steps=[]`, logs encore `BlobNotFound`. Ce retry n'est pas un RESET.
+- Diff `0ff3d3c… → 525c876…` : uniquement quatre fichiers de notes (`WORKLOG.md`, `docs/AGENT_HANDOFF.md`, `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`); aucune source applicative, migration ou workflow modifiée.
+- Dernier checkpoint réellement exécuté : `0ff3d3c7a8c0457d5e31aaf757589a7e68b7cda0`, Actions **#336 SUCCESS** : build SUCCESS + banc PostgreSQL 16 complet SUCCESS; deploy gated skipped.
+- Conclusion : **hard blocker GitHub Actions runner/log allocation**, séparé des hard blockers LIVE déjà documentés. Aucun test n'a échoué sur #337 parce qu'aucun test n'a commencé.
+- Ce commit d'addendum est volontairement notes-only avec marqueur `[skip ci]` pour ne pas créer une boucle artificielle pendant l'indisponibilité de l'exécuteur.
+
+Tous les autres points de reprise restent ceux du FINAL précédent : accès Coolify/PG → backup/restore → migrations/banc → holding isolée → health/SHA → contrôles LIVE, puis identité `cct`/MFA/PSP/réglementaire sur preuves réelles.
+
+---
 # FINAL de tranche — 2026-12-12, successeur 16 h EST — Taktak / GPT-5.6 Sol
 
 **Résultat : tout ce qui est autonome et prouvable dans cette session est poussé; le projet reste NON certifiable 100 % LIVE pour des blocages externes démontrés, pas pour une tâche GitHub ouverte.**
