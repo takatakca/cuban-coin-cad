@@ -1,3 +1,17 @@
+# FINAL recheck — 2026-12-13 01:01 EST
+
+| Gate | Fresh result | Exact next action |
+| --- | --- | --- |
+| B-02 Coolify/PostgreSQL CCT | **HARD BLOCKED**: O-19 owner TODO; old token dead; no Coolify/SSH/PG tool; browser origin unavailable; no CCT project; no runtime DB URL | Authenticated Coolify access + verified CCT DB connection, then backup/restore test |
+| Backup/restore/migrations | **NOT RUN**: no verified production DB target | Real backup → disposable restore → ordered migrations + PostgreSQL acceptance |
+| B-03 holding page | **HARD BLOCKED**: page ready/not published; shared `static-sites`; no isolated write path | Inspect routing and publish only `canadatoken.ca` once authorized |
+| LIVE HTTP/health/SHA | **UNVERIFIED**: current root fetch stale; `/api/health` and DNS query inaccessible | Fresh HTTPS + health + exact release SHA |
+| TAKATAK `cct` / MFA | **BLOCKED**: `MASTER_API_SCOPES` remains `1lv,on2go,foodhub`; no CCT identity evidence | Authorized cct scope/client + quote-bound step-up MFA |
+| PSP native signature | **BLOCKED**: no native provider contract/adapter evidence | Actual provider agreement + native signature adapter/tests |
+| FINTRAC/BdC/sanctions | **BLOCKED**: Drive searches returned no signed approvals/list/legal opinion | Real registration/qualification, counsel opinion and official list |
+| Competitor analysis | **DONE**: Katapulk + TropiPay in `docs/COMPETITOR_GAP_ANALYSIS.md` | No duplicate work; retain identified roadmap gaps |
+
+---
 # START revalidation — 2026-12-13 01:01 EST
 
 | Gate | Fresh evidence | Current decision |

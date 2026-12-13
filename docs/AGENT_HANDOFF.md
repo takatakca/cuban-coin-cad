@@ -1,3 +1,35 @@
+# FINAL — 2026-12-13 01:01 EST — B-02/B-03 access recheck
+
+**Verdict: no newly authenticated Coolify/PostgreSQL CCT access is available in this session. B-02 and B-03 remain hard-blocked. No production operation was attempted.**
+
+## Fresh primary evidence
+- GitHub main before this notes-only update: `c7c9c9541bffbc7db135a73b325f7f7b349f457f`.
+- Drive hosting MAIN FILE (latest revision read: `AIABs59Jp6PdjlPNXuK6bbEpkOzLU6LhnR3D7-IS4fEB3YfBKAaEq0q3nLv_4767QMuAIDwHP_gD3sddC8VWWnWn7mL1vnUC-d0fTK8otqU`, modified 2026-12-11) still lists **O-19 OWNER / TO DO**. It says the old Coolify API token was rotated and no longer works; agent steps require a new short-lived token or owner UI action.
+- Current connected tool inventory exposes no Coolify, SSH or PostgreSQL host-management action. Browser `list_tabs` fails: `Browser access requires the originating browser context`.
+- Fresh Supabase inventory lists exactly five projects: FESTI ICE (`anyiaszbjsyrxfgjbwdt`), takatak-foodhub (`uwowuktwcsxbvnfjjpwh`), TAKATAK STAGING (`utuvzrqvivqyziibobvu`), TAKATAK User Official Dashboard V1 (`pcjfahhlozsseqqevimi`), ALKAO (`ysghtkallwuoodwqgkjm`). CCT project `nndsraaxbmfqkcruxobl` is absent. Do not substitute an unrelated project.
+- GitHub search for `CCT_DATABASE_URL` finds only documentation and SQL invocation examples; no actual runtime URL is stored in tracked source. No secret was read or inferred.
+- `deploy/holding-page/README.md` still marks the page **READY / NOT PUBLISHED**. The Coolify `static-sites` app `g3v2a2r0xohtcpsdnmkjk4ip` is shared; no domain-isolated authenticated write path is available. No blind overwrite.
+- Public check: the available root-page result is a cached snapshot crawled five months ago, not a fresh HTTP observation. `/api/health` and DNS-over-HTTPS endpoints are inaccessible through the available web path. Current public HTTP status, DNS answer, health and deployed SHA are therefore **unverified**, not asserted.
+
+## Consequence
+- B-02: no actual backup, restore test, production migrations, PostgreSQL preflight, ledger reconciliation or RLS/RPC checks could be run. No CCT database was touched.
+- B-03: no holding-page publication or DNS change was made. The shared `static-sites` service was left untouched.
+- No current LIVE SHA or 100% LIVE certification can be claimed.
+
+## Remaining dependency chain
+1. Restore an authenticated Coolify access path for vps2 (O-19) and an authorized CCT PostgreSQL connection/target.
+2. Identify the exact CCT service/database, take a real backup, restore into a disposable database and verify the restore.
+3. Apply migrations in order and run the full PostgreSQL acceptance harness, finance preflight and ledger reconciliation; then run authenticated/anonymous RLS and RPC tests.
+4. Inspect the shared `static-sites` routing and publish the holding page only for `canadatoken.ca`, without changing other domains.
+5. Prove fresh HTTPS response, `/api/health` and exact release SHA.
+6. Only with real evidence: enable TAKATAK `cct` identity scope and transaction-bound MFA; implement provider-native PSP signature verification from an actual contract; obtain regulatory/legal evidence and official sanctions source before activation.
+
+## Competitor analysis already completed
+`docs/COMPETITOR_GAP_ANALYSIS.md` contains two direct public-feature reviews: Katapulk (2026-12-09) and TropiPay (2026-12-06). Katapulk's differentiators include private merchants, transparent per-store delivery fees, order-stage notifications, multi-store cart and phone/WhatsApp ordering. TropiPay's public marketplace includes food/grocery/tourism, gift cards and mobile top-ups, with provider-mediated recharge terms. CCT's merchant fulfillment profile and append-only order timeline are already in source; remaining gaps include multi-store settlement, phone/WhatsApp, provider-backed top-ups/gift cards and a native PSP adapter. These are source-level features only, not live-operation claims. No duplicate competitor analysis was needed.
+
+**Safety:** no RESET, email, payment, OTP/code, signature or secret. No unrelated project, `inntime.ca` or Délices d'Aden touched.
+
+— Taktak
 # START — revalidation B-02/B-03 — 2026-12-13 01:01 EST
 
 - GitHub source of truth at start: `main` = `bb12276d768a1d1e113891c790ca509ab0ae8b66`.
