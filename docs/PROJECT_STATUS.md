@@ -1,3 +1,8 @@
+# START revalidation — 2026-12-13 01:01 EST
+
+At start of this tranche, the previous hard-blocker evidence has been reread and independently rechecked. No newly authenticated Coolify/PostgreSQL CCT access is visible: O-19 is still owner TODO, the old token is dead, no Coolify/SSH tool is connected, the browser extension lacks its originating context, no CCT project is present in the connected Supabase inventory, and no real `CCT_DATABASE_URL` exists in repo configuration. B-03 remains without an isolated write path. Fresh public LIVE state cannot be established from the stale root snapshot or inaccessible health/DNS endpoints. Competitor review is already documented for Katapulk and TropiPay.
+
+---
 # ADDENDUM CI — 2026-12-12
 
 Le run #337 du commit docs-only `525c876…` a échoué deux fois **avant exécution** : tentative initiale et retry des failed jobs, chacun avec 0 step sur build et PostgreSQL et aucun log disponible (`BlobNotFound`). Le diff depuis le checkpoint vert `0ff3d3c…` ne touche que quatre fichiers de documentation. Le dernier résultat d'exécution valide reste Actions #336 SUCCESS. Ce défaut est classé **infrastructure GitHub Actions / allocation runner-logs**, pas échec du code ni du banc.

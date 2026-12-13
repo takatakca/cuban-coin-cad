@@ -1,3 +1,13 @@
+# START revalidation — 2026-12-13 01:01 EST
+
+| Gate | Fresh evidence | Current decision |
+| --- | --- | --- |
+| B-02 Coolify/PostgreSQL | O-19 still OWNER TO DO in hosting MAIN FILE; old Coolify token rotated; no Coolify/SSH/PG connector; Browser origin missing; no CCT project among 5 connected Supabase projects; no real CCT_DATABASE_URL | **RECHECK IN PROGRESS; currently no authenticated access** |
+| B-03 canadatoken.ca | Holding page README says not published; static-sites is shared; no isolated write path | **RECHECK IN PROGRESS; no safe publish path** |
+| Public LIVE proof | Root snapshot stale by 5 months; `/api/health` and DNS query inaccessible | **No fresh HTTP/health/SHA proof** |
+| Competitor analysis | `docs/COMPETITOR_GAP_ANALYSIS.md` contains Katapulk and TropiPay reviews | **Already done; no duplicate analysis** |
+
+---
 # ADDENDUM — gate infrastructure GitHub Actions
 
 | Gate | État | Action |

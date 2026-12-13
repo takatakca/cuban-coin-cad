@@ -1,3 +1,16 @@
+# START — revalidation B-02/B-03 — 2026-12-13 01:01 EST
+
+- GitHub source of truth at start: `main` = `bb12276d768a1d1e113891c790ca509ab0ae8b66`.
+- Canonical CCT Drive journal reread; hosting MAIN FILE reread, latest revision `AIABs59Jp6PdjlPNXuK6bbEpkOzLU6LhnR3D7-IS4fEB3YfBKAaEq0q3nLv_4767QMuAIDwHP_gD3sddC8VWWnWn7mL1vnUC-d0fTK8otqU`, last modified 2026-12-11. O-19 remains OWNER / TO DO: old Coolify API token was rotated and no longer works; a new short-lived token or manual owner action is required.
+- Current tool inventory has no Coolify, SSH or direct PostgreSQL host-management connector. Browser connector returns `Browser access requires the originating browser context`; no browser tab can be inspected.
+- Supabase project inventory contains only FESTI ICE, takatak-foodhub, TAKATAK STAGING, TAKATAK User Official Dashboard V1, ALKAO. CCT project `nndsraaxbmfqkcruxobl` is absent. No unrelated database may be substituted.
+- `CCT_DATABASE_URL` appears only in runbook and SQL invocation examples; no actual runtime value is available in repo. Never infer or expose secrets.
+- B-03: `deploy/holding-page/README.md` still says the page is ready and not published. `static-sites` is a shared Coolify application; no isolated write path is exposed. Do not overwrite the shared service.
+- Public verification: current web tooling returns only a root snapshot crawled five months ago; `/api/health` and DNS-over-HTTPS lookups are inaccessible through the available web path. This is not a fresh HTTP/SHA proof.
+- Competitive review is already complete and in `docs/COMPETITOR_GAP_ANALYSIS.md`: Katapulk (2026-12-09) and TropiPay (2026-12-06), with documented feature gaps and boundaries. Do not duplicate.
+- Continue to search for any newly connected, authenticated infrastructure access and fresh signed evidence only. No RESET, email, payment, OTP, signature or secret.
+
+---
 # ADDENDUM FINAL — GitHub Actions exécuteur indisponible — 2026-12-12
 
 - Commit docs FINAL `525c87627427200f9ad7085ca2e4607e73d191fe`, run **#337**.
