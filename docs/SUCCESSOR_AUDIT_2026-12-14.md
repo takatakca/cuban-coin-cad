@@ -58,3 +58,31 @@ Relèves GitHub et Drive relues, ouverture de passe inscrite aux deux endroits. 
 
 ## Relève indépendante — 14 décembre 2026, 02:03 HNE — NON CERTIFIÉ LIVE
 Main 164ffb4a0d3403597b125cfe1b0847908b79078f, 0 PR ouverte. Compare dernier vert 0ff3d3c7a8c0457d5e31aaf757589a7e68b7cda0 → main : 4 commits, 4 fichiers docs/worklog uniquement; aucune nouvelle preuve build/deploy. Run 49029204239 toujours FAILURE (PG/build), deploy SKIPPED. Holding page blob 36d14841834aafdab58086d8879430d9857e341a et tests existants relus: texte FR/EN sans offre financière, script ni ressource externe, prêt NON PUBLIÉ. Web canadatoken.ca et /api/health inaccessibles, curl 000/DNS du runtime, Browser exige contexte d'origine; aucune preuve HTTP/SHA fresh, FairTrade/404 historique seulement. Aucun accès authentifié Coolify/PG, aucun substitut de projet, aucun rerun CI/DB ni changement. Priorité O-19: propriétaire fournit accès opérateur existant sans reset, identifier service/DB CCT, backup/restore isolé et migrations/RLS/RPC; B-03 autoriser routage isolé du holding (ne pas écraser static-sites partagé g3v2a2r0xohtcpsdnmkjk4ip), vérifier public HTTPS/health/SHA; cct/MFA, contrat PSP natif et conformité avant toute activation. CCT+CCPT fermé, CUBA historique. Aucun courriel, achat, paiement, transaction, reset, compte, déconnexion ou production. Voir aussi PR CubaFood #23 (distincte, pas d'intégration financière).
+
+ 
+## Revalidation addendum — 2026-12-14 08:43 EST — NO-GO LIVE
+
+### Succession / anti-duplication
+MIMT was not touched because a separate successor thread is active there. 1LV was screened but not continued after a separate recent handoff surfaced that had explicitly excluded 1LV as recently updated. No current CCT/CCC ChatGPT thread was found in the context search; the existing branch `taktak/successor-audit-20261214` was continued, with no new code branch or PR.
+
+### Three independent unfinished release gates rechecked
+1. **B-02 — Coolify/PostgreSQL and backup/restore:** fresh Supabase `list_projects` returned only FESTI ICE, takatak-foodhub, TAKATAK STAGING, TAKATAK User Official Dashboard V1 and ALKAO. CCT project `nndsraaxbmfqkcruxobl` is absent. No substitute project was used. O-19 remains owner TODO; no authenticated Coolify/SSH/PostgreSQL access or real CCT database URL is available. No DB query, backup, restore or migration was attempted.
+2. **B-03 — isolated holding-page publication:** the approved target remains Coolify VPS2 (`209.145.49.63`) per `docs/DEPLOYMENT.md`. The existing `static-sites` app `g3v2a2r0xohtcpsdnmkjk4ip` is shared and has no authenticated isolated write path. The holding page remains READY / NOT PUBLISHED. No overwrite or publication was attempted.
+3. **LIVE — public HTTPS/health/SHA:** fresh web opens of `https://canadatoken.ca/`, `https://canadatoken.ca/api/health` and `https://www.canadatoken.ca/` were inaccessible through the available network path. No HTTP status, page title, health payload or served SHA was obtained. This is UNVERIFIED, not a claim that the site is down.
+
+### Independent source/CI verification
+- Current main remains `164ffb4a0d3403597b125cfe1b0847908b79078f`; no open PRs or open issues were returned. PR #5 is CLOSED and UNMERGED.
+- Compare `0ff3d3c7a8c0457d5e31aaf757589a7e68b7cda0...164ffb4a0d3403597b125cfe1b0847908b79078f`: four commits ahead, zero behind; exactly four documentation files changed (`WORKLOG.md`, `docs/AGENT_HANDOFF.md`, `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`). No app source, migration or workflow file changed.
+- Current main SHA has no new push CI run (documentation-only [skip ci] commits). Last executable green checkpoint is run `49028878992` on `0ff3d3c`: build and disposable PostgreSQL 16 migration/role/security harness SUCCESS; deployment SKIPPED.
+- Latest runner attempt `49029204239` failed in disposable PostgreSQL and off-server build jobs. Fresh log retrieval for both job IDs `150809497210` and `150809497482` returned `BlobNotFound` (HTTP 404); no usable step logs were available. Do not treat this as a code-test failure and do not loop reruns.
+
+### Remaining independent owner/external gates
+- TAKATAK master identity scope `cct` and transaction-bound MFA are still absent/fail-closed.
+- No actual PSP agreement or provider-native signature contract/adapter evidence exists.
+- Signed/registered FINTRAC, Bank of Canada, counsel sanctions/1992-order and PSP approvals remain absent.
+- After B-02/B-03/LIVE are resolved, complete authenticated RLS/RPC, ledger, payment sandbox, SMTP and end-to-end acceptance using real approved provider evidence.
+
+### Work performed / safety
+Only read-only GitHub, Supabase project inventory and public web checks plus documentation were performed. No application code or migrations changed; no merge, deploy, DNS, DB mutation, payment, email, purchase, OTP, signature, secret access, reset, logout or external message. Keep financial flows fail-closed and do not claim 100% LIVE.
+
+GitHub worklog claim commit: `7ad5cae551b33ecca6dc37ec73a2904108b77a4b`. Final worklog status will be recorded as blocked by O-19/B-02/B-03 and external LIVE/identity/PSP/regulatory evidence.
