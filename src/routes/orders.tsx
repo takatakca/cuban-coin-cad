@@ -50,16 +50,24 @@ function Orders() {
               <Card key={o.id} className="flex items-center justify-between p-4">
                 <div>
                   <div className="font-mono text-xs text-muted-foreground">#{o.id.slice(0, 8)}</div>
-                  <div className="font-medium text-secondary">{o.merchants?.business_name ?? "Merchant"}</div>
-                  <div className="text-xs text-muted-foreground">{new Date(o.created_at).toLocaleString()}</div>
+                  <div className="font-medium text-secondary">
+                    {o.merchants?.business_name ?? "Merchant"}
+                  </div>
+                  <div className="text-xs text-muted-foreground">
+                    {new Date(o.created_at).toLocaleString()}
+                  </div>
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="text-right">
                     <div className="font-semibold">{Number(o.total_cct).toFixed(2)}</div>
-                    <Badge variant="outline" className="capitalize">{o.status}</Badge>
+                    <Badge variant="outline" className="capitalize">
+                      {o.status}
+                    </Badge>
                   </div>
                   <Button asChild size="sm" variant="outline">
-                    <Link to="/orders/$orderId" params={{ orderId: o.id }}>Open</Link>
+                    <Link to="/orders/$orderId" params={{ orderId: o.id }}>
+                      Open
+                    </Link>
                   </Button>
                 </div>
               </Card>

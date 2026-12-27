@@ -6,13 +6,26 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { formatDateTime } from "@/lib/money";
-import { Fingerprint, KeyRound, Mail, Monitor, Phone, ShieldAlert, ShieldCheck, Wallet } from "lucide-react";
+import {
+  Fingerprint,
+  KeyRound,
+  Mail,
+  Monitor,
+  Phone,
+  ShieldAlert,
+  ShieldCheck,
+  Wallet,
+} from "lucide-react";
 
 export const Route = createFileRoute("/security")({
   head: () => ({
     meta: [
       { title: "Security — Canada Coin Token" },
-      { name: "description", content: "Your account protection: verification status, wallet links and recent sign-in activity." },
+      {
+        name: "description",
+        content:
+          "Your account protection: verification status, wallet links and recent sign-in activity.",
+      },
       { property: "og:title", content: "Security — Canada Coin Token" },
       { property: "og:description", content: "Account protection and recent security activity." },
       { name: "robots", content: "noindex" },
@@ -35,7 +48,11 @@ interface SessionRow {
 
 function Security() {
   const { user } = useAuth();
-  const [profile, setProfile] = useState<{ phone_verified?: boolean; email_verified?: boolean; preferred_phone?: string } | null>(null);
+  const [profile, setProfile] = useState<{
+    phone_verified?: boolean;
+    email_verified?: boolean;
+    preferred_phone?: string;
+  } | null>(null);
   const [kyc, setKyc] = useState<{ status?: string; risk_level?: string } | null>(null);
   const [walletAddr, setWalletAddr] = useState<string | null>(null);
   const [sessions, setSessions] = useState<SessionRow[]>([]);
@@ -44,7 +61,11 @@ function Security() {
     if (!user) return;
     (async () => {
       const [p, k, w, s] = await Promise.all([
-        supabase.from("profiles").select("phone_verified,email_verified,preferred_phone").eq("id", user.id).maybeSingle(),
+        supabase
+          .from("profiles")
+          .select("phone_verified,email_verified,preferred_phone")
+          .eq("id", user.id)
+          .maybeSingle(),
         supabase.from("kyc_cases").select("status,risk_level").eq("user_id", user.id).maybeSingle(),
         supabase
           .from("solana_wallet_links" as never)
@@ -61,7 +82,9 @@ function Security() {
       ]);
       setProfile(p.data as never);
       setKyc(k.data);
-      setWalletAddr((w.data as unknown as { wallet_address?: string } | null)?.wallet_address ?? null);
+      setWalletAddr(
+        (w.data as unknown as { wallet_address?: string } | null)?.wallet_address ?? null,
+      );
       setSessions(((s.data as unknown as SessionRow[]) ?? []).filter((x) => !x.revoked_at));
     })();
   }, [user]);
@@ -75,7 +98,9 @@ function Security() {
   return (
     <AppShell title="Security">
       <header>
-        <h2 className="font-display text-3xl leading-tight tracking-tight text-foreground">Your protection</h2>
+        <h2 className="font-display text-3xl leading-tight tracking-tight text-foreground">
+          Your protection
+        </h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Everything that keeps your money and your account safe, in one place.
         </p>
@@ -86,13 +111,21 @@ function Security() {
           <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
           <div className="text-sm">
             <div className="font-semibold text-destructive">Account locked</div>
-            <div className="text-muted-foreground">Compliance has restricted activity on this account.</div>
+            <div className="text-muted-foreground">
+              Compliance has restricted activity on this account.
+            </div>
           </div>
         </div>
       )}
 
       <section className="cc-hairline overflow-hidden rounded-2xl border bg-background">
-        <Row icon={Mail} title="Email" value={user?.email ?? "—"} ok={emailVerified} okLabel="Verified" />
+        <Row
+          icon={Mail}
+          title="Email"
+          value={user?.email ?? "—"}
+          ok={emailVerified}
+          okLabel="Verified"
+        />
         <Row
           icon={Phone}
           title="Phone"
@@ -131,7 +164,13 @@ function Security() {
             </Button>
           }
         />
-        <Row icon={KeyRound} title="Password" value="Managed through sign-in" ok={true} okLabel="Active" />
+        <Row
+          icon={KeyRound}
+          title="Password"
+          value="Managed through sign-in"
+          ok={true}
+          okLabel="Active"
+        />
         <Row
           icon={Monitor}
           title="Sessions"
@@ -163,14 +202,16 @@ function Security() {
                     {shortAgent(s.user_agent)} · {formatDateTime(s.last_seen_at ?? s.created_at)}
                   </div>
                 </div>
-                {i === 0 && <span className="shrink-0 text-[11px] font-semibold text-success">Current</span>}
+                {i === 0 && (
+                  <span className="shrink-0 text-[11px] font-semibold text-success">Current</span>
+                )}
               </div>
             ))
           )}
         </div>
         <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-          Canada Coin support will never ask for your password, one-time code, private key or recovery phrase. If
-          something looks unfamiliar here, contact support before moving money.
+          Canada Coin support will never ask for your password, one-time code, private key or
+          recovery phrase. If something looks unfamiliar here, contact support before moving money.
         </p>
       </section>
     </AppShell>
@@ -179,8 +220,24 @@ function Security() {
 
 function shortAgent(ua?: string | null) {
   if (!ua) return "Unknown device";
-  const browser = /Edg/.test(ua) ? "Edge" : /Chrome/.test(ua) ? "Chrome" : /Safari/.test(ua) ? "Safari" : /Firefox/.test(ua) ? "Firefox" : "Browser";
-  const os = /Windows/.test(ua) ? "Windows" : /Mac/.test(ua) ? "macOS" : /Android/.test(ua) ? "Android" : /iPhone|iPad/.test(ua) ? "iOS" : "Unknown OS";
+  const browser = /Edg/.test(ua)
+    ? "Edge"
+    : /Chrome/.test(ua)
+      ? "Chrome"
+      : /Safari/.test(ua)
+        ? "Safari"
+        : /Firefox/.test(ua)
+          ? "Firefox"
+          : "Browser";
+  const os = /Windows/.test(ua)
+    ? "Windows"
+    : /Mac/.test(ua)
+      ? "macOS"
+      : /Android/.test(ua)
+        ? "Android"
+        : /iPhone|iPad/.test(ua)
+          ? "iOS"
+          : "Unknown OS";
   return `${browser} · ${os}`;
 }
 
@@ -209,7 +266,9 @@ function Row({
         <div className="truncate text-xs text-muted-foreground">{value}</div>
       </div>
       <div className="flex shrink-0 items-center gap-3">
-        <span className={`hidden text-[11px] font-semibold sm:inline ${ok ? "text-success" : "text-warning"}`}>
+        <span
+          className={`hidden text-[11px] font-semibold sm:inline ${ok ? "text-success" : "text-warning"}`}
+        >
           {ok ? (
             <span className="inline-flex items-center gap-1">
               <ShieldCheck className="h-3 w-3" /> {okLabel}

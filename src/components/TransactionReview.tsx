@@ -45,13 +45,19 @@ export function TransactionReview({
   stepUpSlot?: React.ReactNode;
 }) {
   // No verified OTP/MFA step-up exists yet; do not allow a checkbox to replace one.
-  const quoteExpired = !details.expiresAt || !Number.isFinite(Date.parse(details.expiresAt)) || Date.parse(details.expiresAt) <= Date.now();
-  const blocked = risk?.decision !== "allow" || !details.rate?.trim() || !details.fee?.trim() || quoteExpired;
+  const quoteExpired =
+    !details.expiresAt ||
+    !Number.isFinite(Date.parse(details.expiresAt)) ||
+    Date.parse(details.expiresAt) <= Date.now();
+  const blocked =
+    risk?.decision !== "allow" || !details.rate?.trim() || !details.fee?.trim() || quoteExpired;
 
   return (
     <Card className="overflow-hidden p-0">
       <div className="border-b bg-surface px-5 py-4">
-        <div className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Review</div>
+        <div className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+          Review
+        </div>
         <h2 className="mt-1 text-lg font-bold text-foreground">{title}</h2>
       </div>
 
@@ -139,10 +145,14 @@ export function TransactionReview({
         )}
 
         {(!details.rate?.trim() || !details.fee?.trim()) && (
-          <p role="alert" className="text-sm text-muted-foreground">Payment confirmation is unavailable until the server provides the rate and fees.</p>
+          <p role="alert" className="text-sm text-muted-foreground">
+            Payment confirmation is unavailable until the server provides the rate and fees.
+          </p>
         )}
         {quoteExpired && (
-          <p role="alert" className="text-sm text-muted-foreground">Payment confirmation is unavailable without a current, unexpired server quote.</p>
+          <p role="alert" className="text-sm text-muted-foreground">
+            Payment confirmation is unavailable without a current, unexpired server quote.
+          </p>
         )}
       </div>
 

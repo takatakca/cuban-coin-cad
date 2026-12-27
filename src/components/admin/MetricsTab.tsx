@@ -18,7 +18,11 @@ function sinceISO(days: number) {
   return d.toISOString();
 }
 
-function bucketByDay(rows: { created_at: string }[], days: number, valueOf: (r: any) => number = () => 1): Bucket[] {
+function bucketByDay(
+  rows: { created_at: string }[],
+  days: number,
+  valueOf: (r: any) => number = () => 1,
+): Bucket[] {
   const start = new Date(sinceISO(days));
   const buckets: Record<string, number> = {};
   for (let i = 0; i < days; i++) {
@@ -54,21 +58,32 @@ async function countWhere(table: string, filter?: (q: any) => any) {
 
 type Metrics = {
   // user funnel (all-time + window)
-  signupsTotal: number; signupsWindow: number;
+  signupsTotal: number;
+  signupsWindow: number;
   phoneVerifiedTotal: number;
-  kycSubmittedTotal: number; kycApprovedTotal: number;
-  firstDepositorsTotal: number; firstBuyersTotal: number;
+  kycSubmittedTotal: number;
+  kycApprovedTotal: number;
+  firstDepositorsTotal: number;
+  firstBuyersTotal: number;
   // financial
-  depositsRequestedWindow: number; depositsRequestedAmt: number;
-  depositsConfirmedWindow: number; depositsConfirmedAmt: number;
+  depositsRequestedWindow: number;
+  depositsRequestedAmt: number;
+  depositsConfirmedWindow: number;
+  depositsConfirmedAmt: number;
   cctIssuedWindow: number;
   ccptConvertedWindow: number;
-  gmvWindow: number; ordersPaidWindow: number;
+  gmvWindow: number;
+  ordersPaidWindow: number;
   // merchants
-  merchantsActiveWindow: number; merchantsTotal: number;
-  settlementsRequestedWindow: number; settlementsPaidWindow: number;
+  merchantsActiveWindow: number;
+  merchantsTotal: number;
+  settlementsRequestedWindow: number;
+  settlementsPaidWindow: number;
   // compliance
-  flagsOpen: number; fraudOpen: number; kycPending: number; disputesOpen: number;
+  flagsOpen: number;
+  fraudOpen: number;
+  kycPending: number;
+  disputesOpen: number;
   // charts
   signupsSeries: Bucket[];
   depositsSeries: Bucket[];
@@ -87,15 +102,25 @@ export function MetricsTab() {
       const since = sinceISO(win);
       try {
         const [
-          profilesAll, profilesWin, phoneVer,
-          kycSubmitted, kycApproved,
-          depReqRows, depConfRows,
+          profilesAll,
+          profilesWin,
+          phoneVer,
+          kycSubmitted,
+          kycApproved,
+          depReqRows,
+          depConfRows,
           convRows,
           orderRows,
-          merchantsTotal, merchantsActiveRows,
-          settReq, settPaid,
-          flagsOpen, fraudOpen, kycPending, disputesOpen,
-          firstDepositors, firstBuyers,
+          merchantsTotal,
+          merchantsActiveRows,
+          settReq,
+          settPaid,
+          flagsOpen,
+          fraudOpen,
+          kycPending,
+          disputesOpen,
+          firstDepositors,
+          firstBuyers,
         ] = await Promise.all([
           countWhere("profiles"),
           countWhere("profiles", (q) => q.gte("created_at", since)),
@@ -103,7 +128,9 @@ export function MetricsTab() {
           countWhere("kyc_cases", (q) => q.not("submitted_at", "is", null)),
           countWhere("kyc_cases", (q) => q.eq("status", "approved")),
           fetchAll("fiat_deposits", since, "created_at,fiat_amount,token_amount,status"),
-          fetchAll("fiat_deposits", since, "created_at,fiat_amount,token_amount,status").then((rows: any[]) => rows.filter((r) => r.status === "confirmed")),
+          fetchAll("fiat_deposits", since, "created_at,fiat_amount,token_amount,status").then(
+            (rows: any[]) => rows.filter((r) => r.status === "confirmed"),
+          ),
           fetchAll("token_conversions", since, "created_at,from_amount,to_amount,status"),
           fetchAll("orders", since, "created_at,total_amount,status,merchant_id"),
           countWhere("merchants"),
@@ -113,33 +140,61 @@ export function MetricsTab() {
           countWhere("compliance_flags", (q) => q.eq("status", "open")),
           countWhere("fraud_events", (q) => q.eq("status", "open")),
           countWhere("kyc_cases", (q) => q.in("status", ["pending", "in_review"])),
-          countWhere("disputes", (q) => q.in("status", ["open", "under_review", "merchant_responded"])),
+          countWhere("disputes", (q) =>
+            q.in("status", ["open", "under_review", "merchant_responded"]),
+          ),
           countWhere("fiat_deposits", (q) => q.eq("status", "confirmed")),
           countWhere("orders", (q) => q.eq("status", "paid")),
         ]);
 
-        const depReqAmt = depReqRows.reduce((s: number, r: any) => s + Number(r.fiat_amount || 0), 0);
-        const depConfAmt = depConfRows.reduce((s: number, r: any) => s + Number(r.fiat_amount || 0), 0);
-        const cctIssued = depConfRows.reduce((s: number, r: any) => s + Number(r.token_amount || 0), 0);
-        const ccptConverted = convRows.filter((r: any) => r.status === "completed").reduce((s: number, r: any) => s + Number(r.to_amount || 0), 0);
+        const depReqAmt = depReqRows.reduce(
+          (s: number, r: any) => s + Number(r.fiat_amount || 0),
+          0,
+        );
+        const depConfAmt = depConfRows.reduce(
+          (s: number, r: any) => s + Number(r.fiat_amount || 0),
+          0,
+        );
+        const cctIssued = depConfRows.reduce(
+          (s: number, r: any) => s + Number(r.token_amount || 0),
+          0,
+        );
+        const ccptConverted = convRows
+          .filter((r: any) => r.status === "completed")
+          .reduce((s: number, r: any) => s + Number(r.to_amount || 0), 0);
         const paidOrders = orderRows.filter((r: any) => r.status === "paid");
         const gmv = paidOrders.reduce((s: number, r: any) => s + Number(r.total_amount || 0), 0);
-        const activeMerchants = new Set(merchantsActiveRows.filter((r: any) => r.status === "paid").map((r: any) => r.merchant_id)).size;
+        const activeMerchants = new Set(
+          merchantsActiveRows
+            .filter((r: any) => r.status === "paid")
+            .map((r: any) => r.merchant_id),
+        ).size;
 
         if (cancelled) return;
         setM({
-          signupsTotal: profilesAll, signupsWindow: profilesWin,
+          signupsTotal: profilesAll,
+          signupsWindow: profilesWin,
           phoneVerifiedTotal: phoneVer,
-          kycSubmittedTotal: kycSubmitted, kycApprovedTotal: kycApproved,
-          firstDepositorsTotal: firstDepositors, firstBuyersTotal: firstBuyers,
-          depositsRequestedWindow: depReqRows.length, depositsRequestedAmt: depReqAmt,
-          depositsConfirmedWindow: depConfRows.length, depositsConfirmedAmt: depConfAmt,
+          kycSubmittedTotal: kycSubmitted,
+          kycApprovedTotal: kycApproved,
+          firstDepositorsTotal: firstDepositors,
+          firstBuyersTotal: firstBuyers,
+          depositsRequestedWindow: depReqRows.length,
+          depositsRequestedAmt: depReqAmt,
+          depositsConfirmedWindow: depConfRows.length,
+          depositsConfirmedAmt: depConfAmt,
           cctIssuedWindow: cctIssued,
           ccptConvertedWindow: ccptConverted,
-          gmvWindow: gmv, ordersPaidWindow: paidOrders.length,
-          merchantsTotal, merchantsActiveWindow: activeMerchants,
-          settlementsRequestedWindow: settReq, settlementsPaidWindow: settPaid,
-          flagsOpen, fraudOpen, kycPending, disputesOpen,
+          gmvWindow: gmv,
+          ordersPaidWindow: paidOrders.length,
+          merchantsTotal,
+          merchantsActiveWindow: activeMerchants,
+          settlementsRequestedWindow: settReq,
+          settlementsPaidWindow: settPaid,
+          flagsOpen,
+          fraudOpen,
+          kycPending,
+          disputesOpen,
           signupsSeries: bucketByDay(profilesWin ? await fetchAll("profiles", since) : [], win),
           depositsSeries: bucketByDay(depConfRows, win, (r) => Number(r.fiat_amount || 0)),
           gmvSeries: bucketByDay(paidOrders, win, (r) => Number(r.total_amount || 0)),
@@ -148,7 +203,9 @@ export function MetricsTab() {
         if (!cancelled) setLoading(false);
       }
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [win]);
 
   const kycCompletionPct = useMemo(() => {
@@ -221,36 +278,77 @@ export function MetricsTab() {
         <div className="flex items-center gap-2">
           <span className="text-xs uppercase text-muted-foreground">Window:</span>
           {[7, 30, 90].map((w) => (
-            <Button key={w} size="sm" variant={win === w ? "default" : "outline"} onClick={() => setWin(w as Window)}>{w}d</Button>
+            <Button
+              key={w}
+              size="sm"
+              variant={win === w ? "default" : "outline"}
+              onClick={() => setWin(w as Window)}
+            >
+              {w}d
+            </Button>
           ))}
         </div>
         <div className="flex items-center gap-2">
           <Badge variant="outline">Devnet pilot</Badge>
-          <Button size="sm" variant="outline" onClick={exportCSV}>Export CSV</Button>
+          <Button size="sm" variant="outline" onClick={exportCSV}>
+            Export CSV
+          </Button>
         </div>
       </div>
 
       <Section title="User funnel (all-time)">
         <Stat label="Signups" value={m.signupsTotal} />
-        <Stat label="Phone verified" value={m.phoneVerifiedTotal} sub={pct(m.phoneVerifiedTotal, m.signupsTotal)} />
-        <Stat label="KYC submitted" value={m.kycSubmittedTotal} sub={pct(m.kycSubmittedTotal, m.signupsTotal)} />
-        <Stat label="KYC approved" value={m.kycApprovedTotal} sub={`${kycCompletionPct}% of submitted`} />
-        <Stat label="First deposit" value={m.firstDepositorsTotal} sub={pct(m.firstDepositorsTotal, m.signupsTotal)} />
+        <Stat
+          label="Phone verified"
+          value={m.phoneVerifiedTotal}
+          sub={pct(m.phoneVerifiedTotal, m.signupsTotal)}
+        />
+        <Stat
+          label="KYC submitted"
+          value={m.kycSubmittedTotal}
+          sub={pct(m.kycSubmittedTotal, m.signupsTotal)}
+        />
+        <Stat
+          label="KYC approved"
+          value={m.kycApprovedTotal}
+          sub={`${kycCompletionPct}% of submitted`}
+        />
+        <Stat
+          label="First deposit"
+          value={m.firstDepositorsTotal}
+          sub={pct(m.firstDepositorsTotal, m.signupsTotal)}
+        />
         <Stat label="First purchase" value={m.firstBuyersTotal} />
         <Stat label={`New signups (${win}d)`} value={m.signupsWindow} />
       </Section>
 
       <Section title={`Financials (last ${win}d)`}>
-        <Stat label="Deposits requested" value={m.depositsRequestedWindow} sub={`${m.depositsRequestedAmt.toFixed(2)} CAD`} />
-        <Stat label="Deposits confirmed" value={m.depositsConfirmedWindow} sub={`${m.depositsConfirmedAmt.toFixed(2)} CAD`} />
+        <Stat
+          label="Deposits requested"
+          value={m.depositsRequestedWindow}
+          sub={`${m.depositsRequestedAmt.toFixed(2)} CAD`}
+        />
+        <Stat
+          label="Deposits confirmed"
+          value={m.depositsConfirmedWindow}
+          sub={`${m.depositsConfirmedAmt.toFixed(2)} CAD`}
+        />
         <Stat label="CCT issued" value={Number(m.cctIssuedWindow.toFixed(2))} />
         <Stat label="CCPT converted" value={Number(m.ccptConvertedWindow.toFixed(2))} />
-        <Stat label="Marketplace GMV" value={Number(m.gmvWindow.toFixed(2))} sub={`${m.ordersPaidWindow} paid orders`} />
+        <Stat
+          label="Marketplace GMV"
+          value={Number(m.gmvWindow.toFixed(2))}
+          sub={`${m.ordersPaidWindow} paid orders`}
+        />
       </Section>
 
       <Section title={`Merchants (last ${win}d)`}>
         <Stat label="Total merchants" value={m.merchantsTotal} />
-        <Stat label="Active merchants" value={m.merchantsActiveWindow} sub="received ≥1 paid order" />
+        <Stat
+          label="Active merchants"
+          value={m.merchantsActiveWindow}
+          sub="received ≥1 paid order"
+        />
         <Stat label="Settlements requested" value={m.settlementsRequestedWindow} />
         <Stat label="Settlements paid" value={m.settlementsPaidWindow} />
       </Section>
@@ -285,11 +383,23 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-function Stat({ label, value, sub, highlight }: { label: string; value: number; sub?: string; highlight?: boolean }) {
+function Stat({
+  label,
+  value,
+  sub,
+  highlight,
+}: {
+  label: string;
+  value: number;
+  sub?: string;
+  highlight?: boolean;
+}) {
   return (
     <Card className={`p-4 ${highlight ? "border-amber-300" : ""}`}>
       <div className="text-xs uppercase text-muted-foreground">{label}</div>
-      <div className="mt-1 text-2xl font-bold text-secondary">{typeof value === "number" ? value.toLocaleString() : value}</div>
+      <div className="mt-1 text-2xl font-bold text-secondary">
+        {typeof value === "number" ? value.toLocaleString() : value}
+      </div>
       {sub && <div className="mt-1 text-xs text-muted-foreground">{sub}</div>}
     </Card>
   );
@@ -302,7 +412,9 @@ function Chart({ title, data }: { title: string; data: Bucket[] }) {
     <Card className="p-4">
       <div className="flex items-baseline justify-between">
         <div className="text-xs uppercase text-muted-foreground">{title}</div>
-        <div className="text-xs text-muted-foreground">total {total.toLocaleString(undefined, { maximumFractionDigits: 2 })}</div>
+        <div className="text-xs text-muted-foreground">
+          total {total.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+        </div>
       </div>
       <div className="mt-3 flex h-24 items-end gap-[2px]">
         {data.map((d) => (

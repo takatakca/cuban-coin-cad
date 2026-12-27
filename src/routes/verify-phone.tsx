@@ -78,7 +78,9 @@ function VerifyPhone() {
     <SiteLayout>
       <div className="container mx-auto max-w-md px-4 py-16">
         <h1 className="text-3xl font-bold text-secondary">Verify your phone</h1>
-        <p className="mt-2 text-muted-foreground">A verified phone unlocks higher limits and protects your account.</p>
+        <p className="mt-2 text-muted-foreground">
+          A verified phone unlocks higher limits and protects your account.
+        </p>
 
         <Card className="mt-6 p-6">
           {step === "done" || profile?.phone_verified ? (
@@ -92,8 +94,17 @@ function VerifyPhone() {
                 <span className="font-mono">{profile?.preferred_phone || phone}</span>
               </div>
               <div className="flex gap-2">
-                <Button asChild className="flex-1"><Link to="/dashboard">Back to dashboard</Link></Button>
-                <Button variant="outline" className="flex-1" onClick={() => { setStep("enter"); setCode(""); }}>
+                <Button asChild className="flex-1">
+                  <Link to="/dashboard">Back to dashboard</Link>
+                </Button>
+                <Button
+                  variant="outline"
+                  className="flex-1"
+                  onClick={() => {
+                    setStep("enter");
+                    setCode("");
+                  }}
+                >
                   Change number
                 </Button>
               </div>
@@ -111,7 +122,9 @@ function VerifyPhone() {
                     onChange={(e) => setPhone(e.target.value)}
                   />
                 </div>
-                <p className="mt-1 text-xs text-muted-foreground">Include country code, no spaces.</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Include country code, no spaces.
+                </p>
               </div>
               <Button className="w-full" onClick={send} disabled={busy || phone.length < 8}>
                 {busy ? "Sending..." : "Send code"}
@@ -124,15 +137,23 @@ function VerifyPhone() {
               </div>
               <div>
                 <Label>Verification code</Label>
-                <Input value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} maxLength={10} />
+                <Input
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+                  maxLength={10}
+                />
               </div>
               <div className="flex gap-2">
                 <Button className="flex-1" onClick={verify} disabled={busy || code.length < 4}>
                   {busy ? "Verifying..." : "Verify"}
                 </Button>
-                <Button variant="outline" onClick={() => setStep("enter")}>Change number</Button>
+                <Button variant="outline" onClick={() => setStep("enter")}>
+                  Change number
+                </Button>
               </div>
-              <Button variant="ghost" size="sm" onClick={send} disabled={busy}>Resend code</Button>
+              <Button variant="ghost" size="sm" onClick={send} disabled={busy}>
+                Resend code
+              </Button>
             </div>
           )}
         </Card>

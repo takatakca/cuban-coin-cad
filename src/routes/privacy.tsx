@@ -5,7 +5,10 @@ export const Route = createFileRoute("/privacy")({
   head: () => ({
     meta: [
       { title: "Privacy Policy — Canada Coin Token" },
-      { name: "description", content: "How Canada Coin Token collects, uses, and protects personal information." },
+      {
+        name: "description",
+        content: "How Canada Coin Token collects, uses, and protects personal information.",
+      },
     ],
   }),
   component: () => (
@@ -27,13 +30,24 @@ export const Route = createFileRoute("/privacy")({
       </ul>
 
       <h2>Retention</h2>
-      <p>Financial and compliance records are retained for the periods required by applicable law (typically 5+ years for FINTRAC-aligned records). These records cannot be deleted on request.</p>
+      <p>
+        Financial and compliance records are retained for the periods required by applicable law
+        (typically 5+ years for FINTRAC-aligned records). These records cannot be deleted on
+        request.
+      </p>
 
       <h2>Sharing</h2>
-      <p>We share data with KYC, sanctions, payment, and infrastructure providers strictly to operate the Platform; with regulators and law enforcement as required; and with merchants only as needed to process a specific transaction.</p>
+      <p>
+        We share data with KYC, sanctions, payment, and infrastructure providers strictly to operate
+        the Platform; with regulators and law enforcement as required; and with merchants only as
+        needed to process a specific transaction.
+      </p>
 
       <h2>Your rights</h2>
-      <p>You may request access to or correction of your personal information, subject to legal retention requirements. Contact privacy@canadatoken.ca.</p>
+      <p>
+        You may request access to or correction of your personal information, subject to legal
+        retention requirements. Contact privacy@canadatoken.ca.
+      </p>
     </LegalPage>
   ),
 });

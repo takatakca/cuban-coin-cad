@@ -16,9 +16,16 @@ export const Route = createFileRoute("/activity/$transactionId")({
   head: () => ({
     meta: [
       { title: "Receipt — Canada Coin Token" },
-      { name: "description", content: "A full receipt for this transaction: amount, token, merchant, reference and status." },
+      {
+        name: "description",
+        content:
+          "A full receipt for this transaction: amount, token, merchant, reference and status.",
+      },
       { property: "og:title", content: "Receipt — Canada Coin Token" },
-      { property: "og:description", content: "Full transaction receipt with amount, merchant, reference and status." },
+      {
+        property: "og:description",
+        content: "Full transaction receipt with amount, merchant, reference and status.",
+      },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -47,10 +54,18 @@ function Receipt() {
     setLoadError(false);
     setItem(null);
     fetchActivityItem(user.id, transactionId)
-      .then((result) => { if (!cancelled) setItem(result); })
-      .catch(() => { if (!cancelled) setLoadError(true); })
-      .finally(() => { if (!cancelled) setLoading(false); });
-    return () => { cancelled = true; };
+      .then((result) => {
+        if (!cancelled) setItem(result);
+      })
+      .catch(() => {
+        if (!cancelled) setLoadError(true);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [user?.id, transactionId, retryCount]);
 
   function download() {
@@ -82,7 +97,9 @@ function Receipt() {
           <Skeleton className="h-80 w-full" />
         ) : loadError ? (
           <Card role="alert" className="p-8 text-center">
-            <h1 className="text-lg font-semibold text-foreground">Receipt temporarily unavailable</h1>
+            <h1 className="text-lg font-semibold text-foreground">
+              Receipt temporarily unavailable
+            </h1>
             <p className="mt-2 text-sm text-muted-foreground">
               The transaction service could not be reached. No receipt status has been confirmed.
             </p>
@@ -122,11 +139,15 @@ function Receipt() {
                     <Clock className="h-6 w-6" />
                   )}
                 </span>
-                <h1 className="mt-4 text-lg font-semibold text-foreground">{humanStatus(item.status)}</h1>
+                <h1 className="mt-4 text-lg font-semibold text-foreground">
+                  {humanStatus(item.status)}
+                </h1>
                 <p className="mt-1 text-3xl font-bold tabular-nums text-foreground">
                   {formatToken(item.amount, item.token)}
                 </p>
-                {item.secondary && <p className="mt-1 text-sm text-muted-foreground">{item.secondary}</p>}
+                {item.secondary && (
+                  <p className="mt-1 text-sm text-muted-foreground">{item.secondary}</p>
+                )}
               </div>
 
               <dl className="grid gap-2 px-6 py-6 text-sm">
@@ -135,8 +156,12 @@ function Receipt() {
                 <Row label="Token" value={item.token} />
                 <Row label="Date and time" value={formatDateTime(item.createdAt)} />
                 <Row label="Reference" value={item.reference} mono />
-                {typeof item.raw["method"] === "string" && <Row label="Payment method" value={String(item.raw["method"])} />}
-                {typeof item.raw["order_id"] === "string" && <Row label="Order" value={String(item.raw["order_id"])} mono />}
+                {typeof item.raw["method"] === "string" && (
+                  <Row label="Payment method" value={String(item.raw["method"])} />
+                )}
+                {typeof item.raw["order_id"] === "string" && (
+                  <Row label="Order" value={String(item.raw["order_id"])} mono />
+                )}
                 {typeof item.raw["signature"] === "string" && (
                   <Row label="Blockchain reference" value={String(item.raw["signature"])} mono />
                 )}
@@ -172,7 +197,14 @@ function Row({ label, value, mono }: { label: string; value: string; mono?: bool
   return (
     <div className="flex items-start justify-between gap-4 border-b border-dashed py-2 last:border-0">
       <dt className="text-muted-foreground">{label}</dt>
-      <dd className={cn("break-all text-right font-medium text-foreground", mono && "font-mono text-xs")}>{value}</dd>
+      <dd
+        className={cn(
+          "break-all text-right font-medium text-foreground",
+          mono && "font-mono text-xs",
+        )}
+      >
+        {value}
+      </dd>
     </div>
   );
 }

@@ -13,7 +13,11 @@ export function RequireAuth({ children, role }: { children: ReactNode; role?: Ap
   }, [loading, user, role, hasRole, navigate]);
 
   if (loading || !user) {
-    return <div className="flex min-h-[60vh] items-center justify-center text-muted-foreground">Loading…</div>;
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center text-muted-foreground">
+        Loading…
+      </div>
+    );
   }
   if (role && !hasRole(role)) return null;
   return <>{children}</>;

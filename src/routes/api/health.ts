@@ -10,25 +10,26 @@ import { createFileRoute } from "@tanstack/react-router";
 export const Route = createFileRoute("/api/health")({
   server: {
     handlers: {
-      GET: () => Response.json(
-        {
-          status: "ok",
-          service: "canada-coin-token",
-          release: import.meta.env.VITE_CCT_RELEASE_SHA || "unverified",
-          checks: {
-            http: "ok",
-            financial_database: "not_checked",
-            payment_providers: "not_checked",
+      GET: () =>
+        Response.json(
+          {
+            status: "ok",
+            service: "canada-coin-token",
+            release: import.meta.env.VITE_CCT_RELEASE_SHA || "unverified",
+            checks: {
+              http: "ok",
+              financial_database: "not_checked",
+              payment_providers: "not_checked",
+            },
           },
-        },
-        {
-          status: 200,
-          headers: {
-            "Cache-Control": "no-store, max-age=0",
-            "X-Content-Type-Options": "nosniff",
+          {
+            status: 200,
+            headers: {
+              "Cache-Control": "no-store, max-age=0",
+              "X-Content-Type-Options": "nosniff",
+            },
           },
-        },
-      ),
+        ),
     },
   },
 });

@@ -11,11 +11,17 @@ import { BadgeCheck, MapPin, Search, Store } from "lucide-react";
 import { MARKETPLACE_CATEGORIES, categoryOf } from "@/lib/marketplace-category";
 
 export const Route = createFileRoute("/marketplace")({
-  validateSearch: (s: Record<string, unknown>) => ({ q: typeof s.q === "string" && s.q ? s.q : undefined }),
+  validateSearch: (s: Record<string, unknown>) => ({
+    q: typeof s.q === "string" && s.q ? s.q : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Marketplace — Canada Coin Token" },
-      { name: "description", content: "Spend CCT and CCPT with participating merchants in Canada and Cuba. Browse food, services, travel, retail and experiences." },
+      {
+        name: "description",
+        content:
+          "Spend CCT and CCPT with participating merchants in Canada and Cuba. Browse food, services, travel, retail and experiences.",
+      },
       { property: "og:title", content: "Marketplace — Canada Coin Token" },
       { property: "og:description", content: "Participating merchants that accept CCT and CCPT." },
       { property: "og:type", content: "website" },
@@ -73,9 +79,16 @@ function Marketplace() {
   useEffect(() => {
     if (!user) return;
     (async () => {
-      const { data: w } = await supabase.from("wallets").select("id").eq("user_id", user.id).maybeSingle();
+      const { data: w } = await supabase
+        .from("wallets")
+        .select("id")
+        .eq("user_id", user.id)
+        .maybeSingle();
       if (!w) return;
-      const { data } = await supabase.from("wallet_balances").select("token,balance").eq("wallet_id", w.id);
+      const { data } = await supabase
+        .from("wallet_balances")
+        .select("token,balance")
+        .eq("wallet_id", w.id);
       const next = { CCT: 0, CCPT: 0 };
       (data ?? []).forEach((b) => {
         if (b.token === "CCT") next.CCT = Number(b.balance);
@@ -105,7 +118,9 @@ function Marketplace() {
       <div className="mx-auto max-w-6xl px-0 py-0">
         <header className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
           <div className="min-w-0">
-            <h2 className="font-display text-3xl leading-tight tracking-tight text-foreground sm:text-4xl">Marketplace</h2>
+            <h2 className="font-display text-3xl leading-tight tracking-tight text-foreground sm:text-4xl">
+              Marketplace
+            </h2>
             <p className="mt-1 text-sm text-muted-foreground">
               Spend CCT and CCPT with participating merchants.
             </p>

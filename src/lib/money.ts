@@ -30,9 +30,13 @@ export function greeting(date = new Date()) {
 }
 
 /** Convert raw backend errors into human, non-technical copy. */
-const TECHNICAL = /(postgres|supabase|rpc|sql|jwt|pgrst|violates|constraint|relation|column|policy|permission denied|duplicate key|stack)/i;
+const TECHNICAL =
+  /(postgres|supabase|rpc|sql|jwt|pgrst|violates|constraint|relation|column|policy|permission denied|duplicate key|stack)/i;
 
-export function humanError(error: unknown, fallback = "Something went wrong. Nothing has changed on your account."): string {
+export function humanError(
+  error: unknown,
+  fallback = "Something went wrong. Nothing has changed on your account.",
+): string {
   const raw = typeof error === "string" ? error : ((error as { message?: string })?.message ?? "");
   if (!raw) return fallback;
   if (TECHNICAL.test(raw) || raw.length > 160) return fallback;

@@ -12,8 +12,14 @@ export interface ActivityDateRange {
 function localDayStart(value: string): Date {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new Error("Invalid activity date");
   const day = new Date(`${value}T00:00:00`);
-  if (Number.isNaN(day.getTime()) ||
-      [day.getFullYear(), String(day.getMonth() + 1).padStart(2, "0"), String(day.getDate()).padStart(2, "0")].join("-") !== value) {
+  if (
+    Number.isNaN(day.getTime()) ||
+    [
+      day.getFullYear(),
+      String(day.getMonth() + 1).padStart(2, "0"),
+      String(day.getDate()).padStart(2, "0"),
+    ].join("-") !== value
+  ) {
     throw new Error("Invalid activity date");
   }
   return day;
@@ -30,7 +36,6 @@ export function activityBounds(range: ActivityDateRange): { from?: string; until
   if (from && until && from >= until) throw new Error("Start date is after end date");
   return { from, until };
 }
-
 
 export interface ActivityItem {
   id: string;
@@ -85,12 +90,17 @@ export async function fetchActivity(
   exact?: { kind: ActivityItem["kind"]; id: string },
 ): Promise<ActivityItem[]> {
   const { from, until } = activityBounds(range);
-  const dateFilter = <T extends {
-    gte(column: string, value: string): T;
-    lt(column: string, value: string): T;
-    eq(column: string, value: string): T;
-    limit(count: number): T;
-  }>(query: T, kind: ActivityItem["kind"]): T => {
+  const dateFilter = <
+    T extends {
+      gte(column: string, value: string): T;
+      lt(column: string, value: string): T;
+      eq(column: string, value: string): T;
+      limit(count: number): T;
+    },
+  >(
+    query: T,
+    kind: ActivityItem["kind"],
+  ): T => {
     if (exact) {
       // Receipt detail pages must find the exact owned record even if it
       // falls outside the latest 50 entries, without fetching other types.
@@ -103,36 +113,55 @@ export async function fetchActivity(
   };
 
   const [deposits, conversions, orders, refunds, solana] = await Promise.all([
-    dateFilter(supabase
-      .from("fiat_deposits")
-      .select("id,status,fiat_amount,fiat_currency,token,token_amount,method,reference_code,created_at,confirmed_at")
-      .eq("user_id", userId)
-      .order("created_at", { ascending: false })
-      .limit(50), "deposit"),
-    dateFilter(supabase
-      .from("token_conversions")
-      .select("id,status,from_token,to_token,from_amount,to_amount,conversion_rate,created_at,completed_at")
-      .eq("user_id", userId)
-      .order("created_at", { ascending: false })
-      .limit(50), "conversion"),
-    dateFilter(supabase
-      .from("orders")
-      .select("id,status,total_cct,created_at,merchant_id,merchants(business_name,country)")
-      .eq("customer_user_id", userId)
-      .order("created_at", { ascending: false })
-      .limit(50), "order"),
-    dateFilter(supabase
-      .from("refunds")
-      .select("id,status,amount,token_symbol,created_at,completed_at,order_id,reason")
-      .eq("user_id", userId)
-      .order("created_at", { ascending: false })
-      .limit(50), "refund"),
-    dateFilter(supabase
-      .from("solana_payment_requests")
-      .select("id,status,amount,token_symbol,created_at,confirmed_at,signature,order_id,network")
-      .eq("user_id", userId)
-      .order("created_at", { ascending: false })
-      .limit(50), "solana"),
+    dateFilter(
+      supabase
+        .from("fiat_deposits")
+        .select(
+          "id,status,fiat_amount,fiat_currency,token,token_amount,method,reference_code,created_at,confirmed_at",
+        )
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false })
+        .limit(50),
+      "deposit",
+    ),
+    dateFilter(
+      supabase
+        .from("token_conversions")
+        .select(
+          "id,status,from_token,to_token,from_amount,to_amount,conversion_rate,created_at,completed_at",
+        )
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false })
+        .limit(50),
+      "conversion",
+    ),
+    dateFilter(
+      supabase
+        .from("orders")
+        .select("id,status,total_cct,created_at,merchant_id,merchants(business_name,country)")
+        .eq("customer_user_id", userId)
+        .order("created_at", { ascending: false })
+        .limit(50),
+      "order",
+    ),
+    dateFilter(
+      supabase
+        .from("refunds")
+        .select("id,status,amount,token_symbol,created_at,completed_at,order_id,reason")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false })
+        .limit(50),
+      "refund",
+    ),
+    dateFilter(
+      supabase
+        .from("solana_payment_requests")
+        .select("id,status,amount,token_symbol,created_at,confirmed_at,signature,order_id,network")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false })
+        .limit(50),
+      "solana",
+    ),
   ]);
 
   // A database outage must never masquerade as an empty financial ledger.
@@ -178,7 +207,8 @@ export async function fetchActivity(
   }
 
   for (const o of orders.data ?? []) {
-    const merchant = (o as { merchants?: { business_name?: string } }).merchants?.business_name ?? "Merchant";
+    const merchant =
+      (o as { merchants?: { business_name?: string } }).merchants?.business_name ?? "Merchant";
     items.push({
       id: `order_${o.id}`,
       kind: "order",
@@ -192,7 +222,8 @@ export async function fetchActivity(
       amount: Number(o.total_cct),
       // The orders table has no token column; checkout enforces CCT for
       // Canadian merchants and CCPT for authorized Cuban merchants.
-      token: (o as { merchants?: { country?: string } }).merchants?.country === "CU" ? "CCPT" : "CCT",
+      token:
+        (o as { merchants?: { country?: string } }).merchants?.country === "CU" ? "CCPT" : "CCT",
       reference: o.id,
       raw: o as Record<string, unknown>,
     });
@@ -235,8 +266,14 @@ export async function fetchActivity(
   return items.sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt));
 }
 
-export async function fetchActivityItem(userId: string, compositeId: string): Promise<ActivityItem | null> {
-  const match = /^(deposit|conversion|order|refund|solana)_([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.exec(compositeId);
+export async function fetchActivityItem(
+  userId: string,
+  compositeId: string,
+): Promise<ActivityItem | null> {
+  const match =
+    /^(deposit|conversion|order|refund|solana)_([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.exec(
+      compositeId,
+    );
   if (!match) return null;
   const [, kind, id] = match;
   const matches = await fetchActivity(userId, {}, { kind: kind as ActivityItem["kind"], id });

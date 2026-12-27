@@ -47,7 +47,9 @@ export function ActivityRow({ item }: { item: ActivityItem }) {
           {item.direction === "in" ? "+" : item.direction === "out" ? "−" : ""}
           {formatToken(item.amount, item.token)}
         </span>
-        {item.secondary && <span className="block text-[11px] text-muted-foreground">{item.secondary}</span>}
+        {item.secondary && (
+          <span className="block text-[11px] text-muted-foreground">{item.secondary}</span>
+        )}
         <span
           className={cn(
             "mt-0.5 inline-block text-[10px] font-semibold uppercase tracking-wide",

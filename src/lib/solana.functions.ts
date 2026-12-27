@@ -63,8 +63,12 @@ export const verifyWalletSignature = createServerFn({ method: "POST" })
     const ok = nacl.sign.detached.verify(new TextEncoder().encode(data.message), sig, pub);
     if (!ok) {
       await supabaseAdmin.rpc("record_fraud_event" as any, {
-        p_user_id: userId, p_event_type: "wallet_signature_invalid", p_severity: "medium",
-        p_ip: null, p_ua: null, p_metadata: { address: data.address },
+        p_user_id: userId,
+        p_event_type: "wallet_signature_invalid",
+        p_severity: "medium",
+        p_ip: null,
+        p_ua: null,
+        p_metadata: { address: data.address },
       });
       throw new Error("Signature verification failed.");
     }
@@ -72,7 +76,9 @@ export const verifyWalletSignature = createServerFn({ method: "POST" })
     // A fresh challenge issued between read and write must invalidate
     // the old signature rather than accidentally verify the new nonce.
     const { error: vErr } = await supabaseAdmin.rpc("mark_solana_wallet_verified" as any, {
-      p_user_id: userId, p_address: data.address, p_nonce: nonce,
+      p_user_id: userId,
+      p_address: data.address,
+      p_nonce: nonce,
     });
     if (vErr) throw new Error(vErr.message);
     return { ok: true, network: NETWORK() };
@@ -95,7 +101,11 @@ export const adminLogSolanaSync = createServerFn({ method: "POST" })
     }
     // verify admin
     const { data: isAdmin } = await supabaseAdmin
-      .from("user_roles").select("role").eq("user_id", userId).eq("role", "admin").maybeSingle();
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userId)
+      .eq("role", "admin")
+      .maybeSingle();
     if (!isAdmin) throw new Error("Forbidden");
     // This is only an internal *pending request*. No network transaction
     // was submitted or verified, so never invent a signature/explorer link.
@@ -113,8 +123,11 @@ export const adminLogSolanaSync = createServerFn({ method: "POST" })
     });
     if (error) throw new Error(error.message);
     await supabaseAdmin.from("admin_audit_logs").insert({
-      admin_user_id: userId, action: "solana_sync", target_table: "solana_transactions",
-      target_id: id as any, details: { token: data.token, amount: data.amount, to: data.toAddress },
+      admin_user_id: userId,
+      action: "solana_sync",
+      target_table: "solana_transactions",
+      target_id: id as any,
+      details: { token: data.token, amount: data.amount, to: data.toAddress },
     });
     return { id, status: "pending" as const };
   });

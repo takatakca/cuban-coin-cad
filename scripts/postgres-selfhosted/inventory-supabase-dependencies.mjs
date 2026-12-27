@@ -44,8 +44,14 @@ for (const path of sourceFiles) {
 const sql = migrationFiles.map((p) => readFileSync(p, "utf8")).join("\n");
 const sqlFunctions = new Set();
 const sqlRelations = new Set();
-for (const match of sql.matchAll(/CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+(?:public\.)?([A-Za-z0-9_]+)/gi)) sqlFunctions.add(match[1]);
-for (const match of sql.matchAll(/CREATE\s+(?:TABLE|VIEW|MATERIALIZED\s+VIEW)\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:public\.)?([A-Za-z0-9_]+)/gi)) sqlRelations.add(match[1]);
+for (const match of sql.matchAll(
+  /CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+(?:public\.)?([A-Za-z0-9_]+)/gi,
+))
+  sqlFunctions.add(match[1]);
+for (const match of sql.matchAll(
+  /CREATE\s+(?:TABLE|VIEW|MATERIALIZED\s+VIEW)\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:public\.)?([A-Za-z0-9_]+)/gi,
+))
+  sqlRelations.add(match[1]);
 
 const missingRpcs = [...rpcNames].filter((name) => !sqlFunctions.has(name)).sort();
 const missingRelations = [...tableNames].filter((name) => !sqlRelations.has(name)).sort();
@@ -67,8 +73,12 @@ section("RPCs not defined in committed migrations", missingRpcs);
 section("relations not defined in committed migrations", missingRelations);
 
 if (missingRpcs.length) {
-  console.error("Inventory warning: application RPC names are not defined in committed migrations.");
+  console.error(
+    "Inventory warning: application RPC names are not defined in committed migrations.",
+  );
 }
 if (storageFiles.size) {
-  console.error("Inventory notice: Supabase Storage usage exists and requires an explicit B-01 migration mapping.");
+  console.error(
+    "Inventory notice: Supabase Storage usage exists and requires an explicit B-01 migration mapping.",
+  );
 }

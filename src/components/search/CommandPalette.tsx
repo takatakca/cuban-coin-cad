@@ -54,7 +54,13 @@ export function useCommandPalette() {
   return { open, setOpen };
 }
 
-export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
+export function CommandPalette({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+}) {
   const navigate = useNavigate();
   const [q, setQ] = useState("");
   const [merchants, setMerchants] = useState<MerchantHit[]>([]);
@@ -88,7 +94,10 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
   const destinations = useMemo(() => {
     const term = q.trim().toLowerCase();
     if (!term) return DESTINATIONS.slice(0, 6);
-    return DESTINATIONS.filter((d) => (d.label + " " + d.hint).toLowerCase().includes(term)).slice(0, 6);
+    return DESTINATIONS.filter((d) => (d.label + " " + d.hint).toLowerCase().includes(term)).slice(
+      0,
+      6,
+    );
   }, [q]);
 
   function go(fn: () => void) {
@@ -123,10 +132,15 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
                   key={m.id}
                   icon={Store}
                   label={m.business_name}
-                  hint={[m.city, m.country === "CU" ? "Cuba" : m.country === "CA" ? "Canada" : m.country]
+                  hint={[
+                    m.city,
+                    m.country === "CU" ? "Cuba" : m.country === "CA" ? "Canada" : m.country,
+                  ]
                     .filter(Boolean)
                     .join(", ")}
-                  onSelect={() => go(() => navigate({ to: "/m/$merchantId", params: { merchantId: m.id } }))}
+                  onSelect={() =>
+                    go(() => navigate({ to: "/m/$merchantId", params: { merchantId: m.id } }))
+                  }
                 />
               ))}
             </Group>

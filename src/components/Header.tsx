@@ -50,7 +50,11 @@ export function Header() {
       )}
     >
       <div className="container mx-auto grid min-h-20 grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 lg:grid-cols-[auto_minmax(0,1fr)_auto]">
-        <Link to="/" className="flex min-w-0 items-center gap-3" aria-label="Canada Coin Token home">
+        <Link
+          to="/"
+          className="flex min-w-0 items-center gap-3"
+          aria-label="Canada Coin Token home"
+        >
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] bg-primary text-primary-foreground shadow-sm">
             <Coins className="h-[18px] w-[18px]" />
           </span>
@@ -94,11 +98,22 @@ export function Header() {
             </Button>
           ) : (
             <>
-              <Button variant="ghost" size="sm" className="hidden text-secondary-foreground hover:bg-secondary-foreground/10 hover:text-secondary-foreground sm:inline-flex" asChild>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="hidden text-secondary-foreground hover:bg-secondary-foreground/10 hover:text-secondary-foreground sm:inline-flex"
+                asChild
+              >
                 <Link to="/login">Log in</Link>
               </Button>
-              <Button size="sm" className="hidden rounded-full bg-secondary-foreground px-4 text-navy hover:bg-secondary-foreground/90 sm:inline-flex" asChild>
-                <Link to="/signup"><UserRound className="h-3.5 w-3.5" /> Create account</Link>
+              <Button
+                size="sm"
+                className="hidden rounded-full bg-secondary-foreground px-4 text-navy hover:bg-secondary-foreground/90 sm:inline-flex"
+                asChild
+              >
+                <Link to="/signup">
+                  <UserRound className="h-3.5 w-3.5" /> Create account
+                </Link>
               </Button>
             </>
           )}

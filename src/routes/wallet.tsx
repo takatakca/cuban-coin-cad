@@ -26,7 +26,10 @@ export const Route = createFileRoute("/wallet")({
   head: () => ({
     meta: [
       { title: "Wallet — Canada Coin Token" },
-      { name: "description", content: "Your CCT and CCPT balances, wallet connections and money actions in one place." },
+      {
+        name: "description",
+        content: "Your CCT and CCPT balances, wallet connections and money actions in one place.",
+      },
       { property: "og:title", content: "Wallet — Canada Coin Token" },
       { property: "og:description", content: "Balances, networks and wallet connections." },
       { name: "robots", content: "noindex" },
@@ -49,7 +52,10 @@ interface PhantomProvider {
 }
 
 function getProvider(): PhantomProvider | undefined {
-  const w = window as unknown as { phantom?: { solana?: PhantomProvider }; solana?: PhantomProvider };
+  const w = window as unknown as {
+    phantom?: { solana?: PhantomProvider };
+    solana?: PhantomProvider;
+  };
   return w.phantom?.solana ?? w.solana;
 }
 
@@ -66,7 +72,11 @@ function WalletPage() {
 
   async function load() {
     if (!user) return;
-    const { data: w } = await supabase.from("wallets").select("id").eq("user_id", user.id).maybeSingle();
+    const { data: w } = await supabase
+      .from("wallets")
+      .select("id")
+      .eq("user_id", user.id)
+      .maybeSingle();
     const [linkRes, balRes] = await Promise.all([
       supabase
         .from("solana_wallet_links" as never)
@@ -107,18 +117,27 @@ function WalletPage() {
       const addr = resp.publicKey.toString();
       setAddress(addr);
       await supabase.from("solana_wallet_links" as never).upsert(
-        { user_id: user!.id, wallet_address: addr, wallet_type: "phantom", verified: false } as never,
+        {
+          user_id: user!.id,
+          wallet_address: addr,
+          wallet_type: "phantom",
+          verified: false,
+        } as never,
         { onConflict: "user_id,wallet_address" },
       );
       setStep("signing");
 
       const { message } = await requestNonceFn({ data: { address: addr } });
       const signed = await provider.signMessage(new TextEncoder().encode(message), "utf8");
-      await verifyFn({ data: { address: addr, signature: bs58.encode(signed.signature), message } });
+      await verifyFn({
+        data: { address: addr, signature: bs58.encode(signed.signature), message },
+      });
       setStep("linked");
       await load();
     } catch (e) {
-      toast.error(humanError(e, "We couldn't link that wallet. Nothing has changed on your account."));
+      toast.error(
+        humanError(e, "We couldn't link that wallet. Nothing has changed on your account."),
+      );
     } finally {
       setBusy(false);
     }
@@ -154,7 +173,12 @@ function WalletPage() {
               <QrCode className="mr-1.5 h-4 w-4" /> Pay
             </Link>
           </Button>
-          <Button size="sm" variant="outline" className="rounded-full" onClick={() => setOpen(true)}>
+          <Button
+            size="sm"
+            variant="outline"
+            className="rounded-full"
+            onClick={() => setOpen(true)}
+          >
             <ArrowUpRight className="mr-1.5 h-4 w-4" /> Receive
           </Button>
         </div>
@@ -185,7 +209,9 @@ function WalletPage() {
             <div className="min-w-0">
               <div className="font-semibold text-foreground">Phantom</div>
               <div className="cc-num truncate text-xs text-muted-foreground">
-                {address ? `${address.slice(0, 6)}…${address.slice(-6)} · Devnet` : "Not connected · optional"}
+                {address
+                  ? `${address.slice(0, 6)}…${address.slice(-6)} · Devnet`
+                  : "Not connected · optional"}
               </div>
               {address && (
                 <span
@@ -193,7 +219,11 @@ function WalletPage() {
                     verified ? "text-success" : "text-warning"
                   }`}
                 >
-                  {verified ? <ShieldCheck className="h-3 w-3" /> : <ShieldAlert className="h-3 w-3" />}
+                  {verified ? (
+                    <ShieldCheck className="h-3 w-3" />
+                  ) : (
+                    <ShieldAlert className="h-3 w-3" />
+                  )}
                   {verified ? "Ownership verified" : "Signature pending"}
                 </span>
               )}
@@ -223,8 +253,8 @@ function WalletPage() {
           </div>
         </div>
         <p className="mt-4 rounded-xl bg-warning-soft px-3 py-2.5 text-[12px] leading-snug text-foreground">
-          Canada Coin Token will never ask for your recovery phrase or private key. Wallet connection is optional and is
-          only used to verify ownership on Solana devnet.
+          Canada Coin Token will never ask for your recovery phrase or private key. Wallet
+          connection is optional and is only used to verify ownership on Solana devnet.
         </p>
       </section>
 
@@ -248,7 +278,9 @@ function AssetRow({ name, symbol, amount }: { name: string; symbol: string; amou
         <div className="truncate text-sm font-semibold text-foreground">{name}</div>
         <div className="cc-label">{symbol}</div>
       </div>
-      <div className="cc-num text-right text-sm font-bold text-foreground">{formatToken(amount)}</div>
+      <div className="cc-num text-right text-sm font-bold text-foreground">
+        {formatToken(amount)}
+      </div>
       <div className="cc-num hidden text-right text-sm text-muted-foreground sm:block">
         C${(amount * CAD_PER_CCT).toLocaleString("en-CA", { maximumFractionDigits: 2 })}
       </div>

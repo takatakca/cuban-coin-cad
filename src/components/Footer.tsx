@@ -43,31 +43,40 @@ export function Footer() {
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">
                 <Coins className="h-[18px] w-[18px]" />
               </span>
-              <span className="truncate text-base font-extrabold tracking-tight">Canada Coin Token</span>
+              <span className="truncate text-base font-extrabold tracking-tight">
+                Canada Coin Token
+              </span>
             </div>
             <p className="mt-4 max-w-sm text-sm leading-relaxed opacity-70">
-              A compliance-first Canada–Cuba merchant payment corridor built on closed-loop utility tokens. Value moves
-              to real businesses — never to a trading desk.
+              A compliance-first Canada–Cuba merchant payment corridor built on closed-loop utility
+              tokens. Value moves to real businesses — never to a trading desk.
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
-              {["KYC required", "FINTRAC-aligned", "Sanctions screening", "Devnet pilot"].map((t) => (
-                <span
-                  key={t}
-                  className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider opacity-80"
-                >
-                  {t}
-                </span>
-              ))}
+              {["KYC required", "FINTRAC-aligned", "Sanctions screening", "Devnet pilot"].map(
+                (t) => (
+                  <span
+                    key={t}
+                    className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider opacity-80"
+                  >
+                    {t}
+                  </span>
+                ),
+              )}
             </div>
           </div>
 
           {COLUMNS.map((col) => (
             <div key={col.heading} className="min-w-0">
-              <h4 className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary">{col.heading}</h4>
+              <h4 className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary">
+                {col.heading}
+              </h4>
               <ul className="mt-4 space-y-2.5 text-sm">
                 {col.links.map((l) => (
                   <li key={l.to}>
-                    <Link to={l.to} className="opacity-75 transition-opacity hover:opacity-100 hover:underline underline-offset-4">
+                    <Link
+                      to={l.to}
+                      className="opacity-75 transition-opacity hover:opacity-100 hover:underline underline-offset-4"
+                    >
                       {l.label}
                     </Link>
                   </li>
@@ -79,8 +88,9 @@ export function Footer() {
 
         <div className="mt-12 grid gap-3 border-t border-white/10 pt-6 text-xs leading-relaxed opacity-60 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
           <p className="min-w-0">
-            CCT and CCPT are closed-loop merchant utility credits — not investments, securities, or guaranteed-value
-            instruments. No Canada cash-out. Solana features operate on devnet only during the pilot.
+            CCT and CCPT are closed-loop merchant utility credits — not investments, securities, or
+            guaranteed-value instruments. No Canada cash-out. Solana features operate on devnet only
+            during the pilot.
           </p>
           <p className="shrink-0">© {new Date().getFullYear()} Canada Coin Token</p>
         </div>

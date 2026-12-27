@@ -29,7 +29,10 @@ export function ConnectWalletModal({
   useEffect(() => {
     if (!open) return;
     setScanning(true);
-    const w = window as unknown as { phantom?: { solana?: { isPhantom?: boolean } }; solana?: { isPhantom?: boolean } };
+    const w = window as unknown as {
+      phantom?: { solana?: { isPhantom?: boolean } };
+      solana?: { isPhantom?: boolean };
+    };
     const found = !!(w.phantom?.solana?.isPhantom || w.solana?.isPhantom);
     const t = setTimeout(() => {
       setDetected(found);
@@ -42,7 +45,9 @@ export function ConnectWalletModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[440px]">
         <DialogHeader>
-          <DialogTitle className="text-[13px] font-bold uppercase tracking-[0.14em]">Connect a wallet</DialogTitle>
+          <DialogTitle className="text-[13px] font-bold uppercase tracking-[0.14em]">
+            Connect a wallet
+          </DialogTitle>
         </DialogHeader>
 
         {step === "linked" ? (
@@ -98,8 +103,8 @@ export function ConnectWalletModal({
               />
             ) : (
               <p className="text-sm text-muted-foreground">
-                Link your Phantom wallet to verify ownership and use supported Solana pilot features. Connecting is
-                optional — your account works fully without it.
+                Link your Phantom wallet to verify ownership and use supported Solana pilot
+                features. Connecting is optional — your account works fully without it.
               </p>
             )}
 
