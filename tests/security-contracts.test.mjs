@@ -82,11 +82,11 @@ test("transaction UI relies on authoritative server quotes and refuses unverifie
   assert.match(transfer, /Date\.parse\(nextQuote\.expires_at\) <= Date\.now\(\)/);
   assert.match(transfer, /p_amount: nextQuote\.debit_amount/);
   assert.match(transfer, /p_token: nextQuote\.debit_token/);
-  assert.doesNotMatch(transfer, /supabase\.rpc\("convert_cct_to_ccpt"/);
-  assert.doesNotMatch(transfer, /supabase\.rpc\("purchase_product"/);
+  assert.doesNotMatch(transfer, /supabase\s*\.rpc\(\s*"convert_cct_to_ccpt"/);
+  assert.doesNotMatch(transfer, /supabase\s*\.rpc\(\s*"purchase_product"/);
   assert.match(transfer, /risk\.decision !== "allow"/);
   assert.match(review, /quoteExpired/);
-  assert.match(review, /const blocked = risk\?\.decision !== "allow"/);
+  assert.match(review, /const blocked =\s+risk\?\.decision !== "allow"/);
 });
 
 test("conversion requires KYC and serializes same idempotency key", () => {
@@ -260,7 +260,7 @@ test("Solana devnet payment cannot be forged or confirmed from an arbitrary sign
   assert.doesNotMatch(solana, /devnet-sim-/);
   assert.match(solana, /p_status: "pending"/);
   assert.match(solana, /p_signature: null/);
-  assert.doesNotMatch(ui, /confirmPayment\(p\.id\)/);
+  assert.doesNotMatch(ui, /confirmPayment\(\s*p\.id\s*,?\s*\)/);
   assert.match(sql, /CREATE OR REPLACE FUNCTION public\.admin_mark_solana_payment/);
   assert.match(sql, /v_request\.status <> 'pending'/);
   assert.match(sql, /p_status NOT IN \('failed','expired'\)/);
@@ -355,8 +355,8 @@ test("unverified external merchant payout can never be marked paid from API", ()
   const preflight = read("scripts/finance-release-preflight.sql");
   assert.match(sql, /REVOKE ALL ON FUNCTION public\.admin_mark_settlement_paid\(uuid,text,text\)/);
   assert.match(sql, /FROM PUBLIC, anon, authenticated, service_role/);
-  assert.doesNotMatch(panel, /sb\.rpc\("admin_mark_settlement_paid"/);
-  assert.doesNotMatch(panel, /onClick=\{markPaid\}/);
+  assert.doesNotMatch(panel, /sb\s*\.rpc\(\s*"admin_mark_settlement_paid"/);
+  assert.doesNotMatch(panel, /onClick=\{\s*markPaid\s*\}/);
   assert.match(panel, /External payout recording is disabled/);
   assert.match(preflight, /has_function_privilege\('authenticated',v_mark_paid,'EXECUTE'\)/);
   assert.match(preflight, /has_function_privilege\('service_role',v_mark_paid,'EXECUTE'\)/);
@@ -375,9 +375,9 @@ test("manual deposit cannot mint credits; safe review/rejection remains function
   assert.match(sql, /Unverified deposit confirmation is disabled/);
   assert.match(sql, /IF p_status IS NOT NULL THEN[\s\S]*?INSERT INTO public\.notifications/);
   assert.match(sql, /THEN 'rejected'::public\.deposit_status ELSE status END/);
-  assert.doesNotMatch(ui, /\.rpc\("confirm_deposit"/);
-  assert.doesNotMatch(ui, /onClick=\{\(\) => confirmDep\(/);
-  assert.doesNotMatch(ui, /from\("fiat_deposits"\)\.update\(\{ status: "rejected"/);
+  assert.doesNotMatch(ui, /\.rpc\(\s*"confirm_deposit"/);
+  assert.doesNotMatch(ui, /onClick=\{\s*\(\)\s*=>\s*\{?\s*confirmDep\(/);
+  assert.doesNotMatch(ui, /from\(\s*"fiat_deposits"\s*\)\s*\.update\(\s*\{\s*status:\s*"rejected"/);
   assert.match(ui, /Manual deposit confirmation is disabled/);
   assert.match(gate, /has_function_privilege\('service_role',v_confirm_deposit,'EXECUTE'\)/);
 });
@@ -390,8 +390,8 @@ test("unverified admin webhook/deposit matching cannot claim a processed event",
   const gate = read("scripts/finance-release-preflight.sql");
   assert.match(sql, /REVOKE ALL ON FUNCTION public\.admin_match_webhook_event\(uuid,uuid\)/);
   assert.match(sql, /FROM PUBLIC, anon, authenticated, service_role/);
-  assert.doesNotMatch(ui, /\.rpc\("admin_match_webhook_event"/);
-  assert.doesNotMatch(ui, /onClick=\{\(\) => matchEvent\(/);
+  assert.doesNotMatch(ui, /\.rpc\(\s*"admin_match_webhook_event"/);
+  assert.doesNotMatch(ui, /onClick=\{\s*\(\)\s*=>\s*\{?\s*matchEvent\(/);
   assert.match(ui, /Needs verified provider evidence/);
   assert.match(gate, /has_function_privilege\('authenticated',v_match_event,'EXECUTE'\)/);
   assert.match(gate, /has_function_privilege\('service_role',v_match_event,'EXECUTE'\)/);
@@ -490,7 +490,7 @@ test("merchant fulfillment policies are public only after approval and editable 
   );
   assert.match(sql, /fulfillment_modes <@ ARRAY\['pickup','delivery','onsite','digital'\]/);
   assert.match(owner, /merchant_fulfillment_profiles"\)\.upsert/);
-  assert.match(owner, /fulfillmentModes\.split/);
+  assert.match(owner, /fulfillmentModes\s*\.split/);
   assert.match(storefront, /merchant_fulfillment_profiles/);
   assert.match(storefront, /Minimum order/);
   assert.match(storefront, /Delivery fee/);
@@ -505,15 +505,18 @@ test("unquoted transfer reviews fail closed without invented transaction terms",
   assert.ok(review.includes("disabled={busy || blocked || !risk}"));
   assert.ok(transfer.includes('"Server quote pending"'));
   assert.ok(transfer.includes('"Not confirmed"'));
+  // Prettier wraps JSX text: compare it with runs of whitespace collapsed.
   assert.ok(
-    transfer.includes(
-      "The debit token, amount, fees and recipient binding are confirmed only by the server quote at review.",
-    ),
+    transfer
+      .replace(/\s+/g, " ")
+      .includes(
+        "The debit token, amount, fees and recipient binding are confirmed only by the server quote at review.",
+      ),
   );
-  assert.ok(!transfer.includes(">None</dd>"));
+  assert.ok(!/>\s*None\s*<\/dd>/.test(transfer));
   assert.ok(!transfer.includes("paymentToken"));
   assert.ok(legacy.includes("<Button disabled"));
-  assert.ok(!legacy.includes("supabase.rpc"));
+  assert.ok(!/supabase\s*\.rpc/.test(legacy));
 });
 
 test("transaction quotes are server-authored, single-use and close legacy money RPCs", () => {
@@ -587,13 +590,16 @@ test("admin CSV exports require a durable audit record before download", () => {
   assert.match(metrics, /p_date_to: new Date\(\)\.toISOString\(\)/);
   assert.match(metrics, /p_file_name: fileName/);
   assert.match(metrics, /if \(auditError\)[\s\S]*?No file was downloaded/);
-  assert.doesNotMatch(metrics, /\.then\(\(\) => \{\}, \(\) => \{\}\)/);
+  assert.doesNotMatch(metrics, /\.then\(\s*\(\)\s*=>\s*\{\s*\},\s*\(\)\s*=>\s*\{\s*\},?\s*\)/);
 });
 
 test("payment webhook errors do not log external event identifiers", () => {
   const route = read("src/routes/api/webhooks/payments.$provider.ts");
-  assert.match(route, /Verified event ingestion failed", \{ provider, code: error\.code \}/);
-  assert.doesNotMatch(route, /Verified event ingestion failed", \{ provider, eventId/);
+  assert.match(
+    route,
+    /Verified event ingestion failed", \{\s+provider,\s+code: error\.code,?\s+\}/,
+  );
+  assert.doesNotMatch(route, /Verified event ingestion failed",\s*\{\s*provider,\s*eventId/);
 });
 test("order fulfillment timeline is owner-only, forward-only, append-only and never touches money", () => {
   const sql = read("supabase/migrations/20261209090000_order_fulfillment_timeline.sql");
@@ -663,7 +669,7 @@ test("KYC and dispute guards run as the caller and browsers cannot write those t
   ]) {
     assert.doesNotMatch(
       read(f),
-      /from\("(kyc_cases|disputes)"\)[^;]*\.(insert|update|upsert|delete)\(/,
+      /from\(\s*"(kyc_cases|disputes)",?\s*\)[^;]*\.(insert|update|upsert|delete)\(/,
     );
   }
 });

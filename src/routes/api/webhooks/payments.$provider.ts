@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import type { Json } from "@/integrations/supabase/types";
 import { isValidWebhookTimestamp, verifyCanonicalPaymentSignature } from "@/lib/payment-signature";
 
 /**
@@ -125,11 +126,13 @@ export const Route = createFileRoute("/api/webhooks/payments/$provider")({
           p_provider: provider,
           p_event_type: "payment.confirmed",
           p_external_event_id: eventId,
-          p_external_payment_id: typeof paymentId === "string" ? paymentId : null,
-          p_payload: payload,
+          p_external_payment_id: (typeof paymentId === "string" ? paymentId : null) as string,
+          p_payload: payload as Json,
           p_reference: reference,
           p_amount: amount,
-          p_sender_email: typeof payload.sender_email === "string" ? payload.sender_email : null,
+          p_sender_email: (typeof payload.sender_email === "string"
+            ? payload.sender_email
+            : null) as string,
         });
 
         if (error) {
