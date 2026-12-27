@@ -5,7 +5,13 @@ import { STAGE_LABEL, type FulfillmentEvent } from "@/lib/order-fulfillment";
 
 // Customer-facing delivery timeline. Hidden when the order has no recorded
 // stage, or when the backing table is not yet deployed (migration pending).
-export function OrderFulfillmentTimeline({ orderId, orderStatus }: { orderId: string; orderStatus: string }) {
+export function OrderFulfillmentTimeline({
+  orderId,
+  orderStatus,
+}: {
+  orderId: string;
+  orderStatus: string;
+}) {
   const [events, setEvents] = useState<FulfillmentEvent[] | null>(null);
 
   useEffect(() => {
@@ -30,7 +36,8 @@ export function OrderFulfillmentTimeline({ orderId, orderStatus }: { orderId: st
       <Card className="mt-6 p-5">
         <h2 className="font-semibold text-secondary">Delivery</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          Paid. Waiting for the merchant to accept the order. You will get a notification at each step.
+          Paid. Waiting for the merchant to accept the order. You will get a notification at each
+          step.
         </p>
       </Card>
     );
@@ -45,11 +52,17 @@ export function OrderFulfillmentTimeline({ orderId, orderStatus }: { orderId: st
             <span
               aria-hidden
               className={`absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full ${
-                e.stage === "delivered" ? "bg-green-600" : e.stage === "delivery_failed" ? "bg-amber-500" : "bg-primary"
+                e.stage === "delivered"
+                  ? "bg-green-600"
+                  : e.stage === "delivery_failed"
+                    ? "bg-amber-500"
+                    : "bg-primary"
               }`}
             />
             <div className="font-medium">{STAGE_LABEL[e.stage] ?? e.stage}</div>
-            <div className="text-xs text-muted-foreground">{new Date(e.created_at).toLocaleString()}</div>
+            <div className="text-xs text-muted-foreground">
+              {new Date(e.created_at).toLocaleString()}
+            </div>
             {e.note && <div className="mt-1 text-xs">Merchant: {e.note}</div>}
           </li>
         ))}

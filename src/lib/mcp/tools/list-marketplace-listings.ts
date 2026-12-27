@@ -10,7 +10,8 @@ import { categoryOf } from "@/lib/marketplace-category";
 export default defineTool({
   name: "list_marketplace_listings",
   title: "List marketplace listings",
-  description: "List active public marketplace listings on Canada Coin Token, optionally filtered by category or search text.",
+  description:
+    "List active public marketplace listings on Canada Coin Token, optionally filtered by category or search text.",
   inputSchema: {
     category: z
       .enum(["Food", "Services", "Travel", "Retail", "Experiences"])
@@ -34,7 +35,9 @@ export default defineTool({
     // the query; fetch the public maximum to keep the result set complete.
     let q = supabase
       .from("products")
-      .select("id,title,description,price_cct,created_at,merchants!inner(business_name,country,city,business_type,status)")
+      .select(
+        "id,title,description,price_cct,created_at,merchants!inner(business_name,country,city,business_type,status)",
+      )
       .eq("active", true)
       .eq("merchants.status", "approved")
       .order("created_at", { ascending: false })
@@ -50,7 +53,12 @@ export default defineTool({
       description: string | null;
       price_cct: number | string;
       created_at: string;
-      merchants: { business_name: string; country: string; city: string | null; business_type: string | null };
+      merchants: {
+        business_name: string;
+        country: string;
+        city: string | null;
+        business_type: string | null;
+      };
     };
     const listings = ((data as unknown as Row[]) ?? [])
       .map((p) => ({

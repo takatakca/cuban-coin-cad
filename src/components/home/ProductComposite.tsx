@@ -16,7 +16,10 @@ export function ProductComposite() {
           </span>
         </div>
         <div className="cc-num mt-1.5 text-[2.35rem] font-extrabold leading-none text-foreground">
-          33,840<span className="ml-1.5 text-base font-semibold text-muted-foreground">total credits</span>
+          33,840
+          <span className="ml-1.5 text-base font-semibold text-muted-foreground">
+            total credits
+          </span>
         </div>
 
         <div className="mt-4 grid gap-2 sm:grid-cols-2">
@@ -51,7 +54,9 @@ export function ProductComposite() {
               <span className="truncate text-sm font-semibold text-foreground">Havana Market</span>
               <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-primary" />
             </span>
-            <span className="block truncate text-[11px] text-muted-foreground">Verified merchant · Grocery</span>
+            <span className="block truncate text-[11px] text-muted-foreground">
+              Verified merchant · Grocery
+            </span>
           </span>
           <span className="cc-num shrink-0 text-sm font-bold text-foreground">500 CCPT</span>
         </div>
@@ -63,13 +68,19 @@ export function ProductComposite() {
             <Check className="h-4 w-4" />
           </span>
           <span className="min-w-0">
-            <span className="block truncate text-sm font-semibold text-foreground">Payment completed</span>
-            <span className="block truncate text-[11px] text-muted-foreground">Receipt CCT-4F2A19C0 · Under 3 seconds</span>
+            <span className="block truncate text-sm font-semibold text-foreground">
+              Payment completed
+            </span>
+            <span className="block truncate text-[11px] text-muted-foreground">
+              Receipt CCT-4F2A19C0 · Under 3 seconds
+            </span>
           </span>
         </div>
       </div>
 
-      <p className="mt-4 text-center text-[11px] text-muted-foreground">Interface preview. Figures are illustrative.</p>
+      <p className="mt-4 text-center text-[11px] text-muted-foreground">
+        Interface preview. Figures are illustrative.
+      </p>
     </div>
   );
 }
@@ -79,7 +90,9 @@ function BalanceTile({ symbol, name, amount }: { symbol: string; name: string; a
     <div className="cc-hairline border bg-surface p-4">
       <div className="flex items-center justify-between">
         <span className="cc-label">{symbol}</span>
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{name}</span>
+        <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+          {name}
+        </span>
       </div>
       <div className="cc-num mt-1 text-xl font-bold text-foreground">{amount}</div>
     </div>

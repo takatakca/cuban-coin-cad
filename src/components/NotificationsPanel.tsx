@@ -56,7 +56,12 @@ export function NotificationsPanel() {
       .channel(`notifications:${userId}`)
       .on(
         "postgres_changes",
-        { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` },
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "notifications",
+          filter: `user_id=eq.${userId}`,
+        },
         () => load(gen, userId),
       )
       .subscribe((status) => {
@@ -85,7 +90,11 @@ export function NotificationsPanel() {
         <div className="flex items-center gap-2 font-semibold text-secondary">
           <Bell className="h-4 w-4" />
           Notifications
-          {unread > 0 && <span className="rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">{unread}</span>}
+          {unread > 0 && (
+            <span className="rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">
+              {unread}
+            </span>
+          )}
         </div>
         {unread > 0 && (
           <Button variant="ghost" size="sm" onClick={markAll}>
@@ -94,7 +103,9 @@ export function NotificationsPanel() {
         )}
       </div>
       <div className="mt-3 space-y-2">
-        {items.length === 0 && <p className="text-sm text-muted-foreground">No notifications yet.</p>}
+        {items.length === 0 && (
+          <p className="text-sm text-muted-foreground">No notifications yet.</p>
+        )}
         {items.map((n) => (
           <div
             key={n.id}

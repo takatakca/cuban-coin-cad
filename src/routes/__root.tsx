@@ -76,13 +76,25 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Canada Coin Token — Canada–Cuba merchant payments" },
-      { name: "description", content: "Buy CCT in Canada and spend with approved merchants in Cuba. A closed-loop utility token bridge for cross-border payments." },
+      {
+        name: "description",
+        content:
+          "Buy CCT in Canada and spend with approved merchants in Cuba. A closed-loop utility token bridge for cross-border payments.",
+      },
       { property: "og:title", content: "Canada Coin Token — Canada–Cuba merchant payments" },
-      { property: "og:description", content: "Buy CCT in Canada and spend with approved merchants in Cuba. A closed-loop utility token bridge for cross-border payments." },
+      {
+        property: "og:description",
+        content:
+          "Buy CCT in Canada and spend with approved merchants in Cuba. A closed-loop utility token bridge for cross-border payments.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:title", content: "Canada Coin Token — Canada–Cuba merchant payments" },
-      { name: "twitter:description", content: "Buy CCT in Canada and spend with approved merchants in Cuba. A closed-loop utility token bridge for cross-border payments." },
+      {
+        name: "twitter:description",
+        content:
+          "Buy CCT in Canada and spend with approved merchants in Cuba. A closed-loop utility token bridge for cross-border payments.",
+      },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -96,7 +108,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
     ],
-
   }),
   shellComponent: RootShell,
   component: RootComponent,

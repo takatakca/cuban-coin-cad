@@ -15,11 +15,13 @@ test("finance migrations have valid SQL dollar-quote delimiters", () => {
     // Postgres accepts AS $$ ... $$; and AS $tag$ ... $tag$;, but
     // neither a bare AS $ nor a bare closing $; is a dollar quote.
     assert.doesNotMatch(
-      sql, /^\s*AS\s+\$\s*$/gm,
+      sql,
+      /^\s*AS\s+\$\s*$/gm,
       `${name}: malformed function opening (expected $$ or named tag)`,
     );
     assert.doesNotMatch(
-      sql, /^\s*\$;\s*$/gm,
+      sql,
+      /^\s*\$;\s*$/gm,
       `${name}: malformed function closing (expected $$; or named tag)`,
     );
 
@@ -27,10 +29,7 @@ test("finance migrations have valid SQL dollar-quote delimiters", () => {
     // $$ delimiters must be paired in each file. Only match literal $$;
     // named dollar-quote delimiters are checked separately below.
     const pairs = sql.match(/\$\$/g) ?? [];
-    assert.equal(
-      pairs.length % 2, 0,
-      `${name}: unbalanced $$ SQL literal delimiters`,
-    );
+    assert.equal(pairs.length % 2, 0, `${name}: unbalanced $$ SQL literal delimiters`);
   }
 });
 

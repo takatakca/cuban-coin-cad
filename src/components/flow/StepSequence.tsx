@@ -49,7 +49,11 @@ export function StepSequence({
             <span
               className={cn(
                 "grid h-6 w-6 shrink-0 place-items-center rounded-full transition-colors",
-                done ? "bg-success-soft text-success" : active ? "bg-surface-2 text-foreground" : "bg-surface text-muted-foreground",
+                done
+                  ? "bg-success-soft text-success"
+                  : active
+                    ? "bg-surface-2 text-foreground"
+                    : "bg-surface text-muted-foreground",
               )}
             >
               {done ? (
@@ -60,7 +64,11 @@ export function StepSequence({
                 <span className="h-1.5 w-1.5 rounded-full bg-current" />
               )}
             </span>
-            <span className={cn("min-w-0 truncate", done ? "text-muted-foreground" : "text-foreground")}>{s}</span>
+            <span
+              className={cn("min-w-0 truncate", done ? "text-muted-foreground" : "text-foreground")}
+            >
+              {s}
+            </span>
           </li>
         );
       })}

@@ -99,17 +99,21 @@ export function McpTab() {
             </Button>
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
-            Available to MCP clients once the app is published. No authentication is required — only public data is exposed.
+            Available to MCP clients once the app is published. No authentication is required — only
+            public data is exposed.
           </p>
         </div>
 
         <div className="mt-4 flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-3">
           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
           <div className="text-sm">
-            <div className="font-semibold text-amber-700 dark:text-amber-400">Read-only during pilot</div>
+            <div className="font-semibold text-amber-700 dark:text-amber-400">
+              Read-only during pilot
+            </div>
             <p className="mt-1 text-muted-foreground">
-              No write tools, no private data, no admin actions. Do not enable write-capable MCP tools until the pilot
-              completion report is signed off and an external security review has cleared the platform.
+              No write tools, no private data, no admin actions. Do not enable write-capable MCP
+              tools until the pilot completion report is signed off and an external security review
+              has cleared the platform.
             </p>
           </div>
         </div>
@@ -159,8 +163,9 @@ export function McpTab() {
         </div>
         {!logsAvailable ? (
           <p className="mt-3 text-sm text-muted-foreground">
-            No <code className="font-mono">mcp_access_logs</code> table is configured yet. Access logging can be added
-            in a later phase — the current MCP server is stateless and does not persist tool calls.
+            No <code className="font-mono">mcp_access_logs</code> table is configured yet. Access
+            logging can be added in a later phase — the current MCP server is stateless and does not
+            persist tool calls.
           </p>
         ) : logs && logs.length > 0 ? (
           <div className="mt-3 space-y-2">

@@ -11,17 +11,53 @@ const DEPOSIT_STATUS: Record<string, { label: string; tone: Tone; help: string }
     tone: "neutral",
     help: "Send your e-Transfer with the exact reference so we can match it.",
   },
-  pending: { label: "Waiting for transfer", tone: "neutral", help: "We haven't received your transfer yet." },
-  detected: { label: "Transfer detected", tone: "progress", help: "We've seen your transfer and are matching it to your account." },
-  matched: { label: "Transfer detected", tone: "progress", help: "Your transfer is matched and moving to review." },
-  processing: { label: "Under review", tone: "progress", help: "A team member is confirming the details." },
-  review: { label: "Under review", tone: "progress", help: "A team member is confirming the details." },
-  payment_pending: { label: "Under review", tone: "progress", help: "A team member is confirming the details." },
+  pending: {
+    label: "Waiting for transfer",
+    tone: "neutral",
+    help: "We haven't received your transfer yet.",
+  },
+  detected: {
+    label: "Transfer detected",
+    tone: "progress",
+    help: "We've seen your transfer and are matching it to your account.",
+  },
+  matched: {
+    label: "Transfer detected",
+    tone: "progress",
+    help: "Your transfer is matched and moving to review.",
+  },
+  processing: {
+    label: "Under review",
+    tone: "progress",
+    help: "A team member is confirming the details.",
+  },
+  review: {
+    label: "Under review",
+    tone: "progress",
+    help: "A team member is confirming the details.",
+  },
+  payment_pending: {
+    label: "Under review",
+    tone: "progress",
+    help: "A team member is confirming the details.",
+  },
   confirmed: { label: "Money added", tone: "ok", help: "The amount is available in your balance." },
   completed: { label: "Money added", tone: "ok", help: "The amount is available in your balance." },
-  rejected: { label: "Needs attention", tone: "bad", help: "We couldn't complete this. Contact support to resolve it." },
-  failed: { label: "Needs attention", tone: "bad", help: "We couldn't complete this. Contact support to resolve it." },
-  expired: { label: "Needs attention", tone: "bad", help: "This request expired. You can start a new one." },
+  rejected: {
+    label: "Needs attention",
+    tone: "bad",
+    help: "We couldn't complete this. Contact support to resolve it.",
+  },
+  failed: {
+    label: "Needs attention",
+    tone: "bad",
+    help: "We couldn't complete this. Contact support to resolve it.",
+  },
+  expired: {
+    label: "Needs attention",
+    tone: "bad",
+    help: "This request expired. You can start a new one.",
+  },
   cancelled: { label: "Cancelled", tone: "neutral", help: "This request was cancelled." },
 };
 
@@ -35,7 +71,12 @@ export function depositStatus(status: string | null | undefined) {
   );
 }
 
-export const DEPOSIT_STEPS = ["Waiting for transfer", "Transfer detected", "Under review", "Money added"] as const;
+export const DEPOSIT_STEPS = [
+  "Waiting for transfer",
+  "Transfer detected",
+  "Under review",
+  "Money added",
+] as const;
 
 export function depositStepIndex(status: string | null | undefined) {
   const label = depositStatus(status).label;

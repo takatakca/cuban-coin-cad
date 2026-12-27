@@ -21,7 +21,9 @@ export function MarketplacePreview() {
     (async () => {
       const { data } = await supabase
         .from("products")
-        .select("id, title, description, price_cct, image_url, merchants!inner(id, business_name, country, city, status)")
+        .select(
+          "id, title, description, price_cct, image_url, merchants!inner(id, business_name, country, city, status)",
+        )
         .eq("active", true)
         .eq("merchants.status", "approved")
         .order("created_at", { ascending: false })
@@ -40,7 +42,10 @@ export function MarketplacePreview() {
         <p className="mt-3 text-sm text-muted-foreground">
           Merchant listings open as pilot merchants are approved.
         </p>
-        <Link to="/merchant/apply" className="mt-3 inline-block text-sm font-semibold text-primary underline-offset-4 hover:underline">
+        <Link
+          to="/merchant/apply"
+          className="mt-3 inline-block text-sm font-semibold text-primary underline-offset-4 hover:underline"
+        >
           Apply as a merchant
         </Link>
       </div>
@@ -55,7 +60,8 @@ export function MarketplacePreview() {
         ) : (
           <Link
             key={p.id}
-            to="/marketplace" search={{ q: undefined }}
+            to="/marketplace"
+            search={{ q: undefined }}
             className="group cc-hairline flex flex-col overflow-hidden border bg-card transition-all duration-300 hover:-translate-y-1 hover:border-primary hover:shadow-[var(--shadow-elegant)]"
           >
             <div className="relative aspect-[16/10] overflow-hidden bg-surface-2">
@@ -80,7 +86,9 @@ export function MarketplacePreview() {
                 {p.merchants?.business_name ?? "Approved merchant"}
                 {p.merchants?.city ? ` · ${p.merchants.city}` : ""}
               </div>
-              <h3 className="mt-2 truncate font-display text-lg font-bold text-foreground">{p.title}</h3>
+              <h3 className="mt-2 truncate font-display text-lg font-bold text-foreground">
+                {p.title}
+              </h3>
               {p.description && (
                 <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{p.description}</p>
               )}

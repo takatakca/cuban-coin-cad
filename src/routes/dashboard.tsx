@@ -26,9 +26,15 @@ export const Route = createFileRoute("/dashboard")({
   head: () => ({
     meta: [
       { title: "Overview — Canada Coin Token" },
-      { name: "description", content: "Your purchasing power, recent activity and next steps in one money home screen." },
+      {
+        name: "description",
+        content: "Your purchasing power, recent activity and next steps in one money home screen.",
+      },
       { property: "og:title", content: "Overview — Canada Coin Token" },
-      { property: "og:description", content: "Balances, activity and account protection in one place." },
+      {
+        property: "og:description",
+        content: "Balances, activity and account protection in one place.",
+      },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -42,8 +48,18 @@ export const Route = createFileRoute("/dashboard")({
 const CAD_PER_CCT = 1 / 280;
 
 const ACTIONS = [
-  { to: "/transfer" as const, search: { intent: "add_money" as const }, label: "Add money", icon: ArrowDownToLine },
-  { to: "/transfer" as const, search: { intent: "convert" as const }, label: "Convert", icon: Repeat },
+  {
+    to: "/transfer" as const,
+    search: { intent: "add_money" as const },
+    label: "Add money",
+    icon: ArrowDownToLine,
+  },
+  {
+    to: "/transfer" as const,
+    search: { intent: "convert" as const },
+    label: "Convert",
+    icon: Repeat,
+  },
   { to: "/transfer" as const, search: { intent: "pay" as const }, label: "Pay", icon: QrCode },
   { to: "/wallet" as const, search: undefined, label: "Receive", icon: ArrowUpRight },
 ];
@@ -53,7 +69,10 @@ function Dashboard() {
   const [balances, setBalances] = useState({ CCT: 0, CCPT: 0 });
   const [activity, setActivity] = useState<ActivityItem[]>([]);
   const [kyc, setKyc] = useState<{ status?: string; risk_level?: string } | null>(null);
-  const [profile, setProfile] = useState<{ phone_verified?: boolean; display_name?: string | null } | null>(null);
+  const [profile, setProfile] = useState<{
+    phone_verified?: boolean;
+    display_name?: string | null;
+  } | null>(null);
   const [walletLinked, setWalletLinked] = useState(false);
   const [merchantCount, setMerchantCount] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -61,16 +80,31 @@ function Dashboard() {
   useEffect(() => {
     if (!user) return;
     (async () => {
-      const { data: w } = await supabase.from("wallets").select("id").eq("user_id", user.id).maybeSingle();
+      const { data: w } = await supabase
+        .from("wallets")
+        .select("id")
+        .eq("user_id", user.id)
+        .maybeSingle();
       const [balancesRes, kycRes, profileRes, act, linkRes, merch] = await Promise.all([
         w
           ? supabase.from("wallet_balances").select("token,balance").eq("wallet_id", w.id)
           : Promise.resolve({ data: [] as { token: string; balance: number }[] }),
         supabase.from("kyc_cases").select("status,risk_level").eq("user_id", user.id).maybeSingle(),
-        supabase.from("profiles").select("phone_verified,display_name").eq("id", user.id).maybeSingle(),
+        supabase
+          .from("profiles")
+          .select("phone_verified,display_name")
+          .eq("id", user.id)
+          .maybeSingle(),
         fetchActivity(user.id),
-        supabase.from("solana_wallet_links" as never).select("id").eq("user_id", user.id).limit(1),
-        supabase.from("merchants").select("id", { count: "exact", head: true }).eq("status", "approved"),
+        supabase
+          .from("solana_wallet_links" as never)
+          .select("id")
+          .eq("user_id", user.id)
+          .limit(1),
+        supabase
+          .from("merchants")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "approved"),
       ]);
       const next = { CCT: 0, CCPT: 0 };
       (balancesRes.data ?? []).forEach((b) => {
@@ -88,7 +122,9 @@ function Dashboard() {
   }, [user]);
 
   const firstName =
-    profile?.display_name?.split(" ")[0] ?? user?.email?.split("@")[0]?.replace(/[._-]/g, " ") ?? "there";
+    profile?.display_name?.split(" ")[0] ??
+    user?.email?.split("@")[0]?.replace(/[._-]/g, " ") ??
+    "there";
   const restricted = kyc?.risk_level === "blocked";
   const verified = kyc?.status === "approved" && !!profile?.phone_verified && !restricted;
   const total = balances.CCT + balances.CCPT;
@@ -153,8 +189,8 @@ function Dashboard() {
           <div className="cc-hairline rounded-2xl border bg-background p-5">
             <div className="cc-label">Staying safe</div>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              Canada Coin will never ask for your password, one-time code or wallet recovery phrase. Always verify the
-              merchant and amount before confirming a payment.
+              Canada Coin will never ask for your password, one-time code or wallet recovery phrase.
+              Always verify the merchant and amount before confirming a payment.
             </p>
           </div>
         </>
@@ -175,7 +211,11 @@ function Dashboard() {
               : "border-warning/30 bg-warning-soft text-foreground"
           }`}
         >
-          {verified ? <ShieldCheck className="h-3.5 w-3.5" /> : <ShieldAlert className="h-3.5 w-3.5" />}
+          {verified ? (
+            <ShieldCheck className="h-3.5 w-3.5" />
+          ) : (
+            <ShieldAlert className="h-3.5 w-3.5" />
+          )}
           {verified ? "Verified" : "Action required"}
         </Link>
       </header>
@@ -184,7 +224,8 @@ function Dashboard() {
         <div className="cc-hairline rounded-2xl border border-destructive/40 bg-destructive/5 p-4 text-sm">
           <div className="font-semibold text-destructive">Account restricted</div>
           <p className="text-muted-foreground">
-            Our compliance team has paused activity on this account. Support can explain the next steps.
+            Our compliance team has paused activity on this account. Support can explain the next
+            steps.
           </p>
         </div>
       )}
@@ -199,19 +240,36 @@ function Dashboard() {
               {formatToken(total)}
             </span>
             <span className="text-sm font-medium text-muted-foreground">
-              credits · ≈ C${(total * CAD_PER_CCT).toLocaleString("en-CA", { maximumFractionDigits: 2 })}
+              credits · ≈ C$
+              {(total * CAD_PER_CCT).toLocaleString("en-CA", { maximumFractionDigits: 2 })}
             </span>
           </div>
         )}
 
         <div className="mt-6 grid gap-3 sm:grid-cols-2">
-          <BalanceLine label="Canada Coin Token" token="CCT" amount={balances.CCT} loading={loading} />
-          <BalanceLine label="Cuba Coin Peso Token" token="CCPT" amount={balances.CCPT} loading={loading} />
+          <BalanceLine
+            label="Canada Coin Token"
+            token="CCT"
+            amount={balances.CCT}
+            loading={loading}
+          />
+          <BalanceLine
+            label="Cuba Coin Peso Token"
+            token="CCPT"
+            amount={balances.CCPT}
+            loading={loading}
+          />
         </div>
 
         <div className="mt-6 flex flex-wrap gap-2">
           {ACTIONS.map(({ to, search, label, icon: Icon }) => (
-            <Button key={label} variant={label === "Add money" ? "default" : "outline"} size="sm" className="rounded-full" asChild>
+            <Button
+              key={label}
+              variant={label === "Add money" ? "default" : "outline"}
+              size="sm"
+              className="rounded-full"
+              asChild
+            >
               <Link to={to} search={search as never}>
                 <Icon className="mr-1.5 h-4 w-4" />
                 {label}
@@ -274,7 +332,9 @@ function BalanceLine({
       {loading ? (
         <Skeleton className="h-6 w-20" />
       ) : (
-        <div className="cc-num shrink-0 text-lg font-bold text-foreground">{formatToken(amount)}</div>
+        <div className="cc-num shrink-0 text-lg font-bold text-foreground">
+          {formatToken(amount)}
+        </div>
       )}
     </div>
   );
@@ -300,7 +360,10 @@ function RailItem({
         <div className="min-w-0">
           <div className="text-sm font-semibold text-foreground">{title}</div>
           <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{body}</p>
-          <Link to={to} className="mt-2 inline-flex items-center text-xs font-semibold text-primary">
+          <Link
+            to={to}
+            className="mt-2 inline-flex items-center text-xs font-semibold text-primary"
+          >
             {cta} <ArrowRight className="ml-1 h-3 w-3" />
           </Link>
         </div>

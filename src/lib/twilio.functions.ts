@@ -63,13 +63,18 @@ export const sendPhoneOtp = createServerFn({ method: "POST" })
     }
 
     const body = new URLSearchParams({ To: data.phone, Channel: "sms" });
-    const res = await fetch(
-      `https://verify.twilio.com/v2/Services/${verifySid}/Verifications`,
-      { method: "POST", headers: { Authorization: auth, "Content-Type": "application/x-www-form-urlencoded" }, body },
-    );
+    const res = await fetch(`https://verify.twilio.com/v2/Services/${verifySid}/Verifications`, {
+      method: "POST",
+      headers: { Authorization: auth, "Content-Type": "application/x-www-form-urlencoded" },
+      body,
+    });
     const json = await res.json().catch(() => ({}));
     if (!res.ok) {
-      await recordFraud(userId, "otp_send_failed", "medium", { phone: data.phone, status: res.status, error: json });
+      await recordFraud(userId, "otp_send_failed", "medium", {
+        phone: data.phone,
+        status: res.status,
+        error: json,
+      });
       throw new Error(json?.message || "Could not send code");
     }
     await recordFraud(userId, "otp_request", "low", { phone: data.phone });
@@ -79,7 +84,15 @@ export const sendPhoneOtp = createServerFn({ method: "POST" })
 export const verifyPhoneOtp = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
-    z.object({ phone: PhoneSchema, code: z.string().trim().regex(/^\d{4,10}$/) }).parse(input),
+    z
+      .object({
+        phone: PhoneSchema,
+        code: z
+          .string()
+          .trim()
+          .regex(/^\d{4,10}$/),
+      })
+      .parse(input),
   )
   .handler(async ({ data, context }) => {
     const { userId } = context;
@@ -116,7 +129,11 @@ export const verifyPhoneOtp = createServerFn({ method: "POST" })
     const body = new URLSearchParams({ To: data.phone, Code: data.code });
     const res = await fetch(
       `https://verify.twilio.com/v2/Services/${verifySid}/VerificationCheck`,
-      { method: "POST", headers: { Authorization: auth, "Content-Type": "application/x-www-form-urlencoded" }, body },
+      {
+        method: "POST",
+        headers: { Authorization: auth, "Content-Type": "application/x-www-form-urlencoded" },
+        body,
+      },
     );
     const json = await res.json().catch(() => ({}));
     if (!res.ok || json.status !== "approved") {

@@ -18,7 +18,9 @@ async function sign(timestamp: string, payload: string, signingSecret = secret) 
     ["sign"],
   );
   const digest = await crypto.subtle.sign("HMAC", key, encoder.encode(`${timestamp}.${payload}`));
-  return "sha256=" + Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+  return (
+    "sha256=" + Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("")
+  );
 }
 
 describe("canonical CCT webhook security", () => {
@@ -26,19 +28,41 @@ describe("canonical CCT webhook security", () => {
     const timestamp = "1792000000";
     const signature = await sign(timestamp, event);
     expect(await verifyCanonicalPaymentSignature(secret, timestamp, event, signature)).toBe(true);
-    expect(await verifyCanonicalPaymentSignature(secret, timestamp, event + " ", signature)).toBe(false);
-    expect(await verifyCanonicalPaymentSignature(secret, timestamp, event.replace("125", "500"), signature)).toBe(false);
-    expect(await verifyCanonicalPaymentSignature(secret, "1792000001", event, signature)).toBe(false);
-    expect(await verifyCanonicalPaymentSignature(secret + "mismatch", timestamp, event, signature)).toBe(false);
+    expect(await verifyCanonicalPaymentSignature(secret, timestamp, event + " ", signature)).toBe(
+      false,
+    );
+    expect(
+      await verifyCanonicalPaymentSignature(
+        secret,
+        timestamp,
+        event.replace("125", "500"),
+        signature,
+      ),
+    ).toBe(false);
+    expect(await verifyCanonicalPaymentSignature(secret, "1792000001", event, signature)).toBe(
+      false,
+    );
+    expect(
+      await verifyCanonicalPaymentSignature(secret + "mismatch", timestamp, event, signature),
+    ).toBe(false);
   });
 
   test("rejects malformed and short secrets/signatures", async () => {
     const timestamp = "1792000000";
     const signature = await sign(timestamp, event);
     expect(await verifyCanonicalPaymentSignature("short", timestamp, event, signature)).toBe(false);
-    expect(await verifyCanonicalPaymentSignature(secret, timestamp, event, "sha256=bad")).toBe(false);
+    expect(await verifyCanonicalPaymentSignature(secret, timestamp, event, "sha256=bad")).toBe(
+      false,
+    );
     expect(await verifyCanonicalPaymentSignature(secret, "abc", event, signature)).toBe(false);
-    expect(await verifyCanonicalPaymentSignature(secret, timestamp, event, signature.replace("sha256=", "sha1="))).toBe(false);
+    expect(
+      await verifyCanonicalPaymentSignature(
+        secret,
+        timestamp,
+        event,
+        signature.replace("sha256=", "sha1="),
+      ),
+    ).toBe(false);
   });
 
   test("enforces five-minute bounded freshness including future timestamps", () => {

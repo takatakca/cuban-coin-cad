@@ -8,8 +8,20 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useAuth } from "@/lib/auth";
 import { loadPilotSettings } from "@/lib/pilot";
 import { supabase } from "@/integrations/supabase/client";
@@ -22,9 +34,17 @@ export const Route = createFileRoute("/buy")({
   head: () => ({
     meta: [
       { title: "Add money — Canada Coin Token" },
-      { name: "description", content: "Fund your Canada Coin account by Interac e-Transfer and receive CCT at the posted rate." },
+      {
+        name: "description",
+        content:
+          "Fund your Canada Coin account by Interac e-Transfer and receive CCT at the posted rate.",
+      },
       { property: "og:title", content: "Add money — Canada Coin Token" },
-      { property: "og:description", content: "Fund your Canada Coin account by Interac e-Transfer and receive CCT at the posted rate." },
+      {
+        property: "og:description",
+        content:
+          "Fund your Canada Coin account by Interac e-Transfer and receive CCT at the posted rate.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -41,7 +61,10 @@ const STARTER_LIMIT = 100;
 const QUICK = [25, 50, 100, 250, 500];
 
 const PROVIDER_LABEL: Record<string, { name: string; blurb: string }> = {
-  interac_manual: { name: "Interac e-Transfer", blurb: "Send from any Canadian bank. Matched by reference." },
+  interac_manual: {
+    name: "Interac e-Transfer",
+    blurb: "Send from any Canadian bank. Matched by reference.",
+  },
   interac_business: { name: "Interac for Business", blurb: "Automated bank confirmation." },
   stripe_onramp: { name: "Card payment", blurb: "Pay by debit or credit card." },
   moonpay: { name: "MoonPay", blurb: "Third-party funding partner." },
@@ -78,14 +101,31 @@ function AddMoney() {
   useEffect(() => {
     if (!user) return;
     (async () => {
-      const [{ data: k }, { data: l }, { data: p }, { count }, { data: r }, { data: pv }] = await Promise.all([
-        supabase.from("kyc_cases").select("status,risk_level,rejection_reason").eq("user_id", user.id).maybeSingle(),
-        supabase.from("user_limits").select("*").eq("user_id", user.id).maybeSingle(),
-        supabase.from("profiles").select("phone_verified,email_verified").eq("id", user.id).maybeSingle(),
-        supabase.from("fiat_deposits").select("id", { count: "exact", head: true }).eq("user_id", user.id).neq("status", "confirmed"),
-        supabase.from("exchange_rates").select("fiat_currency,rate,token,active").eq("token", "CCT").eq("active", true),
-        supabase.from("payment_providers").select("provider_name,status"),
-      ]);
+      const [{ data: k }, { data: l }, { data: p }, { count }, { data: r }, { data: pv }] =
+        await Promise.all([
+          supabase
+            .from("kyc_cases")
+            .select("status,risk_level,rejection_reason")
+            .eq("user_id", user.id)
+            .maybeSingle(),
+          supabase.from("user_limits").select("*").eq("user_id", user.id).maybeSingle(),
+          supabase
+            .from("profiles")
+            .select("phone_verified,email_verified")
+            .eq("id", user.id)
+            .maybeSingle(),
+          supabase
+            .from("fiat_deposits")
+            .select("id", { count: "exact", head: true })
+            .eq("user_id", user.id)
+            .neq("status", "confirmed"),
+          supabase
+            .from("exchange_rates")
+            .select("fiat_currency,rate,token,active")
+            .eq("token", "CCT")
+            .eq("active", true),
+          supabase.from("payment_providers").select("provider_name,status"),
+        ]);
       setKyc(k);
       setLimits(l);
       setProfile(p);
@@ -110,11 +150,15 @@ function AddMoney() {
   const pending = kyc?.status === "pending" || kyc?.status === "in_review";
   const emailVerified = !!profile?.email_verified || !!user?.email_confirmed_at;
   const phoneVerified = !!profile?.phone_verified;
-  const effectiveSingleLimit = approved ? Number(limits?.single_transaction_limit ?? 2500) : STARTER_LIMIT;
+  const effectiveSingleLimit = approved
+    ? Number(limits?.single_transaction_limit ?? 2500)
+    : STARTER_LIMIT;
 
   async function logFraud(eventType: string, severity: "low" | "medium" | "high", metadata: any) {
     if (!user) return;
-    await supabase.from("fraud_events").insert({ user_id: user.id, event_type: eventType, severity, metadata });
+    await supabase
+      .from("fraud_events")
+      .insert({ user_id: user.id, event_type: eventType, severity, metadata });
   }
 
   async function handleCreate() {
@@ -133,12 +177,18 @@ function AddMoney() {
     }
     if (!fiat || fiat <= 0) return toast.error("Enter an amount greater than 0");
     if (fiat > STARTER_LIMIT && (!emailVerified || !phoneVerified)) {
-      await logFraud("unverified_large_deposit", "medium", { amount, emailVerified, phoneVerified });
+      await logFraud("unverified_large_deposit", "medium", {
+        amount,
+        emailVerified,
+        phoneVerified,
+      });
       return toast.error("Confirm your email and phone to add more than the starter amount.");
     }
     if (fiat > effectiveSingleLimit) {
       await logFraud("over_limit_deposit", "medium", { amount, limit: effectiveSingleLimit });
-      return toast.error(`Your limit right now is ${formatFiat(effectiveSingleLimit, currency)} per transfer.`);
+      return toast.error(
+        `Your limit right now is ${formatFiat(effectiveSingleLimit, currency)} per transfer.`,
+      );
     }
     setSubmitting(true);
     const reference = genRef();
@@ -174,7 +224,9 @@ function AddMoney() {
     <PageFrame title="Add money">
       <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:py-12">
         <header className="max-w-2xl">
-          <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">Add money</h1>
+          <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+            Add money
+          </h1>
           <p className="mt-2 text-muted-foreground">
             Fund your Canada Coin account using an available payment method.
           </p>
@@ -185,7 +237,9 @@ function AddMoney() {
             <ShieldAlert className="mt-0.5 h-5 w-5 text-destructive" />
             <div className="text-sm">
               <div className="font-semibold text-destructive">Account restricted</div>
-              <div className="text-muted-foreground">Contact support so we can help you resolve this.</div>
+              <div className="text-muted-foreground">
+                Contact support so we can help you resolve this.
+              </div>
             </div>
           </Card>
         )}
@@ -195,12 +249,18 @@ function AddMoney() {
           <div className="space-y-6">
             <Card className="p-6 sm:p-8">
               <div className="flex items-center justify-between gap-4">
-                <span className="cc-label text-xs uppercase tracking-wide text-muted-foreground">Amount</span>
+                <span className="cc-label text-xs uppercase tracking-wide text-muted-foreground">
+                  Amount
+                </span>
                 <Select value={currency} onValueChange={setCurrency}>
-                  <SelectTrigger className="h-9 w-[130px]"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="h-9 w-[130px]">
+                    <SelectValue />
+                  </SelectTrigger>
                   <SelectContent>
                     {Object.keys(rates).map((c) => (
-                      <SelectItem key={c} value={c}>{c}</SelectItem>
+                      <SelectItem key={c} value={c}>
+                        {c}
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -239,13 +299,24 @@ function AddMoney() {
               <p className="mt-4 text-xs text-muted-foreground">
                 Your limit right now is {formatFiat(effectiveSingleLimit, currency)} per transfer.
                 {!approved && (
-                  <> <Link to="/kyc" className="font-medium text-primary underline-offset-4 hover:underline">Confirm your identity</Link> to raise it.</>
+                  <>
+                    {" "}
+                    <Link
+                      to="/kyc"
+                      className="font-medium text-primary underline-offset-4 hover:underline"
+                    >
+                      Confirm your identity
+                    </Link>{" "}
+                    to raise it.
+                  </>
                 )}
               </p>
             </Card>
 
             <Card className="p-6 sm:p-8">
-              <span className="cc-label text-xs uppercase tracking-wide text-muted-foreground">Funding method</span>
+              <span className="cc-label text-xs uppercase tracking-wide text-muted-foreground">
+                Funding method
+              </span>
               <div className="mt-4 space-y-3">
                 {activeProviders.length === 0 && (
                   <div className="rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">
@@ -253,7 +324,10 @@ function AddMoney() {
                   </div>
                 )}
                 {activeProviders.map((p) => {
-                  const meta = PROVIDER_LABEL[p.provider_name] ?? { name: p.provider_name, blurb: "" };
+                  const meta = PROVIDER_LABEL[p.provider_name] ?? {
+                    name: p.provider_name,
+                    blurb: "",
+                  };
                   return (
                     <div
                       key={p.provider_name}
@@ -272,29 +346,51 @@ function AddMoney() {
               <div className="mt-6 grid gap-4 sm:grid-cols-2">
                 <div>
                   <Label>Name on your transfer</Label>
-                  <Input className="mt-1.5" value={senderName} onChange={(e) => setSenderName(e.target.value)} placeholder="Your full legal name" />
+                  <Input
+                    className="mt-1.5"
+                    value={senderName}
+                    onChange={(e) => setSenderName(e.target.value)}
+                    placeholder="Your full legal name"
+                  />
                 </div>
                 <div>
                   <Label>Email on your transfer</Label>
-                  <Input className="mt-1.5" type="email" value={senderEmail} onChange={(e) => setSenderEmail(e.target.value)} />
+                  <Input
+                    className="mt-1.5"
+                    type="email"
+                    value={senderEmail}
+                    onChange={(e) => setSenderEmail(e.target.value)}
+                  />
                 </div>
               </div>
             </Card>
 
             {(!emailVerified || !phoneVerified) && !blocked && (
               <Card className="border-warning/40 bg-warning/10 p-4 text-sm">
-                <div className="font-medium text-foreground">Confirm your details to add larger amounts</div>
+                <div className="font-medium text-foreground">
+                  Confirm your details to add larger amounts
+                </div>
                 <div className="mt-1 text-muted-foreground">
                   {!emailVerified && <span>Your email isn't confirmed yet. </span>}
                   {!phoneVerified && (
-                    <>Your phone isn't confirmed yet. <Link to="/verify-phone" className="font-medium text-primary underline-offset-4 hover:underline">Confirm phone</Link>.</>
+                    <>
+                      Your phone isn't confirmed yet.{" "}
+                      <Link
+                        to="/verify-phone"
+                        className="font-medium text-primary underline-offset-4 hover:underline"
+                      >
+                        Confirm phone
+                      </Link>
+                      .
+                    </>
                   )}
                 </div>
               </Card>
             )}
             {pendingCount >= 5 && (
               <Card className="border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
-                You have {pendingCount} transfers still waiting. Finish those before starting another.
+                You have {pendingCount} transfers still waiting. Finish those before starting
+                another.
               </Card>
             )}
 
@@ -304,15 +400,21 @@ function AddMoney() {
           {/* RIGHT — summary */}
           <div className="lg:sticky lg:top-24 lg:self-start">
             <Card className="p-6">
-              <span className="cc-label text-xs uppercase tracking-wide text-muted-foreground">Summary</span>
+              <span className="cc-label text-xs uppercase tracking-wide text-muted-foreground">
+                Summary
+              </span>
               <dl className="mt-4 space-y-4 text-sm">
                 <div className="flex items-baseline justify-between gap-4">
                   <dt className="text-muted-foreground">You add</dt>
-                  <dd className="cc-num text-lg font-semibold text-foreground">{formatFiat(fiat, currency)}</dd>
+                  <dd className="cc-num text-lg font-semibold text-foreground">
+                    {formatFiat(fiat, currency)}
+                  </dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-4">
                   <dt className="text-muted-foreground">You receive</dt>
-                  <dd className="cc-num text-2xl font-semibold text-foreground">{formatToken(cctAmount, "CCT")}</dd>
+                  <dd className="cc-num text-2xl font-semibold text-foreground">
+                    {formatToken(cctAmount, "CCT")}
+                  </dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-4 border-t border-border pt-4">
                   <dt className="text-muted-foreground">Rate</dt>
@@ -352,7 +454,12 @@ function InstructionsOverlay({ deposit, onClose }: { deposit: any; onClose: () =
   const status = depositStatus(deposit?.status);
   const step = depositStepIndex(deposit?.status);
   return (
-    <Dialog open={!!deposit} onOpenChange={(o) => { if (!o) onClose(); }}>
+    <Dialog
+      open={!!deposit}
+      onOpenChange={(o) => {
+        if (!o) onClose();
+      }}
+    >
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         {deposit && (
           <>
@@ -370,12 +477,19 @@ function InstructionsOverlay({ deposit, onClose }: { deposit: any; onClose: () =
 
             <div className="flex gap-1.5">
               {DEPOSIT_STEPS.map((s, i) => (
-                <div key={s} className={`h-1 flex-1 rounded-full ${i <= step ? "bg-primary" : "bg-muted"}`} />
+                <div
+                  key={s}
+                  className={`h-1 flex-1 rounded-full ${i <= step ? "bg-primary" : "bg-muted"}`}
+                />
               ))}
             </div>
 
             <div className="space-y-3 rounded-xl border border-border bg-muted/40 p-5 text-sm">
-              <Row label="Send exactly" value={formatFiat(deposit.fiat_amount, deposit.fiat_currency)} copy />
+              <Row
+                label="Send exactly"
+                value={formatFiat(deposit.fiat_amount, deposit.fiat_currency)}
+                copy
+              />
               <Row label="Recipient" value="payments@canadatoken.ca" copy />
               <Row label="Security question" value="What is the token?" />
               <Row label="Security answer" value="canadacoin" copy />
@@ -386,8 +500,12 @@ function InstructionsOverlay({ deposit, onClose }: { deposit: any; onClose: () =
             <ProofUpload depositId={deposit.id} />
 
             <div className="flex gap-2">
-              <Button asChild className="flex-1"><Link to="/dashboard">Done</Link></Button>
-              <Button variant="outline" className="flex-1" onClick={onClose}>Add more money</Button>
+              <Button asChild className="flex-1">
+                <Link to="/dashboard">Done</Link>
+              </Button>
+              <Button variant="outline" className="flex-1" onClick={onClose}>
+                Add more money
+              </Button>
             </div>
           </>
         )}
@@ -396,12 +514,24 @@ function InstructionsOverlay({ deposit, onClose }: { deposit: any; onClose: () =
   );
 }
 
-function Row({ label, value, highlight, copy }: { label: string; value: string; highlight?: boolean; copy?: boolean }) {
+function Row({
+  label,
+  value,
+  highlight,
+  copy,
+}: {
+  label: string;
+  value: string;
+  highlight?: boolean;
+  copy?: boolean;
+}) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="flex items-center justify-between gap-4">
       <div className="text-muted-foreground">{label}</div>
-      <div className={`flex items-center gap-2 ${highlight ? "cc-num font-semibold text-primary" : "font-medium text-foreground"}`}>
+      <div
+        className={`flex items-center gap-2 ${highlight ? "cc-num font-semibold text-primary" : "font-medium text-foreground"}`}
+      >
         <span className="text-right">{value}</span>
         {copy && (
           <button
@@ -436,7 +566,9 @@ function ProofUpload({ depositId }: { depositId: string }) {
       .order("uploaded_at", { ascending: false });
     setDocs(data ?? []);
   }
-  useEffect(() => { refresh(); }, [depositId]);
+  useEffect(() => {
+    refresh();
+  }, [depositId]);
 
   async function submit() {
     if (!url) return toast.error("Add a link to your confirmation screenshot");
@@ -450,7 +582,10 @@ function ProofUpload({ depositId }: { depositId: string }) {
     setBusy(false);
     if (error) return toast.error(humanError(error));
     toast.success("Confirmation sent for review");
-    setUrl(""); setName(""); setOpen(false); refresh();
+    setUrl("");
+    setName("");
+    setOpen(false);
+    refresh();
   }
 
   return (
@@ -467,19 +602,30 @@ function ProofUpload({ depositId }: { depositId: string }) {
       {open && (
         <div className="mt-3 space-y-2">
           <p className="text-xs text-muted-foreground">
-            Paste a link to your bank confirmation or screenshot. It helps us match your transfer faster.
+            Paste a link to your bank confirmation or screenshot. It helps us match your transfer
+            faster.
           </p>
           <Input placeholder="https://…" value={url} onChange={(e) => setUrl(e.target.value)} />
-          <Input placeholder="Description (optional)" value={name} onChange={(e) => setName(e.target.value)} />
-          <Button size="sm" onClick={submit} disabled={busy}>{busy ? "Sending…" : "Send confirmation"}</Button>
+          <Input
+            placeholder="Description (optional)"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+          <Button size="sm" onClick={submit} disabled={busy}>
+            {busy ? "Sending…" : "Send confirmation"}
+          </Button>
         </div>
       )}
       {docs.length > 0 && (
         <ul className="mt-3 space-y-1 text-xs text-muted-foreground">
           {docs.map((d) => (
             <li key={d.id} className="flex items-center justify-between gap-2">
-              <a href={d.file_url} target="_blank" rel="noreferrer" className="truncate underline">{d.file_name}</a>
-              <Badge variant="secondary" className="capitalize">{d.status}</Badge>
+              <a href={d.file_url} target="_blank" rel="noreferrer" className="truncate underline">
+                {d.file_name}
+              </a>
+              <Badge variant="secondary" className="capitalize">
+                {d.status}
+              </Badge>
             </li>
           ))}
         </ul>

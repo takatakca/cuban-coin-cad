@@ -11,15 +11,30 @@ const sb = supabase as any;
 type ReportDef = { key: string; label: string; table: string; dateCol: string };
 const REPORTS: ReportDef[] = [
   { key: "deposits", label: "Deposits", table: "fiat_deposits", dateCol: "created_at" },
-  { key: "token_transactions", label: "Token transactions", table: "token_transactions", dateCol: "created_at" },
+  {
+    key: "token_transactions",
+    label: "Token transactions",
+    table: "token_transactions",
+    dateCol: "created_at",
+  },
   { key: "orders", label: "Orders", table: "orders", dateCol: "created_at" },
   { key: "refunds", label: "Refunds", table: "refunds", dateCol: "created_at" },
   { key: "disputes", label: "Disputes", table: "disputes", dateCol: "created_at" },
   { key: "settlements", label: "Settlements", table: "settlement_requests", dateCol: "created_at" },
   { key: "kyc_cases", label: "KYC cases", table: "kyc_cases", dateCol: "created_at" },
-  { key: "compliance_flags", label: "Compliance flags", table: "compliance_flags", dateCol: "created_at" },
+  {
+    key: "compliance_flags",
+    label: "Compliance flags",
+    table: "compliance_flags",
+    dateCol: "created_at",
+  },
   { key: "fraud_events", label: "Fraud events", table: "fraud_events", dateCol: "created_at" },
-  { key: "admin_audit_logs", label: "Admin audit logs", table: "admin_audit_logs", dateCol: "created_at" },
+  {
+    key: "admin_audit_logs",
+    label: "Admin audit logs",
+    table: "admin_audit_logs",
+    dateCol: "created_at",
+  },
 ];
 
 function toCsv(rows: any[]): string {
@@ -50,7 +65,7 @@ export function ReportsTab() {
       if (error) throw error;
       const rows = data ?? [];
       const csv = toCsv(rows);
-      const fileName = `${r.key}_${new Date().toISOString().slice(0,10)}.csv`;
+      const fileName = `${r.key}_${new Date().toISOString().slice(0, 10)}.csv`;
 
       // Compliance exports fail closed: establish the durable audit record
       // before allowing sensitive rows to leave the browser.
@@ -69,7 +84,9 @@ export function ReportsTab() {
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url; a.download = fileName; a.click();
+      a.href = url;
+      a.download = fileName;
+      a.click();
       URL.revokeObjectURL(url);
       toast.success(`${r.label}: ${rows.length} rows exported`);
     } catch (e: any) {
@@ -82,17 +99,35 @@ export function ReportsTab() {
   return (
     <Card className="p-6">
       <h3 className="text-lg font-semibold text-secondary">Compliance exports</h3>
-      <p className="mt-1 text-xs text-muted-foreground">All exports are admin-only and recorded in the audit log.</p>
+      <p className="mt-1 text-xs text-muted-foreground">
+        All exports are admin-only and recorded in the audit log.
+      </p>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
-        <div><Label>From</Label><Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></div>
-        <div><Label>To</Label><Input type="date" value={to} onChange={(e) => setTo(e.target.value)} /></div>
-        <div><Label>Status filter (optional)</Label><Input placeholder="e.g. approved" value={status} onChange={(e) => setStatus(e.target.value)} /></div>
+        <div>
+          <Label>From</Label>
+          <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+        </div>
+        <div>
+          <Label>To</Label>
+          <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+        </div>
+        <div>
+          <Label>Status filter (optional)</Label>
+          <Input
+            placeholder="e.g. approved"
+            value={status}
+            onChange={(e) => setStatus(e.target.value)}
+          />
+        </div>
       </div>
 
       <div className="mt-6 grid gap-2 sm:grid-cols-2">
         {REPORTS.map((r) => (
-          <div key={r.key} className="flex items-center justify-between rounded-lg border border-border p-3">
+          <div
+            key={r.key}
+            className="flex items-center justify-between rounded-lg border border-border p-3"
+          >
             <div>
               <div className="font-medium">{r.label}</div>
               <div className="text-xs text-muted-foreground">{r.table}</div>

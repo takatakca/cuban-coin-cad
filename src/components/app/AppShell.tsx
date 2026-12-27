@@ -22,7 +22,6 @@ import { AssistantLauncher } from "@/components/assistant/AssistantLauncher";
 import { Button } from "@/components/ui/button";
 import { CommandPalette, useCommandPalette } from "@/components/search/CommandPalette";
 
-
 const PRIMARY = [
   { to: "/dashboard", label: "Overview", icon: LayoutGrid },
   { to: "/wallet", label: "Wallet", icon: WalletIcon },
@@ -54,7 +53,6 @@ export function AppShell({
 
   useEffect(() => setPaletteOpen(false), [pathname, setPaletteOpen]);
 
-
   const initials = (user?.email ?? "?").slice(0, 2).toUpperCase();
 
   return (
@@ -81,8 +79,12 @@ export function AppShell({
               <div className="my-4 h-px bg-hairline" />
               <NavGroup
                 items={[
-                  ...(hasRole("merchant") ? [{ to: "/merchant", label: "Merchant", icon: Store } as const] : []),
-                  ...(hasRole("admin") ? [{ to: "/admin", label: "Operations", icon: ShieldCheck } as const] : []),
+                  ...(hasRole("merchant")
+                    ? [{ to: "/merchant", label: "Merchant", icon: Store } as const]
+                    : []),
+                  ...(hasRole("admin")
+                    ? [{ to: "/admin", label: "Operations", icon: ShieldCheck } as const]
+                    : []),
                 ]}
                 pathname={pathname}
               />
@@ -96,7 +98,9 @@ export function AppShell({
               {initials}
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-xs font-semibold text-foreground">{user?.email ?? "Guest"}</span>
+              <span className="block truncate text-xs font-semibold text-foreground">
+                {user?.email ?? "Guest"}
+              </span>
               <span className="flex items-center gap-1.5">
                 <EnvChip>Pilot</EnvChip>
                 <EnvChip>Devnet</EnvChip>
@@ -121,10 +125,15 @@ export function AppShell({
         <header className="cc-hairline sticky top-0 z-30 border-b bg-background/85 backdrop-blur-xl">
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 sm:px-6">
             <div className="flex min-w-0 items-center gap-4">
-              <Link to="/" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-navy text-secondary-foreground lg:hidden">
+              <Link
+                to="/"
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-navy text-secondary-foreground lg:hidden"
+              >
                 <Coins className="h-4 w-4" />
               </Link>
-              <h1 className="truncate text-base font-semibold tracking-tight text-foreground sm:text-lg">{title}</h1>
+              <h1 className="truncate text-base font-semibold tracking-tight text-foreground sm:text-lg">
+                {title}
+              </h1>
               <button
                 type="button"
                 onClick={() => setPaletteOpen(true)}
@@ -133,9 +142,10 @@ export function AppShell({
               >
                 <Search className="h-4 w-4 shrink-0" />
                 <span className="min-w-0 flex-1 truncate">Search merchants, pages and actions</span>
-                <kbd className="shrink-0 rounded border border-hairline px-1.5 py-0.5 text-[10px]">⌘K</kbd>
+                <kbd className="shrink-0 rounded border border-hairline px-1.5 py-0.5 text-[10px]">
+                  ⌘K
+                </kbd>
               </button>
-
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
               <Button
@@ -179,7 +189,6 @@ export function AppShell({
 
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
       <BottomNav />
-
     </div>
   );
 }

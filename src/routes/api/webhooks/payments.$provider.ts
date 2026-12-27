@@ -21,9 +21,10 @@ function json(data: Record<string, unknown>, status: number): Response {
   });
 }
 
-async function verifySignedBody(request: Request, provider: string): Promise<
-  { ok: true; body: string } | { ok: false; response: Response }
-> {
+async function verifySignedBody(
+  request: Request,
+  provider: string,
+): Promise<{ ok: true; body: string } | { ok: false; response: Response }> {
   const secret = process.env[`PAYMENT_WEBHOOK_SECRET_${provider.toUpperCase()}`];
   // Fail closed, including for unconfigured providers.
   if (!secret || secret.length < 32) {
@@ -75,7 +76,8 @@ export const Route = createFileRoute("/api/webhooks/payments/$provider")({
         let payload: Record<string, unknown>;
         try {
           const parsed: unknown = JSON.parse(verified.body);
-          if (!parsed || Array.isArray(parsed) || typeof parsed !== "object") throw new Error("Invalid payload");
+          if (!parsed || Array.isArray(parsed) || typeof parsed !== "object")
+            throw new Error("Invalid payload");
           payload = parsed as Record<string, unknown>;
         } catch {
           return json({ error: "Invalid JSON payload" }, 400);
@@ -86,9 +88,15 @@ export const Route = createFileRoute("/api/webhooks/payments/$provider")({
         const paymentId = payload.payment_id;
         const amount = payload.amount;
         if (
-          typeof eventId !== "string" || eventId.length < 1 || eventId.length > 128 ||
-          typeof reference !== "string" || reference.length < 1 || reference.length > 128 ||
-          typeof amount !== "number" || !Number.isFinite(amount) || amount <= 0 ||
+          typeof eventId !== "string" ||
+          eventId.length < 1 ||
+          eventId.length > 128 ||
+          typeof reference !== "string" ||
+          reference.length < 1 ||
+          reference.length > 128 ||
+          typeof amount !== "number" ||
+          !Number.isFinite(amount) ||
+          amount <= 0 ||
           (paymentId !== undefined && (typeof paymentId !== "string" || paymentId.length > 128))
         ) {
           return json({ error: "Invalid payment event" }, 400);
@@ -139,14 +147,17 @@ export const Route = createFileRoute("/api/webhooks/payments/$provider")({
               .maybeSingle();
 
             const previous = existing?.payload;
-            const sameFinancialEvent = !lookupError && previous
-              && !Array.isArray(previous) && typeof previous === "object"
-              && previous.event_id === eventId
-              && previous.event_type === "payment.confirmed"
-              && (previous.reference ?? previous.memo) === reference
-              && previous.amount === amount
-              && (previous.payment_id ?? null) === (paymentId ?? null)
-              && (previous.sender_email ?? null) === (payload.sender_email ?? null);
+            const sameFinancialEvent =
+              !lookupError &&
+              previous &&
+              !Array.isArray(previous) &&
+              typeof previous === "object" &&
+              previous.event_id === eventId &&
+              previous.event_type === "payment.confirmed" &&
+              (previous.reference ?? previous.memo) === reference &&
+              previous.amount === amount &&
+              (previous.payment_id ?? null) === (paymentId ?? null) &&
+              (previous.sender_email ?? null) === (payload.sender_email ?? null);
             if (sameFinancialEvent && existing) {
               return json({ status: "duplicate", event_id: existing.id }, 200);
             }
@@ -157,7 +168,10 @@ export const Route = createFileRoute("/api/webhooks/payments/$provider")({
           }
 
           // Never expose database error text or sensitive account details.
-          console.error("[payments] Verified event ingestion failed", { provider, code: error.code });
+          console.error("[payments] Verified event ingestion failed", {
+            provider,
+            code: error.code,
+          });
           return json({ error: "Unable to process payment event" }, 500);
         }
 

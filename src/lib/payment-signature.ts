@@ -15,9 +15,11 @@ export function isValidWebhookTimestamp(
 ): boolean {
   if (!/^\d{10}$/.test(timestamp)) return false;
   const signedTimeMs = Number(timestamp) * 1000;
-  return Number.isFinite(currentTimeMs)
-    && Number.isFinite(signedTimeMs)
-    && Math.abs(currentTimeMs - signedTimeMs) <= WEBHOOK_MAX_CLOCK_SKEW_MS;
+  return (
+    Number.isFinite(currentTimeMs) &&
+    Number.isFinite(signedTimeMs) &&
+    Math.abs(currentTimeMs - signedTimeMs) <= WEBHOOK_MAX_CLOCK_SKEW_MS
+  );
 }
 
 export async function verifyCanonicalPaymentSignature(
@@ -26,8 +28,11 @@ export async function verifyCanonicalPaymentSignature(
   rawBody: string,
   signature: string,
 ): Promise<boolean> {
-  if (secret.length < 32 || !/^\d{10}$/.test(timestamp)
-    || !/^sha256=[0-9a-f]{64}$/i.test(signature)) {
+  if (
+    secret.length < 32 ||
+    !/^\d{10}$/.test(timestamp) ||
+    !/^sha256=[0-9a-f]{64}$/i.test(signature)
+  ) {
     return false;
   }
 
@@ -48,8 +53,7 @@ export async function verifyCanonicalPaymentSignature(
   let difference = 0;
   for (let i = 0; i < expectedBytes.length; i++) {
     const offset = i * 2;
-    difference |= expectedBytes[i]
-      ^ Number.parseInt(providedHex.slice(offset, offset + 2), 16);
+    difference |= expectedBytes[i] ^ Number.parseInt(providedHex.slice(offset, offset + 2), 16);
   }
   return difference === 0;
 }

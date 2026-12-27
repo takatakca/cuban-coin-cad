@@ -1,3 +1,4 @@
+- 2026-12-26 19:20 EST | Claude C6 (Taktak) | claude/c6-prettier → PR brouillon | bloqué : 4 tests lisent le code source et cassent aux retours à la ligne | reformatage Prettier du code TS/JS seul ; tsc et lint encore en échec | fusionner #21 et #22 d'abord, puis régénérer ce reformatage et adapter les 4 assertions
 - 2026-12-25 | Codex | klean/p0-09-ci-diagnostic-20261223 → PR #18 | CI Bun et tests PostgreSQL isolés réussis après reprise sur main 030d7e75 et PR 72ac348b. Reçus dans le diagnostic P0-09. | Contrôler le dernier commit documentaire. Pilote et finance bloqués.
 
 - 2026-12-26 14:46 EST | Claude Sonnet 5.6, lane C4 | fix/c4-deps-19 → PR (issue #19) | done : montées dans les plages (bun.lock), avis 143 → 53, 0 critique ; aucun déploiement | Reste : montées majeures ; tsc (14) et lint préexistants sur main

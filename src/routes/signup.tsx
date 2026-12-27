@@ -36,7 +36,13 @@ export const Route = createFileRoute("/signup")({
 
 type StepKey = "invite" | "account" | "secure";
 
-function Stepper({ steps, current }: { steps: { key: StepKey; label: string }[]; current: StepKey }) {
+function Stepper({
+  steps,
+  current,
+}: {
+  steps: { key: StepKey; label: string }[];
+  current: StepKey;
+}) {
   const idx = steps.findIndex((s) => s.key === current);
   return (
     <div className="mt-6">

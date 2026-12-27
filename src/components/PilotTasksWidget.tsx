@@ -10,10 +10,16 @@ import { toast } from "sonner";
 const sb = supabase as any;
 
 const ICONS: Record<string, any> = {
-  not_started: Circle, in_progress: Clock, completed: CheckCircle2, blocked: AlertTriangle,
+  not_started: Circle,
+  in_progress: Clock,
+  completed: CheckCircle2,
+  blocked: AlertTriangle,
 };
 const NEXT: Record<string, string> = {
-  not_started: "in_progress", in_progress: "completed", completed: "not_started", blocked: "not_started",
+  not_started: "in_progress",
+  in_progress: "completed",
+  completed: "not_started",
+  blocked: "not_started",
 };
 
 export function PilotTasksWidget({ type = "customer" }: { type?: "customer" | "merchant" }) {
@@ -30,12 +36,20 @@ export function PilotTasksWidget({ type = "customer" }: { type?: "customer" | "m
       .eq("participant_type", type)
       .maybeSingle();
     setParticipant(p);
-    if (!p) { setTasks([]); return; }
+    if (!p) {
+      setTasks([]);
+      return;
+    }
     const { data: t } = await sb
-      .from("pilot_tasks").select("*").eq("participant_id", p.id).order("sort_order");
+      .from("pilot_tasks")
+      .select("*")
+      .eq("participant_id", p.id)
+      .order("sort_order");
     setTasks(t ?? []);
   }
-  useEffect(() => { load(); /* eslint-disable-next-line */ }, [user?.id]);
+  useEffect(() => {
+    load(); /* eslint-disable-next-line */
+  }, [user?.id]);
 
   async function advance(t: any) {
     const next = NEXT[t.status];
@@ -58,16 +72,27 @@ export function PilotTasksWidget({ type = "customer" }: { type?: "customer" | "m
             Onboarding: {participant.onboarding_status.replace(/_/g, " ")}
           </div>
         </div>
-        <Badge variant="outline">{done}/{tasks.length}</Badge>
+        <Badge variant="outline">
+          {done}/{tasks.length}
+        </Badge>
       </div>
       <ul className="mt-4 space-y-2">
         {tasks.map((t) => {
           const Icon = ICONS[t.status] ?? Circle;
           return (
-            <li key={t.id} className="flex items-center justify-between gap-3 rounded-md border border-border p-2">
+            <li
+              key={t.id}
+              className="flex items-center justify-between gap-3 rounded-md border border-border p-2"
+            >
               <div className="flex items-center gap-2 min-w-0">
-                <Icon className={`h-4 w-4 shrink-0 ${t.status === "completed" ? "text-primary" : "text-muted-foreground"}`} />
-                <span className={`text-sm truncate ${t.status === "completed" ? "line-through text-muted-foreground" : ""}`}>{t.task_title}</span>
+                <Icon
+                  className={`h-4 w-4 shrink-0 ${t.status === "completed" ? "text-primary" : "text-muted-foreground"}`}
+                />
+                <span
+                  className={`text-sm truncate ${t.status === "completed" ? "line-through text-muted-foreground" : ""}`}
+                >
+                  {t.task_title}
+                </span>
               </div>
               <Button size="sm" variant="outline" onClick={() => advance(t)}>
                 {t.status === "completed" ? "Reset" : t.status === "in_progress" ? "Done" : "Start"}

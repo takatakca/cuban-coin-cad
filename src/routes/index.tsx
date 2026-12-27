@@ -97,22 +97,26 @@ function Hero() {
             </h1>
           </Reveal>
           <Reveal delay={150}>
-            <p className="mt-6 max-w-xl text-xl font-medium leading-snug md:text-2xl">Move money. Shop across borders.</p>
+            <p className="mt-6 max-w-xl text-xl font-medium leading-snug md:text-2xl">
+              Move money. Shop across borders.
+            </p>
             <p className="mt-4 max-w-lg text-sm leading-relaxed text-secondary-foreground/72 md:text-base">
-              One secure account to add Canadian dollars, manage CCT and CCPT, and pay reviewed businesses with a clear receipt every time.
+              One secure account to add Canadian dollars, manage CCT and CCPT, and pay reviewed
+              businesses with a clear receipt every time.
             </p>
           </Reveal>
           <Reveal delay={220}>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-               <Button size="lg" className="h-12 rounded-lg px-7 text-base" asChild>
+              <Button size="lg" className="h-12 rounded-lg px-7 text-base" asChild>
                 <Link to={user ? "/dashboard" : "/signup"}>
-                  {user ? "Go to your account" : "Create your account"} <ArrowRight className="ml-2 h-4 w-4" />
+                  {user ? "Go to your account" : "Create your account"}{" "}
+                  <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>
               <Button
                 size="lg"
                 variant="outline"
-                 className="h-12 rounded-lg border-secondary-foreground/35 bg-navy/25 px-7 text-base text-secondary-foreground backdrop-blur hover:bg-secondary-foreground/10"
+                className="h-12 rounded-lg border-secondary-foreground/35 bg-navy/25 px-7 text-base text-secondary-foreground backdrop-blur hover:bg-secondary-foreground/10"
                 asChild
               >
                 <Link to="/marketplace" search={{ q: undefined }}>
@@ -139,25 +143,48 @@ function Hero() {
               <div className="p-3">
                 <div className="cc-label">Your account</div>
                 <h2 className="mt-2 text-xl font-bold">Welcome back</h2>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Your balances, activity, and security controls are ready.</p>
-                 <Button className="mt-5 h-12 w-full rounded-lg" asChild>
-                  <Link to="/dashboard">Open dashboard <ArrowRight className="h-4 w-4" /></Link>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  Your balances, activity, and security controls are ready.
+                </p>
+                <Button className="mt-5 h-12 w-full rounded-lg" asChild>
+                  <Link to="/dashboard">
+                    Open dashboard <ArrowRight className="h-4 w-4" />
+                  </Link>
                 </Button>
               </div>
             ) : (
               <div>
-                <div className="mb-5 flex items-center justify-between border-b border-foreground/15 pb-4"><span className="font-display text-lg font-semibold">Your next move.</span><ArrowUpRight className="h-5 w-5 text-primary" /></div>
-                <Button variant="outline" className="h-12 w-full rounded-lg border-foreground/25 bg-background/60 text-sm font-semibold" asChild>
-                  <Link to="/login"><Mail className="h-4 w-4 text-primary" /> Continue with email</Link>
+                <div className="mb-5 flex items-center justify-between border-b border-foreground/15 pb-4">
+                  <span className="font-display text-lg font-semibold">Your next move.</span>
+                  <ArrowUpRight className="h-5 w-5 text-primary" />
+                </div>
+                <Button
+                  variant="outline"
+                  className="h-12 w-full rounded-lg border-foreground/25 bg-background/60 text-sm font-semibold"
+                  asChild
+                >
+                  <Link to="/login">
+                    <Mail className="h-4 w-4 text-primary" /> Continue with email
+                  </Link>
                 </Button>
                 <div className="grid gap-1 px-3 py-3">
                   <div className="flex items-start gap-3 border-b py-3">
                     <LockKeyhole className="mt-0.5 h-4 w-4 text-primary" />
-                    <span><span className="block text-sm font-medium">Secure account access</span><span className="text-xs text-muted-foreground">Password and phone verification</span></span>
+                    <span>
+                      <span className="block text-sm font-medium">Secure account access</span>
+                      <span className="text-xs text-muted-foreground">
+                        Password and phone verification
+                      </span>
+                    </span>
                   </div>
                   <div className="flex items-start gap-3 py-3">
                     <BadgeCheck className="mt-0.5 h-4 w-4 text-primary" />
-                    <span><span className="block text-sm font-medium">Verified membership</span><span className="text-xs text-muted-foreground">Pilot access is reviewed</span></span>
+                    <span>
+                      <span className="block text-sm font-medium">Verified membership</span>
+                      <span className="text-xs text-muted-foreground">
+                        Pilot access is reviewed
+                      </span>
+                    </span>
                   </div>
                 </div>
                 <Button className="h-12 w-full rounded-lg text-sm font-bold" asChild>
@@ -170,9 +197,24 @@ function Hero() {
 
         <div className="cct-premiere-foot border-t border-secondary-foreground/25 pt-5">
           <div className="grid gap-4 text-xs text-secondary-foreground/62 sm:grid-cols-3">
-            <p><span className="mb-1 block font-semibold text-secondary-foreground">Money account first</span>See balances, activity, and receipts together.</p>
-            <p><span className="mb-1 block font-semibold text-secondary-foreground">Merchant-ready</span>Shop with reviewed participating businesses.</p>
-            <p><span className="mb-1 block font-semibold text-secondary-foreground">You stay in control</span>Review each movement before confirming.</p>
+            <p>
+              <span className="mb-1 block font-semibold text-secondary-foreground">
+                Money account first
+              </span>
+              See balances, activity, and receipts together.
+            </p>
+            <p>
+              <span className="mb-1 block font-semibold text-secondary-foreground">
+                Merchant-ready
+              </span>
+              Shop with reviewed participating businesses.
+            </p>
+            <p>
+              <span className="mb-1 block font-semibold text-secondary-foreground">
+                You stay in control
+              </span>
+              Review each movement before confirming.
+            </p>
           </div>
         </div>
       </div>
@@ -192,7 +234,9 @@ function OperationalRail() {
           {RAIL.map((label, i) => (
             <li key={label} className="flex items-center gap-3">
               <span className="cc-label text-foreground">{label}</span>
-              {i < RAIL.length - 1 && <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />}
+              {i < RAIL.length - 1 && (
+                <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+              )}
             </li>
           ))}
         </ol>
@@ -227,7 +271,9 @@ function SectionHead({
 
 function Panel({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`cc-hairline border bg-card p-5 shadow-[var(--shadow-card)] sm:p-6 ${className}`}>
+    <div
+      className={`cc-hairline border bg-card p-5 shadow-[var(--shadow-card)] sm:p-6 ${className}`}
+    >
       {children}
     </div>
   );
@@ -260,9 +306,18 @@ function MoneyOrganized() {
           <Reveal delay={110}>
             <ul className="mt-8 space-y-4">
               {[
-                ["Purchasing power first", "The number that matters is the largest thing on the screen."],
-                ["Activity you can read", "Deposits, conversions, purchases and refunds in one timeline."],
-                ["Receipts on everything", "Each transaction opens a full receipt you can save or dispute."],
+                [
+                  "Purchasing power first",
+                  "The number that matters is the largest thing on the screen.",
+                ],
+                [
+                  "Activity you can read",
+                  "Deposits, conversions, purchases and refunds in one timeline.",
+                ],
+                [
+                  "Receipts on everything",
+                  "Each transaction opens a full receipt you can save or dispute.",
+                ],
               ].map(([t, d]) => (
                 <li key={t} className="flex min-w-0 gap-3">
                   <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
@@ -281,7 +336,11 @@ function MoneyOrganized() {
             <div className="cc-num mt-1 text-4xl font-extrabold text-foreground">33,840</div>
             <div className="mt-4 space-y-2">
               <Row label="CCT" sub="Spendable with Canadian merchants" value="28,000.00" />
-              <Row label="CCPT" sub="Spendable with participating Cuban merchants" value="5,840.00" />
+              <Row
+                label="CCPT"
+                sub="Spendable with participating Cuban merchants"
+                value="5,840.00"
+              />
             </div>
             <div className="mt-4 space-y-2">
               <Row label="Havana Market" sub="Payment · Completed" value="−500 CCPT" />
@@ -307,13 +366,17 @@ function ConvertSection() {
             <div className="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-center">
               <div className="cc-hairline min-w-0 rounded-2xl border bg-surface p-4">
                 <div className="cc-label">You convert</div>
-                <div className="cc-num mt-1 truncate text-2xl font-bold text-foreground">2,000.00</div>
+                <div className="cc-num mt-1 truncate text-2xl font-bold text-foreground">
+                  2,000.00
+                </div>
                 <div className="text-xs text-muted-foreground">CCT · Available 28,000.00</div>
               </div>
               <ArrowRight className="mx-auto h-4 w-4 shrink-0 rotate-90 text-muted-foreground sm:rotate-0" />
               <div className="cc-hairline min-w-0 rounded-2xl border bg-surface p-4">
                 <div className="cc-label">You receive</div>
-                <div className="cc-num mt-1 truncate text-2xl font-bold text-foreground">2,000.00</div>
+                <div className="cc-num mt-1 truncate text-2xl font-bold text-foreground">
+                  2,000.00
+                </div>
                 <div className="text-xs text-muted-foreground">CCPT</div>
               </div>
             </div>
@@ -370,10 +433,26 @@ function ShopMerchants() {
 
 function AccountProtection() {
   const items = [
-    { icon: <Fingerprint className="h-5 w-5" />, title: "Identity verification", body: "Accounts are verified before larger amounts move. Email and phone confirmation are built in." },
-    { icon: <MonitorSmartphone className="h-5 w-5" />, title: "Session visibility", body: "See where your account is signed in and sign out any device you don't recognise." },
-    { icon: <ShieldCheck className="h-5 w-5" />, title: "Transaction review", body: "Every payment is reviewed and shown to you in full before you confirm it." },
-    { icon: <Receipt className="h-5 w-5" />, title: "Refunds and disputes", body: "Report a problem straight from a receipt and track the outcome in your account." },
+    {
+      icon: <Fingerprint className="h-5 w-5" />,
+      title: "Identity verification",
+      body: "Accounts are verified before larger amounts move. Email and phone confirmation are built in.",
+    },
+    {
+      icon: <MonitorSmartphone className="h-5 w-5" />,
+      title: "Session visibility",
+      body: "See where your account is signed in and sign out any device you don't recognise.",
+    },
+    {
+      icon: <ShieldCheck className="h-5 w-5" />,
+      title: "Transaction review",
+      body: "Every payment is reviewed and shown to you in full before you confirm it.",
+    },
+    {
+      icon: <Receipt className="h-5 w-5" />,
+      title: "Refunds and disputes",
+      body: "Report a problem straight from a receipt and track the outcome in your account.",
+    },
   ];
   return (
     <section className="bg-navy py-20 text-secondary-foreground md:py-24">
@@ -384,14 +463,17 @@ function AccountProtection() {
             Protection you can actually see.
           </h2>
           <p className="mt-4 text-base leading-relaxed opacity-75">
-            Controls are part of the product, not buried in a policy page. You can check them yourself at any time.
+            Controls are part of the product, not buried in a policy page. You can check them
+            yourself at any time.
           </p>
         </Reveal>
         <div className="mt-12 grid gap-px overflow-hidden border border-secondary-foreground/10 bg-secondary-foreground/10 sm:grid-cols-2">
           {items.map((p, i) => (
             <Reveal key={p.title} delay={i * 80}>
               <div className="h-full bg-navy p-6 sm:p-7">
-                <div className="flex h-11 w-11 items-center justify-center border border-secondary-foreground/10 bg-secondary-foreground/5 text-primary">{p.icon}</div>
+                <div className="flex h-11 w-11 items-center justify-center border border-secondary-foreground/10 bg-secondary-foreground/5 text-primary">
+                  {p.icon}
+                </div>
                 <h3 className="mt-4 font-display text-lg font-bold">{p.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed opacity-70">{p.body}</p>
               </div>
@@ -400,10 +482,18 @@ function AccountProtection() {
         </div>
         <Reveal delay={120}>
           <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-            <Link to="/compliance" className="opacity-80 underline-offset-4 hover:underline">Compliance program</Link>
-            <Link to="/risk-disclosure" className="opacity-80 underline-offset-4 hover:underline">Risk disclosure</Link>
-            <Link to="/fees" className="opacity-80 underline-offset-4 hover:underline">Fees</Link>
-            <Link to="/security" className="opacity-80 underline-offset-4 hover:underline">Account security</Link>
+            <Link to="/compliance" className="opacity-80 underline-offset-4 hover:underline">
+              Compliance program
+            </Link>
+            <Link to="/risk-disclosure" className="opacity-80 underline-offset-4 hover:underline">
+              Risk disclosure
+            </Link>
+            <Link to="/fees" className="opacity-80 underline-offset-4 hover:underline">
+              Fees
+            </Link>
+            <Link to="/security" className="opacity-80 underline-offset-4 hover:underline">
+              Account security
+            </Link>
           </div>
         </Reveal>
       </div>
@@ -424,7 +514,8 @@ function AssistantSection() {
           <Reveal delay={110}>
             <p className="mt-6 flex items-start gap-2 text-sm text-muted-foreground">
               <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-              Canada Coin will never ask for your password, one-time code, recovery phrase or private key.
+              Canada Coin will never ask for your password, one-time code, recovery phrase or
+              private key.
             </p>
           </Reveal>
         </div>
@@ -440,7 +531,9 @@ function AssistantSection() {
                   Pay Havana Market 500
                 </span>
               </div>
-              <p className="text-foreground">Payment prepared. Review the details and confirm it yourself.</p>
+              <p className="text-foreground">
+                Payment prepared. Review the details and confirm it yourself.
+              </p>
               <div className="cc-hairline rounded-2xl border bg-surface p-4">
                 <div className="cc-label">Payment prepared</div>
                 <div className="cc-num mt-1 text-xl font-bold text-foreground">500 CCPT</div>
@@ -517,7 +610,8 @@ function FinalCta() {
             Reviewed merchants · Verified accounts
           </div>
           <h2 className="relative mt-4 font-display text-3xl font-bold md:text-[2.75rem]">
-            Money built for <span className="font-display font-normal italic text-primary">real commerce.</span>
+            Money built for{" "}
+            <span className="font-display font-normal italic text-primary">real commerce.</span>
           </h2>
           <div className="relative mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <Button size="lg" className="h-12 px-6 text-base" asChild>

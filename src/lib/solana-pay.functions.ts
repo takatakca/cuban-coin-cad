@@ -44,7 +44,8 @@ const NETWORK = () => process.env.SOLANA_NETWORK || "devnet";
 const TREASURY = () => process.env.SOLANA_TREASURY_PUBLIC_KEY || "";
 
 async function getMintForToken(token: "CCT" | "CCPT"): Promise<string | null> {
-  const env = token === "CCT" ? process.env.SOLANA_CCT_MINT_ADDRESS : process.env.SOLANA_CCPT_MINT_ADDRESS;
+  const env =
+    token === "CCT" ? process.env.SOLANA_CCT_MINT_ADDRESS : process.env.SOLANA_CCPT_MINT_ADDRESS;
   if (env) return env;
   const { data } = await supabaseAdmin
     .from("solana_token_mints" as any)
@@ -88,12 +89,17 @@ export const createSolanaPayRequest = createServerFn({ method: "POST" })
     // Merchant: country + solana wallet
     const { data: merchant } = await supabaseAdmin
       .from("merchants")
-      .select("country, status, risk_level, cuba_redemption_allowed, solana_wallet_address, solana_wallet_verified")
+      .select(
+        "country, status, risk_level, cuba_redemption_allowed, solana_wallet_address, solana_wallet_verified",
+      )
       .eq("id", order.merchant_id)
       .maybeSingle();
     if (!merchant) throw new Error("Merchant not found");
-    if (merchant.status !== "approved" || merchant.risk_level === "high"
-      || merchant.risk_level === "blocked") {
+    if (
+      merchant.status !== "approved" ||
+      merchant.risk_level === "high" ||
+      merchant.risk_level === "blocked"
+    ) {
       throw new Error("Merchant compliance approval is required");
     }
     if (merchant.country !== "CA" && merchant.country !== "CU") {
@@ -107,9 +113,10 @@ export const createSolanaPayRequest = createServerFn({ method: "POST" })
     const mint = await getMintForToken(token);
     if (!mint) throw new Error(`No active ${token} mint configured`);
 
-    const recipientStr = (merchant.solana_wallet_address && merchant.solana_wallet_verified)
-      ? merchant.solana_wallet_address
-      : TREASURY();
+    const recipientStr =
+      merchant.solana_wallet_address && merchant.solana_wallet_verified
+        ? merchant.solana_wallet_address
+        : TREASURY();
     if (!recipientStr) throw new Error("No recipient wallet available (treasury not configured)");
 
     if (!isValidPubkey(recipientStr) || !isValidPubkey(mint)) {

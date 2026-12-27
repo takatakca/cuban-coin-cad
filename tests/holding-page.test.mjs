@@ -8,7 +8,17 @@ const html = readFileSync(new URL("../deploy/holding-page/index.html", import.me
 const visible = html.replace(/<!--[\s\S]*?-->/g, "").replace(/<style[\s\S]*?<\/style>/g, "");
 
 test("aucune offre financière ni chiffre de marché", () => {
-  for (const bad of [/buy now/i, /\bAPY\b/i, /market cap/i, /capitalisation/i, /staking/i, /\$\s?\d/, /\d\s?\$/, /fairtrade/i, /tarif/i]) {
+  for (const bad of [
+    /buy now/i,
+    /\bAPY\b/i,
+    /market cap/i,
+    /capitalisation/i,
+    /staking/i,
+    /\$\s?\d/,
+    /\d\s?\$/,
+    /fairtrade/i,
+    /tarif/i,
+  ]) {
     assert.doesNotMatch(visible, bad, `motif interdit : ${bad}`);
   }
 });

@@ -7,13 +7,22 @@ import { AlertTriangle, CheckCircle2 } from "lucide-react";
 const sb = supabase as any;
 
 type Counts = {
-  users: number; verifiedUsers: number; kycPending: number;
-  merchants: number; merchantsPending: number;
-  depositsPending: number; depositsConfirmed: number;
-  refundsOpen: number; disputesOpen: number;
-  flagsOpen: number; fraudOpen: number;
-  maintenance: boolean; mainnet: boolean; publicTrading: boolean;
-  devnetMints: number; treasury: string | null;
+  users: number;
+  verifiedUsers: number;
+  kycPending: number;
+  merchants: number;
+  merchantsPending: number;
+  depositsPending: number;
+  depositsConfirmed: number;
+  refundsOpen: number;
+  disputesOpen: number;
+  flagsOpen: number;
+  fraudOpen: number;
+  maintenance: boolean;
+  mainnet: boolean;
+  publicTrading: boolean;
+  devnetMints: number;
+  treasury: string | null;
 };
 
 async function countTable(table: string, filter?: (q: any) => any): Promise<number> {
@@ -30,9 +39,21 @@ export function OverviewTab() {
   useEffect(() => {
     (async () => {
       try {
-        const [users, verifiedUsers, kycPending, merchants, merchantsPending,
-          depositsPending, depositsConfirmed, refundsOpen, disputesOpen,
-          flagsOpen, fraudOpen, settings, mints] = await Promise.all([
+        const [
+          users,
+          verifiedUsers,
+          kycPending,
+          merchants,
+          merchantsPending,
+          depositsPending,
+          depositsConfirmed,
+          refundsOpen,
+          disputesOpen,
+          flagsOpen,
+          fraudOpen,
+          settings,
+          mints,
+        ] = await Promise.all([
           countTable("profiles"),
           countTable("profiles", (q) => q.eq("phone_verified", true)),
           countTable("kyc_cases", (q) => q.in("status", ["pending", "in_review"])),
@@ -41,29 +62,47 @@ export function OverviewTab() {
           countTable("fiat_deposits", (q) => q.in("status", ["pending", "awaiting_confirmation"])),
           countTable("fiat_deposits", (q) => q.eq("status", "confirmed")),
           countTable("refunds", (q) => q.in("status", ["requested", "under_review"])),
-          countTable("disputes", (q) => q.in("status", ["open", "under_review", "merchant_responded"])),
+          countTable("disputes", (q) =>
+            q.in("status", ["open", "under_review", "merchant_responded"]),
+          ),
           countTable("compliance_flags", (q) => q.eq("status", "open")),
           countTable("fraud_events", (q) => q.eq("status", "open")),
           sb.from("platform_settings").select("key,value"),
-          sb.from("solana_token_mints").select("mint_address,authority_public_key").eq("network", "devnet").eq("status", "active"),
+          sb
+            .from("solana_token_mints")
+            .select("mint_address,authority_public_key")
+            .eq("network", "devnet")
+            .eq("status", "active"),
         ]);
         const get = (k: string) => settings.data?.find((s: any) => s.key === k)?.value === true;
-        const treasury = mints.data?.find((m: any) => m.authority_public_key)?.authority_public_key ?? null;
+        const treasury =
+          mints.data?.find((m: any) => m.authority_public_key)?.authority_public_key ?? null;
         setC({
-          users, verifiedUsers, kycPending, merchants, merchantsPending,
-          depositsPending, depositsConfirmed, refundsOpen, disputesOpen,
-          flagsOpen, fraudOpen,
+          users,
+          verifiedUsers,
+          kycPending,
+          merchants,
+          merchantsPending,
+          depositsPending,
+          depositsConfirmed,
+          refundsOpen,
+          disputesOpen,
+          flagsOpen,
+          fraudOpen,
           maintenance: get("maintenance_mode"),
           mainnet: get("mainnet_enabled"),
           publicTrading: get("public_trading_enabled"),
           devnetMints: mints.data?.length ?? 0,
           treasury,
         });
-      } finally { setLoading(false); }
+      } finally {
+        setLoading(false);
+      }
     })();
   }, []);
 
-  if (loading) return <Card className="p-6 text-sm text-muted-foreground">Loading platform health…</Card>;
+  if (loading)
+    return <Card className="p-6 text-sm text-muted-foreground">Loading platform health…</Card>;
   if (!c) return <Card className="p-6 text-sm text-destructive">Failed to load overview.</Card>;
 
   const warnings: string[] = [];
@@ -82,13 +121,20 @@ export function OverviewTab() {
             <AlertTriangle className="mt-0.5 h-5 w-5" />
             <div>
               <div className="font-semibold">Health warnings</div>
-              <ul className="mt-1 list-disc pl-5">{warnings.map((w) => <li key={w}>{w}</li>)}</ul>
+              <ul className="mt-1 list-disc pl-5">
+                {warnings.map((w) => (
+                  <li key={w}>{w}</li>
+                ))}
+              </ul>
             </div>
           </div>
         </Card>
       ) : (
         <Card className="border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-900">
-          <div className="flex items-center gap-2"><CheckCircle2 className="h-5 w-5" /><span>No platform health warnings.</span></div>
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="h-5 w-5" />
+            <span>No platform health warnings.</span>
+          </div>
         </Card>
       )}
 
@@ -100,11 +146,19 @@ export function OverviewTab() {
 
       <Section title="Merchants">
         <Stat label="Total merchants" value={c.merchants} />
-        <Stat label="Pending merchants" value={c.merchantsPending} highlight={c.merchantsPending > 0} />
+        <Stat
+          label="Pending merchants"
+          value={c.merchantsPending}
+          highlight={c.merchantsPending > 0}
+        />
       </Section>
 
       <Section title="Finance">
-        <Stat label="Deposits pending" value={c.depositsPending} highlight={c.depositsPending > 0} />
+        <Stat
+          label="Deposits pending"
+          value={c.depositsPending}
+          highlight={c.depositsPending > 0}
+        />
         <Stat label="Deposits confirmed" value={c.depositsConfirmed} />
         <Stat label="Open refunds" value={c.refundsOpen} highlight={c.refundsOpen > 0} />
         <Stat label="Open disputes" value={c.disputesOpen} highlight={c.disputesOpen > 0} />
@@ -117,7 +171,12 @@ export function OverviewTab() {
 
       <Section title="Platform">
         <StatusCard label="Maintenance mode" on={c.maintenance} okWhen="off" />
-        <StatusCard label="Solana devnet" on={c.devnetMints > 0} okWhen="on" detail={`${c.devnetMints} mint(s)`} />
+        <StatusCard
+          label="Solana devnet"
+          on={c.devnetMints > 0}
+          okWhen="on"
+          detail={`${c.devnetMints} mint(s)`}
+        />
         <StatusCard label="Mainnet" on={c.mainnet} okWhen="off" />
         <StatusCard label="Public trading" on={c.publicTrading} okWhen="off" />
       </Section>
@@ -143,7 +202,17 @@ function Stat({ label, value, highlight }: { label: string; value: number; highl
   );
 }
 
-function StatusCard({ label, on, okWhen, detail }: { label: string; on: boolean; okWhen: "on" | "off"; detail?: string }) {
+function StatusCard({
+  label,
+  on,
+  okWhen,
+  detail,
+}: {
+  label: string;
+  on: boolean;
+  okWhen: "on" | "off";
+  detail?: string;
+}) {
   const isOk = (okWhen === "on" && on) || (okWhen === "off" && !on);
   return (
     <Card className={`p-4 ${isOk ? "" : "border-destructive"}`}>

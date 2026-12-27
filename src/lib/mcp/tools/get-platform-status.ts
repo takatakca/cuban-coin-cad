@@ -4,7 +4,8 @@ import { z } from "zod";
 export default defineTool({
   name: "get_platform_status",
   title: "Get platform status",
-  description: "Returns high-level Canada Coin Token platform status: pilot mode, public signup, and pilot capability flags.",
+  description:
+    "Returns high-level Canada Coin Token platform status: pilot mode, public signup, and pilot capability flags.",
   inputSchema: {},
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async () => {
@@ -17,14 +18,14 @@ export default defineTool({
     const supabase = createClient(url, key, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
-    const { data, error } = await supabase
-      .from("platform_settings")
-      .select("key,value");
+    const { data, error } = await supabase.from("platform_settings").select("key,value");
     if (error) {
       return { content: [{ type: "text", text: error.message }], isError: true };
     }
     const settings: Record<string, unknown> = {};
-    (data ?? []).forEach((r: any) => { settings[r.key] = r.value; });
+    (data ?? []).forEach((r: any) => {
+      settings[r.key] = r.value;
+    });
     return {
       content: [{ type: "text", text: JSON.stringify(settings, null, 2) }],
       structuredContent: { settings },

@@ -23,23 +23,44 @@ const CONTEXTS: { match: RegExp; intro: string; suggestions: string[] }[] = [
     match: /wallet/i,
     intro:
       "Your wallet holds CCT (funded in Canadian dollars) and CCPT (accepted by participating merchants). I can explain a balance, prepare a conversion, or help you link a wallet.",
-    suggestions: ["Explain my balances", "Convert CCT to CCPT", "Add money", "Is linking a wallet required?"],
+    suggestions: [
+      "Explain my balances",
+      "Convert CCT to CCPT",
+      "Add money",
+      "Is linking a wallet required?",
+    ],
   },
   {
     match: /marketplace|merchant|store/i,
-    intro: "Looking for something specific? I can help you narrow the marketplace by category, city or price.",
-    suggestions: ["Find a merchant", "Show food merchants", "What can I buy under 2,000 CCPT?", "How does checkout work?"],
+    intro:
+      "Looking for something specific? I can help you narrow the marketplace by category, city or price.",
+    suggestions: [
+      "Find a merchant",
+      "Show food merchants",
+      "What can I buy under 2,000 CCPT?",
+      "How does checkout work?",
+    ],
   },
   {
     match: /add money|buy|fund/i,
-    intro: "I can walk you through funding your account and explain how long a transfer usually takes to appear.",
-    suggestions: ["How do I add money?", "Why is my deposit pending?", "What are my limits?", "Explain the rate"],
+    intro:
+      "I can walk you through funding your account and explain how long a transfer usually takes to appear.",
+    suggestions: [
+      "How do I add money?",
+      "Why is my deposit pending?",
+      "What are my limits?",
+      "Explain the rate",
+    ],
   },
   {
     match: /security|verification|kyc/i,
     intro:
       "I can explain your verification status, protections on your account and what each security setting does. I can never change them for you.",
-    suggestions: ["What does verification unlock?", "Explain my sessions", "How is my money protected?"],
+    suggestions: [
+      "What does verification unlock?",
+      "Explain my sessions",
+      "How is my money protected?",
+    ],
   },
   {
     match: /activity|orders|receipt/i,
@@ -58,7 +79,6 @@ function contextFor(context: string) {
   return CONTEXTS.find((c) => c.match.test(context)) ?? DEFAULT_CONTEXT;
 }
 
-
 /** Local, read-and-prepare only. The assistant never executes money movement. */
 function respond(input: string): Msg {
   const text = input.toLowerCase();
@@ -71,7 +91,12 @@ function respond(input: string): Msg {
       id,
       role: "assistant",
       text: "Payment prepared. Review the details and confirm it yourself.",
-      prepared: { kind: "payment", amount: amount || 0, token: /cct\b/.test(text) ? "CCT" : "CCPT", merchant },
+      prepared: {
+        kind: "payment",
+        amount: amount || 0,
+        token: /cct\b/.test(text) ? "CCT" : "CCPT",
+        merchant,
+      },
     };
   }
   if (/convert/.test(text)) {
@@ -115,14 +140,17 @@ function respond(input: string): Msg {
 export function AssistantLauncher({ context }: { context: string }) {
   const ctx = contextFor(context);
   const [open, setOpen] = useState(false);
-  const [messages, setMessages] = useState<Msg[]>([{ id: "intro", role: "assistant", text: ctx.intro }]);
+  const [messages, setMessages] = useState<Msg[]>([
+    { id: "intro", role: "assistant", text: ctx.intro },
+  ]);
   const [input, setInput] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    setMessages((m) => (m.length === 1 ? [{ id: "intro", role: "assistant", text: ctx.intro }] : m));
+    setMessages((m) =>
+      m.length === 1 ? [{ id: "intro", role: "assistant", text: ctx.intro }] : m,
+    );
   }, [ctx.intro]);
-
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -162,13 +190,20 @@ export function AssistantLauncher({ context }: { context: string }) {
 
           <div className="flex-1 space-y-4 overflow-y-auto px-5 py-5">
             {messages.map((m) => (
-              <div key={m.id} className={cn("text-sm leading-relaxed", m.role === "user" && "flex justify-end")}>
+              <div
+                key={m.id}
+                className={cn("text-sm leading-relaxed", m.role === "user" && "flex justify-end")}
+              >
                 {m.role === "user" ? (
-                  <span className="max-w-[85%] rounded-2xl bg-primary px-3.5 py-2 text-primary-foreground">{m.text}</span>
+                  <span className="max-w-[85%] rounded-2xl bg-primary px-3.5 py-2 text-primary-foreground">
+                    {m.text}
+                  </span>
                 ) : (
                   <div className="space-y-3 text-foreground">
                     <p>{m.text}</p>
-                    {m.prepared && <PreparedCard prepared={m.prepared} onNavigate={() => setOpen(false)} />}
+                    {m.prepared && (
+                      <PreparedCard prepared={m.prepared} onNavigate={() => setOpen(false)} />
+                    )}
                   </div>
                 )}
               </div>
@@ -209,8 +244,8 @@ export function AssistantLauncher({ context }: { context: string }) {
             </form>
             <p className="mt-3 flex items-start gap-1.5 text-[11px] leading-snug text-muted-foreground">
               <ShieldCheck className="mt-px h-3.5 w-3.5 shrink-0" />
-              Canada Coin support will never ask for your password, one-time code, private key or recovery phrase. The
-              assistant cannot move money or change your security settings.
+              Canada Coin support will never ask for your password, one-time code, private key or
+              recovery phrase. The assistant cannot move money or change your security settings.
             </p>
           </div>
         </SheetContent>
@@ -231,15 +266,21 @@ function PreparedCard({ prepared, onNavigate }: { prepared: Prepared; onNavigate
   }
 
   const label =
-    prepared.kind === "payment" ? "Payment prepared" : prepared.kind === "conversion" ? "Conversion prepared" : "Add money";
-  const intent = prepared.kind === "payment" ? "pay" : prepared.kind === "conversion" ? "convert" : "add_money";
+    prepared.kind === "payment"
+      ? "Payment prepared"
+      : prepared.kind === "conversion"
+        ? "Conversion prepared"
+        : "Add money";
+  const intent =
+    prepared.kind === "payment" ? "pay" : prepared.kind === "conversion" ? "convert" : "add_money";
 
   return (
     <div className="cc-hairline rounded-2xl border bg-surface p-4">
       <div className="cc-label">{label}</div>
       {"amount" in prepared && !!prepared.amount && (
         <div className="cc-num mt-1 text-xl font-bold text-foreground">
-          {prepared.amount.toLocaleString("en-CA")} {prepared.kind === "payment" ? prepared.token : "CCT"}
+          {prepared.amount.toLocaleString("en-CA")}{" "}
+          {prepared.kind === "payment" ? prepared.token : "CCT"}
         </div>
       )}
       {prepared.kind === "payment" && prepared.merchant && (
@@ -250,7 +291,9 @@ function PreparedCard({ prepared, onNavigate }: { prepared: Prepared; onNavigate
           Review {prepared.kind === "conversion" ? "conversion" : "payment"}
         </Link>
       </Button>
-      <p className="mt-2 text-[11px] text-muted-foreground">You confirm this yourself. The assistant cannot submit it.</p>
+      <p className="mt-2 text-[11px] text-muted-foreground">
+        You confirm this yourself. The assistant cannot submit it.
+      </p>
     </div>
   );
 }

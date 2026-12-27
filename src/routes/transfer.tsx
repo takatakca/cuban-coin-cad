@@ -13,7 +13,16 @@ import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { formatToken, humanError, shortRef } from "@/lib/money";
 import { toast } from "sonner";
-import { ArrowDownToLine, Repeat, Store, QrCode, Check, CircleCheck, ChevronRight, BadgeCheck } from "lucide-react";
+import {
+  ArrowDownToLine,
+  Repeat,
+  Store,
+  QrCode,
+  Check,
+  CircleCheck,
+  ChevronRight,
+  BadgeCheck,
+} from "lucide-react";
 import { riskLanguage, TONE_CLASS } from "@/lib/status";
 
 type Intent = "add_money" | "convert" | "pay" | "scan";
@@ -35,9 +44,16 @@ export const Route = createFileRoute("/transfer")({
   head: () => ({
     meta: [
       { title: "Move money — Canada Coin Token" },
-      { name: "description", content: "Add money, convert CCT to CCPT, or pay a verified merchant with a reviewed, confirmed transaction." },
+      {
+        name: "description",
+        content:
+          "Add money, convert CCT to CCPT, or pay a verified merchant with a reviewed, confirmed transaction.",
+      },
       { property: "og:title", content: "Move money — Canada Coin Token" },
-      { property: "og:description", content: "A guided, reviewed way to add money, convert tokens and pay verified merchants." },
+      {
+        property: "og:description",
+        content: "A guided, reviewed way to add money, convert tokens and pay verified merchants.",
+      },
     ],
   }),
   component: () => (
@@ -48,10 +64,30 @@ export const Route = createFileRoute("/transfer")({
 });
 
 const INTENTS = [
-  { id: "add_money" as const, label: "Add money", desc: "Fund your account with Interac e-Transfer", icon: ArrowDownToLine },
-  { id: "convert" as const, label: "Convert CCT → CCPT", desc: "Prepare credits for Cuban merchants", icon: Repeat },
-  { id: "pay" as const, label: "Pay a merchant", desc: "Buy from a verified marketplace merchant", icon: Store },
-  { id: "scan" as const, label: "Scan merchant QR", desc: "Pay an order with your Solana wallet", icon: QrCode },
+  {
+    id: "add_money" as const,
+    label: "Add money",
+    desc: "Fund your account with Interac e-Transfer",
+    icon: ArrowDownToLine,
+  },
+  {
+    id: "convert" as const,
+    label: "Convert CCT → CCPT",
+    desc: "Prepare credits for Cuban merchants",
+    icon: Repeat,
+  },
+  {
+    id: "pay" as const,
+    label: "Pay a merchant",
+    desc: "Buy from a verified marketplace merchant",
+    icon: Store,
+  },
+  {
+    id: "scan" as const,
+    label: "Scan merchant QR",
+    desc: "Pay an order with your Solana wallet",
+    icon: QrCode,
+  },
 ];
 
 interface ProductRow {
@@ -92,7 +128,10 @@ function parseTransactionQuote(value: unknown): TransactionQuote | null {
     (q.intent !== "convert" && q.intent !== "pay") ||
     !(q.product_id === null || typeof q.product_id === "string") ||
     !(q.merchant_id === null || typeof q.merchant_id === "string") ||
-    !(q.quantity === null || (typeof q.quantity === "number" && Number.isInteger(q.quantity) && q.quantity > 0)) ||
+    !(
+      q.quantity === null ||
+      (typeof q.quantity === "number" && Number.isInteger(q.quantity) && q.quantity > 0)
+    ) ||
     !isToken(q.debit_token) ||
     !isToken(q.credit_token) ||
     !finitePositive(q.debit_amount) ||
@@ -104,7 +143,8 @@ function parseTransactionQuote(value: unknown): TransactionQuote | null {
     typeof q.expires_at !== "string" ||
     !Number.isFinite(Date.parse(q.created_at)) ||
     !Number.isFinite(Date.parse(q.expires_at))
-  ) return null;
+  )
+    return null;
   return q as unknown as TransactionQuote;
 }
 
@@ -123,15 +163,28 @@ function Transfer() {
   const [quote, setQuote] = useState<TransactionQuote | null>(null);
   const [quoteError, setQuoteError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [receipt, setReceipt] = useState<{ title: string; amount: number; token: string; ref: string; activityId?: string } | null>(null);
+  const [receipt, setReceipt] = useState<{
+    title: string;
+    amount: number;
+    token: string;
+    ref: string;
+    activityId?: string;
+  } | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!user) return;
     (async () => {
-      const { data: w } = await supabase.from("wallets").select("id").eq("user_id", user.id).maybeSingle();
+      const { data: w } = await supabase
+        .from("wallets")
+        .select("id")
+        .eq("user_id", user.id)
+        .maybeSingle();
       if (w) {
-        const { data: b } = await supabase.from("wallet_balances").select("token,balance").eq("wallet_id", w.id);
+        const { data: b } = await supabase
+          .from("wallet_balances")
+          .select("token,balance")
+          .eq("wallet_id", w.id);
         const next = { CCT: 0, CCPT: 0 };
         b?.forEach((row) => {
           if (row.token === "CCT") next.CCT = Number(row.balance);
@@ -151,7 +204,10 @@ function Transfer() {
     })();
   }, [user]);
 
-  const product = useMemo(() => products.find((p) => p.id === productId) ?? null, [products, productId]);
+  const product = useMemo(
+    () => products.find((p) => p.id === productId) ?? null,
+    [products, productId],
+  );
   const numericAmount = Number(amount) || 0;
   const payAmount = intent === "pay" ? Number(product?.price_cct ?? 0) : numericAmount;
 
@@ -161,28 +217,35 @@ function Transfer() {
     setQuoteError(null);
     setBusy(true);
     try {
-      if (intent !== "convert" && intent !== "pay") throw new Error("This transaction type cannot be quoted.");
+      if (intent !== "convert" && intent !== "pay")
+        throw new Error("This transaction type cannot be quoted.");
       const { data: quoteData, error: quoteRpcError } = await supabase.rpc(
         "issue_transaction_quote" as never,
         {
           p_intent: intent,
           p_amount: intent === "convert" ? numericAmount : null,
-          p_product_id: intent === "pay" ? product?.id ?? null : null,
+          p_product_id: intent === "pay" ? (product?.id ?? null) : null,
           p_quantity: 1,
         } as never,
       );
       if (quoteRpcError) throw quoteRpcError;
       const nextQuote = parseTransactionQuote(quoteData);
       if (!nextQuote) throw new Error("The server returned an incomplete transaction quote.");
-      if (nextQuote.intent !== intent) throw new Error("The server quote does not match the requested transaction.");
-      if (Date.parse(nextQuote.expires_at) <= Date.now()) throw new Error("The server quote expired before review.");
+      if (nextQuote.intent !== intent)
+        throw new Error("The server quote does not match the requested transaction.");
+      if (Date.parse(nextQuote.expires_at) <= Date.now())
+        throw new Error("The server quote expired before review.");
 
       if (intent === "convert") {
         if (nextQuote.product_id !== null || nextQuote.merchant_id !== null) {
           throw new Error("The conversion quote contains an unexpected merchant or product.");
         }
       } else {
-        if (!product || nextQuote.product_id !== product.id || nextQuote.merchant_id !== product.merchant_id) {
+        if (
+          !product ||
+          nextQuote.product_id !== product.id ||
+          nextQuote.merchant_id !== product.merchant_id
+        ) {
           throw new Error("The server quote does not match the selected merchant purchase.");
         }
       }
@@ -206,7 +269,10 @@ function Transfer() {
       if (riskError) throw riskError;
       setRisk(riskData as unknown as RiskOutcome);
     } catch (e) {
-      const message = humanError(e, "A verified server quote is not available. Nothing can be confirmed.");
+      const message = humanError(
+        e,
+        "A verified server quote is not available. Nothing can be confirmed.",
+      );
       setQuote(null);
       setRisk(null);
       setQuoteError(message);
@@ -230,7 +296,8 @@ function Transfer() {
     }
     if (intent === "pay") {
       if (!product) return toast.error("Choose what you're paying for.");
-      if (!Number.isFinite(payAmount) || payAmount <= 0) return toast.error("This listing has no valid price.");
+      if (!Number.isFinite(payAmount) || payAmount <= 0)
+        return toast.error("This listing has no valid price.");
     }
     setStep(4);
     void prepareServerReview();
@@ -261,7 +328,9 @@ function Transfer() {
       } as never);
       if (rlError) throw rlError;
       if (allowed === false) {
-        toast.error("You've made a lot of attempts recently. Please wait a little while and try again.");
+        toast.error(
+          "You've made a lot of attempts recently. Please wait a little while and try again.",
+        );
         setBusy(false);
         return;
       }
@@ -293,7 +362,9 @@ function Transfer() {
       }
       setStep(6);
     } catch (e) {
-      toast.error(humanError(e, "We couldn't complete this payment. Your balance has not changed."));
+      toast.error(
+        humanError(e, "We couldn't complete this payment. Your balance has not changed."),
+      );
     } finally {
       setBusy(false);
     }
@@ -306,7 +377,9 @@ function Transfer() {
     <PageFrame title="Move money">
       <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:py-12">
         <header className="max-w-2xl">
-          <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">Move money</h1>
+          <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+            Move money
+          </h1>
           <p className="mt-2 text-muted-foreground">
             Every money movement is reviewed before it happens. Nothing is sent on the first click.
           </p>
@@ -318,7 +391,10 @@ function Transfer() {
               <button
                 key={id}
                 type="button"
-                onClick={() => { setIntent(id); setStep(2); }}
+                onClick={() => {
+                  setIntent(id);
+                  setStep(2);
+                }}
                 className="flex w-full items-center gap-4 p-4 text-left transition-colors hover:bg-muted/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-muted text-foreground">
@@ -340,7 +416,8 @@ function Transfer() {
                 <Card className="p-6 sm:p-8">
                   {intent === "pay" ? (
                     <p className="text-sm text-muted-foreground">
-                      The amount comes from the merchant's listed price. Continue to choose what you're paying for.
+                      The amount comes from the merchant's listed price. Continue to choose what
+                      you're paying for.
                     </p>
                   ) : intent === "add_money" || intent === "scan" ? (
                     <p className="text-sm text-muted-foreground">
@@ -350,7 +427,9 @@ function Transfer() {
                     </p>
                   ) : (
                     <>
-                      <span className="cc-label text-xs uppercase tracking-wide text-muted-foreground">Amount</span>
+                      <span className="cc-label text-xs uppercase tracking-wide text-muted-foreground">
+                        Amount
+                      </span>
                       <div className="mt-3 flex items-baseline gap-3">
                         <input
                           id="amount"
@@ -361,11 +440,20 @@ function Transfer() {
                           aria-label="Amount to convert"
                           className="cc-num w-full border-0 bg-transparent p-0 text-5xl font-semibold tracking-tight text-foreground outline-none sm:text-6xl"
                         />
-                        <span className="shrink-0 text-xl font-medium text-muted-foreground">CCT</span>
+                        <span className="shrink-0 text-xl font-medium text-muted-foreground">
+                          CCT
+                        </span>
                       </div>
                       <div className="mt-4 flex items-center justify-between gap-3">
-                        <p className="text-sm text-muted-foreground">Available {formatToken(balances.CCT, "CCT")}</p>
-                        <Button type="button" variant="outline" size="sm" onClick={() => setAmount(String(balances.CCT))}>
+                        <p className="text-sm text-muted-foreground">
+                          Available {formatToken(balances.CCT, "CCT")}
+                        </p>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setAmount(String(balances.CCT))}
+                        >
                           Max
                         </Button>
                       </div>
@@ -388,8 +476,12 @@ function Transfer() {
                     </>
                   )}
                   <div className="mt-6 flex gap-2">
-                    <Button variant="outline" className="flex-1" onClick={() => setStep(1)}>Back</Button>
-                    <Button className="flex-1" onClick={() => setStep(3)}>Continue</Button>
+                    <Button variant="outline" className="flex-1" onClick={() => setStep(1)}>
+                      Back
+                    </Button>
+                    <Button className="flex-1" onClick={() => setStep(3)}>
+                      Continue
+                    </Button>
                   </div>
                 </Card>
               )}
@@ -407,7 +499,10 @@ function Transfer() {
                       ) : products.length === 0 ? (
                         <p className="mt-3 text-sm text-muted-foreground">
                           No merchant listings are available yet.{" "}
-                          <Link to="/marketplace" search={{ q: undefined }} className="underline">Browse the marketplace</Link>.
+                          <Link to="/marketplace" search={{ q: undefined }} className="underline">
+                            Browse the marketplace
+                          </Link>
+                          .
                         </p>
                       ) : (
                         <div className="mt-3 grid max-h-96 gap-2 overflow-y-auto pr-1">
@@ -417,27 +512,36 @@ function Transfer() {
                               type="button"
                               onClick={() => setProductId(p.id)}
                               className={`flex items-center justify-between gap-3 rounded-xl border p-3 text-left transition-colors ${
-                                productId === p.id ? "border-primary bg-primary/5" : "border-border hover:bg-muted/60"
+                                productId === p.id
+                                  ? "border-primary bg-primary/5"
+                                  : "border-border hover:bg-muted/60"
                               }`}
                             >
                               <span className="min-w-0">
-                                <span className="block truncate font-medium text-foreground">{p.title}</span>
+                                <span className="block truncate font-medium text-foreground">
+                                  {p.title}
+                                </span>
                                 <span className="flex items-center gap-1.5 truncate text-xs text-muted-foreground">
                                   {p.merchants?.business_name}
-                                  <BadgeCheck className="h-3 w-3 text-success" />
-                                  · {p.merchants?.country}
+                                  <BadgeCheck className="h-3 w-3 text-success" />·{" "}
+                                  {p.merchants?.country}
                                 </span>
                               </span>
                               <span className="cc-num shrink-0 text-sm font-semibold">
-                                {Number(p.price_cct).toLocaleString("en-CA", { maximumFractionDigits: 4 })}
-                                <span className="ml-1 text-xs font-normal text-muted-foreground">listed units</span>
+                                {Number(p.price_cct).toLocaleString("en-CA", {
+                                  maximumFractionDigits: 4,
+                                })}
+                                <span className="ml-1 text-xs font-normal text-muted-foreground">
+                                  listed units
+                                </span>
                               </span>
                             </button>
                           ))}
                         </div>
                       )}
                       <p className="mt-3 text-xs text-muted-foreground">
-                        The debit token, amount, fees and recipient binding are confirmed only by the server quote at review.
+                        The debit token, amount, fees and recipient binding are confirmed only by
+                        the server quote at review.
                       </p>
                     </>
                   ) : (
@@ -451,30 +555,49 @@ function Transfer() {
                     </div>
                   )}
                   <div className="mt-6 flex gap-2">
-                    <Button variant="outline" className="flex-1" onClick={() => setStep(2)}>Back</Button>
-                    <Button className="flex-1" onClick={goToReview}>Review</Button>
+                    <Button variant="outline" className="flex-1" onClick={() => setStep(2)}>
+                      Back
+                    </Button>
+                    <Button className="flex-1" onClick={goToReview}>
+                      Review
+                    </Button>
                   </div>
                 </Card>
               )}
 
               {(step === 4 || step === 5) && intent && !quote && (
                 <Card className="p-6 sm:p-8">
-                  <h2 className="text-lg font-semibold text-foreground">Verified server quote required</h2>
-                  <p role={quoteError ? "alert" : undefined} className="mt-2 text-sm text-muted-foreground">
+                  <h2 className="text-lg font-semibold text-foreground">
+                    Verified server quote required
+                  </h2>
+                  <p
+                    role={quoteError ? "alert" : undefined}
+                    className="mt-2 text-sm text-muted-foreground"
+                  >
                     {busy
                       ? "Requesting current amount, token, rate, fees and expiry from the server…"
-                      : quoteError ?? "No authoritative quote is available. Confirmation remains blocked."}
+                      : (quoteError ??
+                        "No authoritative quote is available. Confirmation remains blocked.")}
                   </p>
                   <div className="mt-6 flex gap-2">
                     <Button
                       variant="outline"
                       className="flex-1"
                       disabled={busy}
-                      onClick={() => { setQuote(null); setRisk(null); setQuoteError(null); setStep(3); }}
+                      onClick={() => {
+                        setQuote(null);
+                        setRisk(null);
+                        setQuoteError(null);
+                        setStep(3);
+                      }}
                     >
                       Back
                     </Button>
-                    <Button className="flex-1" disabled={busy} onClick={() => void prepareServerReview()}>
+                    <Button
+                      className="flex-1"
+                      disabled={busy}
+                      onClick={() => void prepareServerReview()}
+                    >
                       {busy ? "Requesting…" : "Retry quote"}
                     </Button>
                   </div>
@@ -483,14 +606,21 @@ function Transfer() {
 
               {(step === 4 || step === 5) && intent && quote && (
                 <TransactionReview
-                  title={quote.intent === "convert" ? "Convert CCT to CCPT" : `Pay ${product?.merchants?.business_name ?? "verified merchant"}`}
+                  title={
+                    quote.intent === "convert"
+                      ? "Convert CCT to CCPT"
+                      : `Pay ${product?.merchants?.business_name ?? "verified merchant"}`
+                  }
                   risk={risk}
                   busy={busy}
-                  confirmLabel={quote.intent === "convert" ? "Confirm conversion" : "Confirm payment"}
+                  confirmLabel={
+                    quote.intent === "convert" ? "Confirm conversion" : "Confirm payment"
+                  }
                   details={{
                     youSend: { amount: quote.debit_amount, token: quote.debit_token },
                     theyReceive: { amount: quote.credit_amount, token: quote.credit_token },
-                    counterparty: quote.intent === "pay" ? product?.merchants?.business_name : undefined,
+                    counterparty:
+                      quote.intent === "pay" ? product?.merchants?.business_name : undefined,
                     counterpartyVerified: quote.intent === "pay",
                     rate: `${quote.rate} ${quote.credit_token} per ${quote.debit_token}`,
                     fee: `${quote.fee} ${quote.fee_token}`,
@@ -498,7 +628,12 @@ function Transfer() {
                     method: quote.intent === "pay" ? "Platform balance" : "Internal conversion",
                     expiresAt: quote.expires_at,
                   }}
-                  onBack={() => { setQuote(null); setRisk(null); setQuoteError(null); setStep(3); }}
+                  onBack={() => {
+                    setQuote(null);
+                    setRisk(null);
+                    setQuoteError(null);
+                    setStep(3);
+                  }}
                   onConfirm={confirm}
                 />
               )}
@@ -513,12 +648,17 @@ function Transfer() {
                     {formatToken(receipt.amount, receipt.token)}
                   </p>
                   {product?.merchants?.business_name && intent === "pay" && (
-                    <p className="mt-1 text-sm text-muted-foreground">{product.merchants.business_name}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {product.merchants.business_name}
+                    </p>
                   )}
                   <p className="mt-1 text-sm text-muted-foreground">
-                    Today · {new Date().toLocaleTimeString("en-CA", { hour: "2-digit", minute: "2-digit" })}
+                    Today ·{" "}
+                    {new Date().toLocaleTimeString("en-CA", { hour: "2-digit", minute: "2-digit" })}
                   </p>
-                  <p className="mt-2 font-mono text-xs text-muted-foreground">Reference {receipt.ref}</p>
+                  <p className="mt-2 font-mono text-xs text-muted-foreground">
+                    Reference {receipt.ref}
+                  </p>
                   <div className="mt-6 flex flex-col gap-2 sm:flex-row">
                     <Button variant="outline" className="flex-1" asChild>
                       <Link to="/activity">View receipt</Link>
@@ -535,19 +675,25 @@ function Transfer() {
             {step < 6 && (
               <div className="lg:sticky lg:top-24 lg:self-start">
                 <Card className="p-6">
-                  <span className="cc-label text-xs uppercase tracking-wide text-muted-foreground">Summary</span>
+                  <span className="cc-label text-xs uppercase tracking-wide text-muted-foreground">
+                    Summary
+                  </span>
                   <dl className="mt-4 space-y-4 text-sm">
                     <div className="flex items-baseline justify-between gap-4">
                       <dt className="text-muted-foreground">You send</dt>
                       <dd className="cc-num text-2xl font-semibold text-foreground">
-                        {quote ? formatToken(quote.debit_amount, quote.debit_token) : "Server quote pending"}
+                        {quote
+                          ? formatToken(quote.debit_amount, quote.debit_token)
+                          : "Server quote pending"}
                       </dd>
                     </div>
                     {intent === "pay" && (
                       <div className="flex items-baseline justify-between gap-4">
                         <dt className="text-muted-foreground">Recipient</dt>
                         <dd className="flex items-center gap-1.5 text-right font-medium text-foreground">
-                          {quote && product?.merchants?.business_name ? product.merchants.business_name : "Server quote pending"}
+                          {quote && product?.merchants?.business_name
+                            ? product.merchants.business_name
+                            : "Server quote pending"}
                           {quote && product && <BadgeCheck className="h-4 w-4 text-success" />}
                         </dd>
                       </div>
@@ -556,32 +702,48 @@ function Transfer() {
                       <div className="flex items-baseline justify-between gap-4">
                         <dt className="text-muted-foreground">You receive</dt>
                         <dd className="cc-num font-medium text-foreground">
-                          {quote ? formatToken(quote.credit_amount, quote.credit_token) : "Server quote pending"}
+                          {quote
+                            ? formatToken(quote.credit_amount, quote.credit_token)
+                            : "Server quote pending"}
                         </dd>
                       </div>
                     )}
                     <div className="flex items-baseline justify-between gap-4">
                       <dt className="text-muted-foreground">Rate</dt>
                       <dd className="text-foreground">
-                        {quote ? `${quote.rate} ${quote.credit_token} per ${quote.debit_token}` : "Not confirmed"}
+                        {quote
+                          ? `${quote.rate} ${quote.credit_token} per ${quote.debit_token}`
+                          : "Not confirmed"}
                       </dd>
                     </div>
                     <div className="flex items-baseline justify-between gap-4">
                       <dt className="text-muted-foreground">Fees</dt>
-                      <dd className="text-foreground">{quote ? `${quote.fee} ${quote.fee_token}` : "Not confirmed"}</dd>
+                      <dd className="text-foreground">
+                        {quote ? `${quote.fee} ${quote.fee_token}` : "Not confirmed"}
+                      </dd>
                     </div>
                     <div className="flex items-baseline justify-between gap-4 border-t border-border pt-4">
                       <dt className="text-muted-foreground">Available after</dt>
                       <dd className="cc-num font-semibold text-foreground">
                         {quote && quotedAvailable !== null
-                          ? formatToken(Math.max(quotedAvailable - quote.debit_amount - (quote.fee_token === quote.debit_token ? quote.fee : 0), 0), quote.debit_token)
+                          ? formatToken(
+                              Math.max(
+                                quotedAvailable -
+                                  quote.debit_amount -
+                                  (quote.fee_token === quote.debit_token ? quote.fee : 0),
+                                0,
+                              ),
+                              quote.debit_token,
+                            )
                           : "Not confirmed"}
                       </dd>
                     </div>
                     <div className="flex items-baseline justify-between gap-4">
                       <dt className="text-muted-foreground">Reference</dt>
                       <dd className="font-mono text-xs text-muted-foreground">
-                        {quote ? shortRef(quote.quote_id, quote.intent === "convert" ? "CNV" : "PAY") : "Pending quote"}
+                        {quote
+                          ? shortRef(quote.quote_id, quote.intent === "convert" ? "CNV" : "PAY")
+                          : "Pending quote"}
                       </dd>
                     </div>
                   </dl>
@@ -606,4 +768,3 @@ function Transfer() {
     </PageFrame>
   );
 }
-

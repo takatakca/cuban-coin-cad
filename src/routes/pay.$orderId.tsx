@@ -55,7 +55,9 @@ function PayPage() {
     if (existing) setRequest(existing);
   }, [orderId]);
 
-  useEffect(() => { loadOrder(); }, [loadOrder]);
+  useEffect(() => {
+    loadOrder();
+  }, [loadOrder]);
 
   // Poll for status while pending
   useEffect(() => {
@@ -94,29 +96,48 @@ function PayPage() {
   }
 
   if (!order) {
-    return <SiteLayout><div className="container mx-auto px-4 py-12 text-muted-foreground">Loading…</div></SiteLayout>;
+    return (
+      <SiteLayout>
+        <div className="container mx-auto px-4 py-12 text-muted-foreground">Loading…</div>
+      </SiteLayout>
+    );
   }
 
   const statusColor: Record<string, string> = {
-    pending: "outline", detected: "secondary", confirmed: "default", expired: "destructive", failed: "destructive",
+    pending: "outline",
+    detected: "secondary",
+    confirmed: "default",
+    expired: "destructive",
+    failed: "destructive",
   };
-  const expired = request && new Date(request.expires_at) < new Date() && request.status !== "confirmed";
+  const expired =
+    request && new Date(request.expires_at) < new Date() && request.status !== "confirmed";
   const confirmed = request?.status === "confirmed";
 
   return (
     <SiteLayout>
       <div className="container mx-auto max-w-2xl px-4 py-10 sm:py-14">
-        <Link to="/orders/$orderId" params={{ orderId }} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
+        <Link
+          to="/orders/$orderId"
+          params={{ orderId }}
+          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        >
           <ArrowLeft className="h-3.5 w-3.5" /> Back to order
         </Link>
 
         <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="cc-label">Payment</p>
-            <h1 className="mt-1 font-display text-2xl font-bold tracking-tight sm:text-3xl">Pay with Solana</h1>
+            <h1 className="mt-1 font-display text-2xl font-bold tracking-tight sm:text-3xl">
+              Pay with Solana
+            </h1>
           </div>
           <Badge variant={confirmed ? "default" : "outline"} className="capitalize">
-            {request ? (expired && request.status === "pending" ? "expired" : request.status) : "not started"}
+            {request
+              ? expired && request.status === "pending"
+                ? "expired"
+                : request.status
+              : "not started"}
           </Badge>
         </div>
 
@@ -131,7 +152,9 @@ function PayPage() {
         {/* Order summary */}
         <Card className="mt-5 rounded-2xl p-5 shadow-[var(--shadow-card)]">
           <div className="cc-label">Merchant</div>
-          <div className="mt-1 font-medium">{order.merchants?.business_name} · {order.merchants?.country}</div>
+          <div className="mt-1 font-medium">
+            {order.merchants?.business_name} · {order.merchants?.country}
+          </div>
           <div className="mt-4 space-y-2 border-t border-hairline pt-4 text-sm">
             <div className="flex justify-between">
               <span className="text-muted-foreground">Order</span>
@@ -139,7 +162,9 @@ function PayPage() {
             </div>
             <div className="flex justify-between">
               <span className="text-muted-foreground">Total</span>
-              <span className="cc-num text-base font-semibold">{Number(order.total_cct).toFixed(2)}</span>
+              <span className="cc-num text-base font-semibold">
+                {Number(order.total_cct).toFixed(2)}
+              </span>
             </div>
           </div>
         </Card>
@@ -148,8 +173,14 @@ function PayPage() {
         {!request && !generating && (
           <Card className="mt-4 rounded-2xl p-6 text-center shadow-[var(--shadow-card)]">
             <ScanLine className="mx-auto h-8 w-8 text-muted-foreground" />
-            <p className="mt-3 text-sm text-muted-foreground">No active Solana Pay request for this order yet.</p>
-            <Button onClick={generate} disabled={order.status !== "pending"} className="mt-4 rounded-full px-6">
+            <p className="mt-3 text-sm text-muted-foreground">
+              No active Solana Pay request for this order yet.
+            </p>
+            <Button
+              onClick={generate}
+              disabled={order.status !== "pending"}
+              className="mt-4 rounded-full px-6"
+            >
               Generate payment QR
             </Button>
           </Card>
@@ -178,7 +209,11 @@ function PayPage() {
             {!confirmed && !expired && request.status !== "failed" && (
               <div className="mt-4 rounded-xl bg-surface p-4">
                 <StepSequence
-                  steps={["Waiting for your wallet", "Detecting the transaction", "Confirming on devnet"]}
+                  steps={[
+                    "Waiting for your wallet",
+                    "Detecting the transaction",
+                    "Confirming on devnet",
+                  ]}
                   running={false}
                   interval={0}
                   className="[&_li]:opacity-100 [&_svg]:hidden [&_li:first-child_span:first-child]:bg-primary/10 [&_li:first-child_span:first-child]:text-primary"
@@ -190,12 +225,29 @@ function PayPage() {
             )}
 
             <div className="mt-4 space-y-1.5 border-t border-hairline pt-4 text-xs text-muted-foreground">
-              <div className="flex justify-between"><span>Token</span><span className="font-medium text-foreground">{request.token_symbol}</span></div>
-              <div className="flex justify-between"><span>Amount</span><span className="cc-num font-medium text-foreground">{Number(request.amount).toFixed(2)}</span></div>
-              <div className="break-all"><span className="font-medium text-foreground">Recipient:</span> {request.recipient_address}</div>
-              <div className="break-all"><span className="font-medium text-foreground">Reference:</span> {request.reference_key}</div>
+              <div className="flex justify-between">
+                <span>Token</span>
+                <span className="font-medium text-foreground">{request.token_symbol}</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Amount</span>
+                <span className="cc-num font-medium text-foreground">
+                  {Number(request.amount).toFixed(2)}
+                </span>
+              </div>
+              <div className="break-all">
+                <span className="font-medium text-foreground">Recipient:</span>{" "}
+                {request.recipient_address}
+              </div>
+              <div className="break-all">
+                <span className="font-medium text-foreground">Reference:</span>{" "}
+                {request.reference_key}
+              </div>
               {request.signature && (
-                <div className="break-all"><span className="font-medium text-foreground">Signature:</span> {request.signature}</div>
+                <div className="break-all">
+                  <span className="font-medium text-foreground">Signature:</span>{" "}
+                  {request.signature}
+                </div>
               )}
             </div>
 
@@ -221,7 +273,11 @@ function PayPage() {
         )}
 
         <div className="mt-5 text-center">
-          <Link to="/orders/$orderId" params={{ orderId }} className="text-sm text-primary underline">
+          <Link
+            to="/orders/$orderId"
+            params={{ orderId }}
+            className="text-sm text-primary underline"
+          >
             Pay from internal wallet instead
           </Link>
         </div>

@@ -20,10 +20,28 @@ export function CorridorMap({ className }: { className?: string }) {
 
       {/* latitude hairlines */}
       {[40, 90, 140, 190, 240].map((y) => (
-        <line key={y} x1="20" y1={y} x2="460" y2={y} stroke="currentColor" strokeOpacity="0.08" strokeWidth="1" />
+        <line
+          key={y}
+          x1="20"
+          y1={y}
+          x2="460"
+          y2={y}
+          stroke="currentColor"
+          strokeOpacity="0.08"
+          strokeWidth="1"
+        />
       ))}
       {[60, 140, 220, 300, 380, 440].map((x) => (
-        <line key={x} x1={x} y1="20" y2="270" x2={x} stroke="currentColor" strokeOpacity="0.06" strokeWidth="1" />
+        <line
+          key={x}
+          x1={x}
+          y1="20"
+          y2="270"
+          x2={x}
+          stroke="currentColor"
+          strokeOpacity="0.06"
+          strokeWidth="1"
+        />
       ))}
 
       {/* corridor arc */}
@@ -50,15 +68,46 @@ export function CorridorMap({ className }: { className?: string }) {
       <circle cx="110" cy="70" r="14" fill="var(--maple)" opacity="0.3" className="cc-pulse-soft" />
       <circle cx="372" cy="218" r="46" fill="url(#cc-glow)" opacity="0.6" />
       <circle cx="372" cy="218" r="7" fill="var(--havana)" />
-      <circle cx="372" cy="218" r="14" fill="var(--havana)" opacity="0.3" className="cc-pulse-soft" />
+      <circle
+        cx="372"
+        cy="218"
+        r="14"
+        fill="var(--havana)"
+        opacity="0.3"
+        className="cc-pulse-soft"
+      />
 
-      <text x="110" y="46" textAnchor="middle" fontSize="12" fill="currentColor" opacity="0.75" letterSpacing="2">
+      <text
+        x="110"
+        y="46"
+        textAnchor="middle"
+        fontSize="12"
+        fill="currentColor"
+        opacity="0.75"
+        letterSpacing="2"
+      >
         CANADA
       </text>
-      <text x="372" y="248" textAnchor="middle" fontSize="12" fill="currentColor" opacity="0.75" letterSpacing="2">
+      <text
+        x="372"
+        y="248"
+        textAnchor="middle"
+        fontSize="12"
+        fill="currentColor"
+        opacity="0.75"
+        letterSpacing="2"
+      >
         CUBA
       </text>
-      <text x="240" y="128" textAnchor="middle" fontSize="11" fill="currentColor" opacity="0.5" letterSpacing="3">
+      <text
+        x="240"
+        y="128"
+        textAnchor="middle"
+        fontSize="11"
+        fill="currentColor"
+        opacity="0.5"
+        letterSpacing="3"
+      >
         CCT → CCPT
       </text>
     </svg>
