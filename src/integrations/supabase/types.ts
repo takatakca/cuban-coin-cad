@@ -662,6 +662,44 @@ export type Database = {
           },
         ]
       }
+      merchant_fulfillment_profiles: {
+        Row: {
+          delivery_fee_amount: number
+          estimated_fulfillment: string | null
+          fulfillment_modes: string[]
+          merchant_id: string
+          minimum_order_amount: number
+          service_regions: string[]
+          updated_at: string
+        }
+        Insert: {
+          delivery_fee_amount?: number
+          estimated_fulfillment?: string | null
+          fulfillment_modes?: string[]
+          merchant_id: string
+          minimum_order_amount?: number
+          service_regions?: string[]
+          updated_at?: string
+        }
+        Update: {
+          delivery_fee_amount?: number
+          estimated_fulfillment?: string | null
+          fulfillment_modes?: string[]
+          merchant_id?: string
+          minimum_order_amount?: number
+          service_regions?: string[]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "merchant_fulfillment_profiles_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: true
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       merchants: {
         Row: {
           approved_at: string | null
